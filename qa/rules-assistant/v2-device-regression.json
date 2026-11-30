@@ -1,5 +1,5 @@
 {
-  "dateUTC": "2026-11-30T20:31:09+00:00",
+  "dateUTC": "2026-11-30T20:43:08+00:00",
   "analysis": "real in-browser lightweight engine",
   "injectedFailures": [
     "503 and delayed corpus asset",
@@ -50,15 +50,15 @@
     460
   ],
   "localEngineTiming": {
-    "coldMs": 165.5,
-    "warmMs": 15.4,
+    "coldMs": 155.2,
+    "warmMs": 13.5,
     "longChars": 3369,
-    "longMs": 55.4,
+    "longMs": 30.5,
     "simultaneousMs": [
-      15.3,
-      47.3,
-      50.7,
-      31.4
+      16.5,
+      67.1,
+      22.6,
+      99
     ]
   },
   "additionalBrowser": {

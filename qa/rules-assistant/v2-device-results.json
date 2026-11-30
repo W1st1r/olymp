@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-30T20:29:10.644373+00:00",
+  "capturedAt": "2026-11-30T20:41:12.288938+00:00",
   "target": "built GitHub Pages site, served on loopback",
   "browsers": {
     "chromium": {
@@ -8,7 +8,7 @@
         {
           "injectedWorkerResult": "unavailable",
           "fallbackDisplayed": true,
-          "firstResponseMs": 654,
+          "firstResponseMs": 932,
           "turnsAfterFollowup": 2,
           "externalRequests": 0,
           "realModelInference": false
@@ -16,7 +16,7 @@
         {
           "injectedWorkerResult": "invalid_response",
           "fallbackDisplayed": true,
-          "firstResponseMs": 438,
+          "firstResponseMs": 677,
           "turnsAfterFollowup": 2,
           "externalRequests": 0,
           "realModelInference": false
@@ -29,8 +29,8 @@
             "width": 1360,
             "height": 960
           },
-          "firstRoundTripMs": 568,
-          "followupMs": 131,
+          "firstRoundTripMs": 251,
+          "followupMs": 143,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -52,8 +52,8 @@
             "width": 390,
             "height": 844
           },
-          "firstRoundTripMs": 523,
-          "followupMs": 149,
+          "firstRoundTripMs": 558,
+          "followupMs": 106,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -92,19 +92,19 @@
       },
       "throttledChromium": {
         "slowdown": 4,
-        "ownerRoundTripMs": 2115,
-        "fourEpisodesRoundTripMs": 290
+        "ownerRoundTripMs": 2015,
+        "fourEpisodesRoundTripMs": 283
       },
       "liteEngineLatencyMs": {
-        "coldMs": 251.8,
-        "warmMs": 22,
+        "coldMs": 105.2,
+        "warmMs": 14.4,
         "longChars": 3369,
-        "longMs": 32.5,
+        "longMs": 28.6,
         "simultaneousMs": [
-          17.4,
-          35.5,
-          38.6,
-          53.9
+          36,
+          29,
+          32.8,
+          53.7
         ]
       }
     },
@@ -114,7 +114,7 @@
         {
           "injectedWorkerResult": "timeout",
           "fallbackDisplayed": true,
-          "firstResponseMs": 481,
+          "firstResponseMs": 374,
           "turnsAfterFollowup": 2,
           "externalRequests": 0,
           "realModelInference": false
@@ -127,8 +127,8 @@
             "width": 390,
             "height": 844
           },
-          "firstRoundTripMs": 319,
-          "followupMs": 144,
+          "firstRoundTripMs": 329,
+          "followupMs": 105,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -150,8 +150,8 @@
             "width": 820,
             "height": 1060
           },
-          "firstRoundTripMs": 406,
-          "followupMs": 227,
+          "firstRoundTripMs": 470,
+          "followupMs": 171,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -171,19 +171,19 @@
       "failures": null,
       "throttledChromium": null,
       "liteEngineLatencyMs": {
-        "coldMs": 123,
-        "warmMs": 17,
+        "coldMs": 124,
+        "warmMs": 19,
         "longChars": 3369,
-        "longMs": 37,
+        "longMs": 52,
         "simultaneousMs": [
-          13,
-          41,
-          45,
-          68
+          16,
+          43,
+          47,
+          69
         ]
       }
     }
   },
   "devices": "emulated viewports; no physical iPhone or iPad",
-  "bundle": "5c207dcbf5ef"
+  "bundle": "26acd2a61b33"
 }
