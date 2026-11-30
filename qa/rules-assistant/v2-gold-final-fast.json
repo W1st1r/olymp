@@ -1,7 +1,7 @@
 {
   "releaseCandidate": "e978f790ad93066d12e5b45216c52e1559b8085b",
   "assetBundle": "26acd2a61b33",
-  "edition": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+  "edition": "1.1",
   "cutoff": "Before scoring this build on the by-then unseen third blind set. The first two held-out sets previously gave developers only aggregate diagnostic classes.",
   "cases": 302,
   "turns": 316,
@@ -508,5 +508,6 @@
       "reserveChangedVisibleTurns": 9,
       "sourceVsServedDivergencesOn130Turns": 0
     }
-  }
+  },
+  "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff"
 }
