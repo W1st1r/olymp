@@ -1,4 +1,6 @@
 // Lightweight, auditable interpretation. Retrieval alone never establishes an offence.
+import {verifyMaterialFacts} from './material-facts.mjs';
+import {verifyTechnicalFacts} from './technical-evidence.mjs';
 import {groundedExample} from './rules-precedent.mjs';
 import {normalize, searchRules} from './rules-search.mjs';
 import {assessSocial} from './rules-social.mjs';
@@ -25,7 +27,8 @@ export function decision(rule,part,full,actor,general,frame=readFrame(part,full)
  const info={number:rule.number,text:frame.text,context:frame.backdrop,actor,rule,question:part.includes('?'),general};
  if(rule.reviewed===false)return null;
  const assessed=clauseRoles(frame).get(rule.number)||qualifyFrame(rule.number,frame,actor)||qualifyProcedureFrame(rule.number,frame,actor)||qualifyWorldFrame(rule.number,frame,actor,rule)||assessSocial(info)||assessWorld(info);
- return groundedExample(rule,frame,actor,assessed)||assessed;
+ const matched=groundedExample(rule,frame,actor,assessed)||assessed;
+ return verifyTechnicalFacts(rule,frame,actor,matched)||verifyMaterialFacts(rule,frame,actor,matched);
 }
 export function otherSources(rule,nums,corpus) {
  const ids=new Set([rule.id,...nums.map(n=>corpus.rules.find(r=>r.number===n||r.id===n)?.id)]);
@@ -75,6 +78,13 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
     let d=decision(entry.rule,part,context,actor,general,frame);
     if(siegeClarification && /а если|что если/iu.test(original) && entry.rule.number==='9.14' && entry.rule.reviewed!==false && /осадный грабёж отключён/iu.test(entry.rule.text)) {
      d={status:'information',why:'Во время активной осады PvP разрешён зарегистрированным участникам противоположных сторон внутри осаждённой крепости. Это условие касается боя. Осадный грабёж хранилищ в BETA отключён.',related:['5.2'],sanctions:false};
+    }
+    if(d && entry.rule.reviewed!==false && ['4.1','5.2','9.14'].includes(entry.rule.number) && /осад|осажд/iu.test(context) &&
+       /граб|граб[её]ж|разграб|хранилищ|сундук|склад|опустош/u.test(frame.backdrop) && !/граб[её]ж отключ[её]н|хранилища закрыты/iu.test(d.why)){
+      const war=corpus.rules.find(r=>r.number==='9.14');
+      if(war?.reviewed && /Осадный грабёж отключён на Java и Bedrock\./u.test(war.text)){
+        d={...d,why:d.why+' В этой редакции осадный грабёж отключён на Java и Bedrock. Хранилища крепости закрыты для обеих сторон.',related:[...new Set([...(d.related||[]),'9.14'])]};
+      }
     }
     if(entry.rule.number==='4.1' && segment.correction && /осад/iu.test(original) && frame.theft && entry.rule.reviewed!==false) {
      const war=corpus.rules.find(r=>r.number==='9.14');

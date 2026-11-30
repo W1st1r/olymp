@@ -1,8 +1,8 @@
 // Index the selected edition only. Evidence from one edition never enters another index.
-import {readFrame,surface} from './rules-language.mjs?v=26acd2a61b33';
-import {lightBonus,lightCandidates} from './light-russian.mjs?v=26acd2a61b33';
-import {socialTerms} from './rules-social.mjs?v=26acd2a61b33';
-import {worldTerms} from './rules-world.mjs?v=26acd2a61b33';
+import {readFrame,surface} from './rules-language.mjs?v=fe91946eefff';
+import {lightBonus,lightCandidates} from './light-russian.mjs?v=fe91946eefff';
+import {socialTerms} from './rules-social.mjs?v=fe91946eefff';
+import {worldTerms} from './rules-world.mjs?v=fe91946eefff';
 
 export const normalize = value => value.normalize('NFKC').toLocaleLowerCase('ru').replaceAll('ё', 'е');
 const stop = new Set(('а бы был была было были в во вот вы где да даже для до его ее ей или им их как какая какой мне меня ли мой мы на нам наш не ни но о об он она они от по под при про сам с со так там то того тоже только тут ты у уже что чтобы это этот я игрок игрока игроки правило правила пункт есть если это можно нарушение нарушил ситуация').split(' '));

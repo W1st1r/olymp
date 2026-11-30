@@ -10,7 +10,7 @@ ROOT=QA.parents[2]
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
     def do_GET(self):
-        if self.path=='/': 
+        if self.path=='/':
             self.send_response(200);self.send_header('Content-Type','text/html');self.end_headers();self.wfile.write(b'<!doctype html><title>Local synthetic QA</title>');return
         if self.path.split('?')[0] not in ['/light-russian.mjs','/light-morph.mjs','/light-sem-data.mjs']: self.send_error(404);return
         super().do_GET()

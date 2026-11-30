@@ -30,3 +30,14 @@ test('topic-only words cannot turn a neutral remark into an allegation',()=>{
  const r=episodes('Из-за плохого настроения сегодня лучше без событий в игре');
  assert.ok(!r.some(e=>['possible','violation'].includes(e.status)));
 });
+test('the object and tone of a family remark survive unfamiliar wording',()=>{
+ for(const text of ['Унизительно высказались про мою матушку.',
+    'Кто-то оставил похабную надпись про мою семью.']){
+   assert.ok(episodes(text).some(e=>e.sources[0]?.number==='2.1'&&e.status==='possible'));
+ }
+ const neutral=episodes('Сказали что моя мама инженер по профессии.');
+ assert.ok(neutral.some(e=>e.sources[0]?.number==='2.1'&&e.status==='allowed'));
+ const missing=analyzeLite({message:'Про моего отца высказались, слово я не понял.',corpus});
+ assert.equal(missing.episodes[0].sources[0].number,'2.1');
+ assert.ok(missing.questions.some(q=>/близком|реплике/u.test(q)));
+});

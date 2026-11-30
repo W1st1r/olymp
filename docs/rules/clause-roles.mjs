@@ -1,7 +1,7 @@
 // These checks consume described relationships, not isolated dictionary matches.
 // The caller limits them to reviewed clauses of the selected edition. Authoritative
 // wording and sanctions are always supplied separately by the page's corpus.
-import {morphologyOf} from './light-russian.mjs?v=26acd2a61b33';
+import {morphologyOf} from './light-russian.mjs?v=fe91946eefff';
 
 const results=new WeakMap();
 const allowed=why=>({status:'allowed',why,sanctions:false});

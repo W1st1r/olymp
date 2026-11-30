@@ -1,6 +1,6 @@
 // Extract only attributions that can be linked to the user's account of an action.
 // A role label or an inferred actor here never establishes that the action happened.
-import {readFrame, surface} from './rules-language.mjs?v=26acd2a61b33';
+import {readFrame, surface} from './rules-language.mjs?v=fe91946eefff';
 const generic = 'Участник по описанию';
 const narrator = 'Рассказчик';
 const other = 'Другой игрок';

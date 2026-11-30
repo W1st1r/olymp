@@ -1,6 +1,6 @@
 // Browsers may advertise space yet reject one large CacheStorage entry in
 // private mode. Keep only the verified assets needed by this worker's startup.
-import {base, files, MODEL_INFO} from './local-model-files.mjs?v=26acd2a61b33';
+import {base, files, MODEL_INFO} from './local-model-files.mjs?v=fe91946eefff';
 
 const qwen = {base, files, cacheKey: MODEL_INFO.cacheKey};
 const storageFailure = e => ['UnknownError','QuotaExceededError','SecurityError',

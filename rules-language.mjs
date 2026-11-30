@@ -120,10 +120,10 @@ export function readFrame(part,context=part) {
     suspicion,threats,theft,fight,staff:staff.test(text)};
   frame.speech=speechRoles(frame);
   frame.family=frame.speech.family;
-  frame.isSpeech=(frame.isSpeech||frame.speech.derogatory) && !frame.speech.objectOpinion;
+  frame.isSpeech=(frame.isSpeech||frame.speech.derogatory||frame.speech.hostileKin) && !frame.speech.objectOpinion;
   frame.scoped ||= frame.speech.inScope;
   frame.quoting ||= frame.speech.reportedOnly || frame.speech.quotedAct;
-  if(frame.speech.objectOpinion || frame.isSpeech || frame.quoting || frame.speech.mutualBanters || frame.speech.discussingNorm)codes.push('2.1');
+  if(frame.speech.objectOpinion || frame.speech.neutralKin || frame.speech.kinRemark || frame.isSpeech || frame.quoting || frame.speech.mutualBanters || frame.speech.discussingNorm)codes.push('2.1');
   frame.procedure=[...new Set([...procedureTopics(frame),...clauseRoles(frame).keys()])];
   frame.world=worldTopics(frame);
   frame.codes=[...new Set([...codes,...frame.procedure,...frame.world])];

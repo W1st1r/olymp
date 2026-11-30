@@ -1,7 +1,7 @@
-import {speechRoles} from './rules-utterance.mjs?v=26acd2a61b33';
-import {worldTopics} from './world-frames.mjs?v=26acd2a61b33';
-import {clauseRoles} from './clause-roles.mjs?v=26acd2a61b33';
-import {procedureTopics} from './procedure-frames.mjs?v=26acd2a61b33';
+import {speechRoles} from './rules-utterance.mjs?v=fe91946eefff';
+import {worldTopics} from './world-frames.mjs?v=fe91946eefff';
+import {clauseRoles} from './clause-roles.mjs?v=fe91946eefff';
+import {procedureTopics} from './procedure-frames.mjs?v=fe91946eefff';
 // The surface text remains available for attribution and display. This normal form
 // is used only for analysis: usernames, quotations and evidence are never rewritten.
 const letters = {a:'а',b:'в',c:'с',e:'е',h:'н',k:'к',m:'м',o:'о',p:'р',t:'т',x:'х',y:'у',0:'о',3:'з',4:'ч','@':'а'};
@@ -120,10 +120,10 @@ export function readFrame(part,context=part) {
     suspicion,threats,theft,fight,staff:staff.test(text)};
   frame.speech=speechRoles(frame);
   frame.family=frame.speech.family;
-  frame.isSpeech=(frame.isSpeech||frame.speech.derogatory) && !frame.speech.objectOpinion;
+  frame.isSpeech=(frame.isSpeech||frame.speech.derogatory||frame.speech.hostileKin) && !frame.speech.objectOpinion;
   frame.scoped ||= frame.speech.inScope;
   frame.quoting ||= frame.speech.reportedOnly || frame.speech.quotedAct;
-  if(frame.speech.objectOpinion || frame.isSpeech || frame.quoting || frame.speech.mutualBanters || frame.speech.discussingNorm)codes.push('2.1');
+  if(frame.speech.objectOpinion || frame.speech.neutralKin || frame.speech.kinRemark || frame.isSpeech || frame.quoting || frame.speech.mutualBanters || frame.speech.discussingNorm)codes.push('2.1');
   frame.procedure=[...new Set([...procedureTopics(frame),...clauseRoles(frame).keys()])];
   frame.world=worldTopics(frame);
   frame.codes=[...new Set([...codes,...frame.procedure,...frame.world])];

@@ -250,7 +250,7 @@ def run_checks(page,args,cold,ctx,baseline,live):
       catch(e){if(e.code!=='consent_required')throw e}
       window.second=await semantic.prepareSemantic({consent:true});
       window.search=async message=>(await semantic.semanticCandidates({message,corpus})).map(x=>x.number);
-    
+
     }""")
     warm=round(monotonic()-warm,3)
     repeated=len(weight_requests)
