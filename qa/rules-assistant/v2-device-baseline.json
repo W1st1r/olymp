@@ -1,0 +1,100 @@
+{
+  "release": "1.0.1",
+  "sourceCommit": "83df5679d18c38a0b953f0874078900da34e1d4f",
+  "capturedAt": "2026-11-30T19:55:12.419921+00:00",
+  "browser": "Chromium 154.0.8037.57",
+  "url": "https://w1st1r.github.io/olymp/rules/",
+  "bundle": "/olymp/rules/rules-assistant.js?v=74535af10b06",
+  "input": "Чел мою мать шлюхой назвал",
+  "status": "insufficient",
+  "summary": "Не удалось уверенно связать описание с конкретным пунктом.",
+  "sources": [],
+  "asksForActionAgain": true,
+  "renderedAnswer": "Ваше описание\nКороткий итог\n\nНе удалось уверенно связать описание с конкретным пунктом.\n\nРазбор по действиям\nЧел · мою мать шлюхой назвал\nНедостаточно информации\n\nНе удалось уверенно связать описание с конкретным пунктом.\n\nЧто пока неизвестно\nСамо действие и обстоятельства.\nУточняющие вопросы\nЧто именно сделал участник, где это произошло и что вы наблюдали лично?\nЧто делать дальше\nСохраните исходное сообщение или запись с контекстом, временем и часовым поясом.\nПри обращении укажите аккаунт, площадку и конкретный эпизод.\n\nБыстрый разбор · Редакция правил: 1.1\nДо синхронизации с игрой — для ознакомления.\nРазбор основан на вашем описании. Решение по жалобе принимает администрация.\n\nУточнить ситуацию\nСкопировать разбор\nПодготовить обращение",
+  "requestsAfterOpening": [
+    {
+      "method": "GET",
+      "path": "/olymp/rules/rules-engine.js",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/rules-lite.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/rules-archive.js",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/local-model.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/gpu-model.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/rules-search.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/rules-social.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/rules-world.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/rules-dialog.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/local-model-files.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/local-model-prompt.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/gpu-model-files.mjs",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/ai/archive-manifest.json",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    },
+    {
+      "method": "GET",
+      "path": "/olymp/rules/ai/corpus.json",
+      "host": "w1st1r.github.io",
+      "hasBody": false
+    }
+  ]
+}
