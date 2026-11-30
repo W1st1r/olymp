@@ -1,9 +1,27 @@
 {
-  "capturedAt": "2026-11-30T20:15:29.997891+00:00",
+  "capturedAt": "2026-11-30T20:29:10.644373+00:00",
   "target": "built GitHub Pages site, served on loopback",
   "browsers": {
     "chromium": {
       "version": "154.0.8037.57",
+      "inferenceFailureInjection": [
+        {
+          "injectedWorkerResult": "unavailable",
+          "fallbackDisplayed": true,
+          "firstResponseMs": 654,
+          "turnsAfterFollowup": 2,
+          "externalRequests": 0,
+          "realModelInference": false
+        },
+        {
+          "injectedWorkerResult": "invalid_response",
+          "fallbackDisplayed": true,
+          "firstResponseMs": 438,
+          "turnsAfterFollowup": 2,
+          "externalRequests": 0,
+          "realModelInference": false
+        }
+      ],
       "chat": [
         {
           "size": "desktop",
@@ -11,8 +29,8 @@
             "width": 1360,
             "height": 960
           },
-          "firstRoundTripMs": 582,
-          "followupMs": 240,
+          "firstRoundTripMs": 568,
+          "followupMs": 131,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -34,8 +52,8 @@
             "width": 390,
             "height": 844
           },
-          "firstRoundTripMs": 255,
-          "followupMs": 133,
+          "firstRoundTripMs": 523,
+          "followupMs": 149,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -74,24 +92,34 @@
       },
       "throttledChromium": {
         "slowdown": 4,
-        "ownerRoundTripMs": 2639,
-        "fourEpisodesRoundTripMs": 518
+        "ownerRoundTripMs": 2115,
+        "fourEpisodesRoundTripMs": 290
       },
       "liteEngineLatencyMs": {
-        "coldMs": 343.5,
-        "warmMs": 17.3,
+        "coldMs": 251.8,
+        "warmMs": 22,
         "longChars": 3369,
-        "longMs": 42.7,
+        "longMs": 32.5,
         "simultaneousMs": [
-          66,
-          97,
-          139.5,
-          135.9
+          17.4,
+          35.5,
+          38.6,
+          53.9
         ]
       }
     },
     "webkit": {
       "version": "26.5",
+      "inferenceFailureInjection": [
+        {
+          "injectedWorkerResult": "timeout",
+          "fallbackDisplayed": true,
+          "firstResponseMs": 481,
+          "turnsAfterFollowup": 2,
+          "externalRequests": 0,
+          "realModelInference": false
+        }
+      ],
       "chat": [
         {
           "size": "phone",
@@ -99,8 +127,8 @@
             "width": 390,
             "height": 844
           },
-          "firstRoundTripMs": 1119,
-          "followupMs": 478,
+          "firstRoundTripMs": 319,
+          "followupMs": 144,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -122,8 +150,8 @@
             "width": 820,
             "height": 1060
           },
-          "firstRoundTripMs": 1206,
-          "followupMs": 236,
+          "firstRoundTripMs": 406,
+          "followupMs": 227,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -143,18 +171,19 @@
       "failures": null,
       "throttledChromium": null,
       "liteEngineLatencyMs": {
-        "coldMs": 117,
-        "warmMs": 22,
+        "coldMs": 123,
+        "warmMs": 17,
         "longChars": 3369,
-        "longMs": 32,
+        "longMs": 37,
         "simultaneousMs": [
-          16,
-          36,
-          40,
-          59
+          13,
+          41,
+          45,
+          68
         ]
       }
     }
   },
-  "devices": "emulated viewports; no physical iPhone or iPad"
+  "devices": "emulated viewports; no physical iPhone or iPad",
+  "bundle": "5c207dcbf5ef"
 }

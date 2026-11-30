@@ -39,6 +39,7 @@ class Network:
         self.external = []
         self.unexpected = []
         self.pending = []
+        self.inference_error = None
         context.route(re.compile(r"^https?://"), self.route)
 
     def route(self, route):
@@ -57,6 +58,16 @@ class Network:
                 self.unexpected.append("unapproved local path")
                 return route.abort()
             self.static.append(target.path)
+            if self.inference_error and target.path.endswith("/local-model-worker.mjs"):
+                # Fake only the worker transport; UI, rule selection, fallback and citations run normally.
+                script = """
+                  self.onmessage = ({data}) => {
+                    const {id, task} = data;
+                    if (task === 'prepare') self.postMessage({id, ok:true, result:{sessionOnly:true}});
+                    else self.postMessage({id, ok:false, error:%s});
+                  };
+                """ % json.dumps(self.inference_error)
+                return route.fulfill(status=200, content_type="text/javascript", body=script)
             if self.mode == "worker-oom" and target.path.endswith("/local-model-worker.mjs"):
                 script = "self.onmessage = () => { throw new RangeError('simulated unavailable memory'); };"
                 return route.fulfill(status=200, content_type="text/javascript", body=script)
@@ -213,6 +224,36 @@ def slower_cpu(browser, url):
         return {"slowdown": 4, "ownerRoundTripMs": first, "fourEpisodesRoundTripMs": second}
 
 
+def inference_fallback(browser, url, error):
+    with browser.new_context(viewport=SIZES["phone"], is_mobile=True, has_touch=True) as context:
+        network = Network(context, url)
+        network.inference_error = error
+        page, errors = open_page(context, url)
+        page.locator("#ra-modes > summary").click()
+        expect(page.locator("#ra-download")).to_be_enabled()
+        page.locator("#ra-download").click()
+        expect(page.locator("#ra-mode")).to_contain_text("Умный")
+        page.locator("#ra-modes > summary").click()
+        reply, elapsed = ask(page, OWNER, 1)
+        expect(reply.locator(".ra-user")).to_contain_text(OWNER)
+        expect(find_clause(reply, "2.1")).to_be_visible()
+        expect(reply).to_contain_text("Этот ответ подготовлен в быстром режиме")
+        expect(reply).to_contain_text({"invalid_response": "не прошёл проверку",
+                                       "timeout": "Время ожидания истекло",
+                                       "unavailable": "Локальная модель недоступна"}[error])
+        expect(page.locator("#ra-mode")).to_have_text("Быстрый разбор")
+        expect(page.locator("#ra-turns article")).to_have_count(1)
+        expect(page.locator("#ra-errors")).to_be_hidden()
+        next_reply, _ = ask(page, LOCATION, 2)
+        expect(find_clause(next_reply, "2.1")).to_be_attached()
+        assert "Этот ответ подготовлен в быстром режиме" not in next_reply.inner_text()
+        assert not network.external and not errors
+        network.assert_private()
+        return {"injectedWorkerResult": error, "fallbackDisplayed": True,
+                "firstResponseMs": elapsed, "turnsAfterFollowup": 2,
+                "externalRequests": 0, "realModelInference": False}
+
+
 def exercise_failures(browser, url):
     context = browser.new_context()
     network = Network(context, url)
@@ -291,11 +332,15 @@ def main():
     parser.add_argument("--chromium", default=shutil.which("chromium"))
     parser.add_argument("--webkit", default=os.environ.get("WEBKIT_BIN"),
                         help="Optional local Playwright WebKit executable (pw_run.sh)")
+    parser.add_argument("--assets", type=Path, help="Local static-file allowlist when --url serves another checkout")
+    parser.add_argument("--expected-bundle", help="Assert the built application hash")
     parser.add_argument("--screenshots", action="store_true")
     parser.add_argument("--out", type=Path, default=ROOT / "v2-device-results.json")
     args = parser.parse_args()
     if args.url and urlsplit(args.url).hostname not in ("localhost", "127.0.0.1", "::1"):
         parser.error("--url must be a loopback HTML staging page")
+    if args.assets:
+        legacy.ASSETS = args.assets.resolve(strict=True)
     with ExitStack() as stack:
         url = args.url or stack.enter_context(legacy.pages_server()) + "/olymp/rules/"
         pw = stack.enter_context(sync_playwright())
@@ -311,10 +356,26 @@ def main():
                 sizes = ["desktop", "phone"] if name == "chromium" else ["phone", "tablet"]
                 report["browsers"][name] = {
                     "version": browser.version,
+                    "inferenceFailureInjection": [inference_fallback(browser, url, error) for error in
+                                                 (["unavailable","invalid_response"] if name == "chromium" else ["timeout"])],
                     "chat": [exercise_chat(browser, url, size, args.screenshots and name == "chromium", name == "chromium") for size in sizes],
                     "failures": exercise_failures(browser, url) if name == "chromium" else None,
                     "throttledChromium": slower_cpu(browser, url) if name == "chromium" else None,
                     "liteEngineLatencyMs": legacy.benchmark(browser, url.split("/olymp/")[0])}
+        from html.parser import HTMLParser
+        from urllib.request import urlopen
+        class Entry(HTMLParser):
+            bundle = None
+            def handle_starttag(self, tag, attrs):
+                src = dict(attrs).get("src", "")
+                if tag == "script" and "rules-assistant.js?v=" in src:
+                    self.bundle = src.split("?v=")[-1]
+        entry = Entry()
+        with urlopen(url, timeout=10) as response:
+            entry.feed(response.read().decode())
+        if not entry.bundle or (args.expected_bundle and args.expected_bundle != entry.bundle):
+            raise ValueError(f"Unexpected bundle {entry.bundle}")
+        report["bundle"] = entry.bundle
         args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
         print(json.dumps(report, indent=2, ensure_ascii=False))
 
