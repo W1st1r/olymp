@@ -20,6 +20,8 @@ spec.loader.exec_module(device)
 
 
 def run(args):
+    if args.assets:
+        device.legacy.ASSETS = args.assets.resolve(strict=True)
     host = urlsplit(args.url).hostname
     if host not in ("127.0.0.1", "localhost", "::1") or not args.profile.is_dir():
         raise ValueError("Expected an existing synthetic profile and loopback Pages URL on its original origin")
@@ -35,6 +37,9 @@ def run(args):
         with engine.launch_persistent_context(str(args.profile), **options) as context:
             network = device.Network(context, args.url)
             page, errors = device.open_page(context, args.url)
+            bundle = page.locator('script[src*="rules-assistant.js?v="]').get_attribute("src").split("?v=")[-1]
+            if args.expected_bundle and args.expected_bundle != bundle:
+                raise ValueError(f"Unexpected rules application bundle {bundle}")
             page.locator("#ra-modes > summary").click()
             info = page.locator("#ra-model-info")
             expect(info).to_contain_text(re.compile(r"\d.*МБ"))
@@ -59,7 +64,7 @@ def run(args):
             assert "Что именно сделал участник" not in card.inner_text()
             assert not network.external and not errors
             network.assert_private()
-            return {"engine": args.engine, "userAgent": page.evaluate("navigator.userAgent"),
+            return {"engine": args.engine, "bundle": bundle, "userAgent": page.evaluate("navigator.userAgent"),
                     "platform": "Linux; emulated phone viewport", "viewportCSS": device.SIZES["phone"],
                     "source": "built page in new process with existing real CacheStorage; all external requests denied",
                     "modelConsentDescription": info.text_content(),
@@ -75,6 +80,8 @@ if __name__ == "__main__":
     cli.add_argument("--bin", help="Optional browser executable or WebKit pw_run.sh")
     cli.add_argument("--url", required=True)
     cli.add_argument("--profile", required=True, type=Path)
+    cli.add_argument("--assets", type=Path, help="Static assets in another checkout on the same host")
+    cli.add_argument("--expected-bundle", help="Assert the application version loaded into this tab")
     cli.add_argument("--out", required=True, type=Path)
     args = cli.parse_args()
     summary = run(args)
