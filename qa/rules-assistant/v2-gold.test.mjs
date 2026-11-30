@@ -30,6 +30,7 @@ test('correct checked possible case; unjustified insufficiency loses detection r
   assert.equal(wrong.pass,false);
   assert.deepEqual(wrong.detection,{tp:0,fp:0,fn:1});
   assert.equal(wrong.unjustifiedInsufficient,1);
+  assert.equal(scoreTurn(owner,answer(event(null,'insufficient')),corpus).unjustifiedInsufficient,1);
 });
 test('related reading does not substitute for a correct principal rule and an extra finding reduces precision',()=>{
   const unrelated=event('2.2','possible');

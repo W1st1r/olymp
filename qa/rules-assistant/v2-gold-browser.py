@@ -1,0 +1,155 @@
+"""Capture actual local-model decisions for the frozen OLYMP gold set, with user messages only in the browser."""
+import argparse
+import asyncio
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+from urllib.parse import urlsplit
+
+from playwright.async_api import async_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def jsonwrite(path, data):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+    tmp.write_bytes(gzip.compress(encoded, compresslevel=1, mtime=0) if path.suffix == ".gz" else encoded)
+    os.replace(tmp, path)
+
+
+def fixtures(split, ids):
+    cmd = ["node", "qa/rules-assistant/v2-gold.mjs", "--split", split, "--catalogue"]
+    if ids:
+        cmd.extend(["--ids", ids])
+    items = json.loads(subprocess.check_output(cmd, cwd=ROOT))
+    return [{"id": item["id"], "messages": [turn["message"] for turn in item["turns"]]} for item in items]
+
+
+async def run(args):
+    base = urlsplit(args.url)
+    if base.scheme not in ("http", "https") or base.hostname not in ("localhost", "127.0.0.1", "::1"):
+        raise ValueError("A loopback fixture site is required")
+    cases = fixtures(args.split, args.ids)
+    if args.mandatory_and_holdout:
+        cases = fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) + fixtures("holdout", None)
+    queue = asyncio.Queue()
+    for case in cases:
+        queue.put_nowait(case)
+    rows = []
+    active = False
+    unsafe_requests = []
+    prep = []
+    async with async_playwright() as pw:
+        ctx = await pw.chromium.launch_persistent_context(
+            args.profile, executable_path=args.chromium, args=["--disable-dev-shm-usage", "--no-sandbox"],
+            ignore_https_errors=args.trust_test_proxy, viewport={"width": 1200, "height": 900})
+        try:
+            async def traffic(route):
+                req = route.request
+                url = urlsplit(req.url)
+                if active and url.scheme in ("http","https") and (
+                        url.netloc != base.netloc or req.method != "GET" or
+                        url.path not in canonical_paths or url.query or url.fragment):
+                    # Only record the method/host; rejected URLs must not log a situation.
+                    unsafe_requests.append([req.method,url.netloc])
+                    await route.abort()
+                else:
+                    await route.continue_()
+
+            # Intermediate full timestamps and URL fragments are not diagnostics.
+            root_path = base.path if base.path.endswith("/") else base.path + "/"
+            canonical_paths = {root_path + "ai/archive-manifest.json", root_path + "ai/corpus.json"}
+            await ctx.route("**/*", traffic)
+
+            async def prepare():
+                page = await ctx.new_page()
+                await page.goto(args.url)
+                # The exact worker graphs are consumed as served by the release, not mocked.
+                revision = await page.evaluate("""async () => {
+                  window.goldEngine = await import('./rules-engine.js');
+                  const manifest = await (await fetch('./ai/archive-manifest.json')).json();
+                  return manifest.current.revision;
+                }""")
+                started = time.monotonic()
+                info = await asyncio.wait_for(page.evaluate("""async ({embeddings})=>{
+                  const model = await goldEngine.prepareModel({backend:'wasm',consent:true});
+                  const embed = embeddings ? await goldEngine.prepareSemantic({consent:true}) : null;
+                  return {name:model.name, model:model.modelId,revision:model.revision,
+                    embed:embed?.name,embedRevision:embed?.revision};
+                }""", {"embeddings":args.embeddings}), 900)
+                prep.append({"revision":revision,"model":info,"ms":round((time.monotonic()-started)*1000)})
+                if args.embeddings:
+                    idx_path = await page.evaluate("""async revision=>{
+                      const {indexFile}=await import('./semantic-index.mjs');
+                      return new URL(indexFile(revision),document.baseURI).pathname;
+                    }""", revision)
+                    canonical_paths.add(idx_path)
+                return page, revision
+
+            # Sequential preparation shares the verified cache without downloading every weight twice.
+            slots = [await prepare() for _ in range(args.jobs)]
+            active = True
+            async def worker(page, revision):
+                while not queue.empty():
+                    try:
+                        case = queue.get_nowait()
+                    except asyncio.QueueEmpty:
+                        return
+                    history = []
+                    for n,message in enumerate(case["messages"],1):
+                        stamp = time.monotonic()
+                        row = {"id":case["id"],"turn":n,"engine":"error","revision":revision}
+                        try:
+                            answer = await asyncio.wait_for(page.evaluate("""async ({message,history,revision})=>{
+                              const start=performance.now();
+                              const answer=await goldEngine.analyzeSituation({message,history,revision,mode:'model'});
+                              return {...answer,elapsedMs:Math.round(performance.now()-start)};
+                            }""", {"message":message,"history":history,"revision":revision}), 270)
+                            row.update({"engine":"local" if answer["modeUsed"]=="model" else answer["modeUsed"],
+                                        "revision":answer["sourceRevision"],"result":answer["result"],
+                                        "semanticUsed":bool(answer.get("semanticUsed")), "elapsedMs":answer["elapsedMs"]})
+                            history.append({"message":message,"result":answer["result"],
+                                            "sourceRevision":answer["sourceRevision"],"eventDate":answer["eventDate"]})
+                        except Exception as error:
+                            row.update({"error": type(error).__name__+": "+str(error).splitlines()[0][:120],
+                                        "elapsedMs":round((time.monotonic()-stamp)*1000)})
+                        rows.append(row)
+                        jsonwrite(args.out, rows)
+                        # Do not disclose closed questions or raw decisions during development.
+                        if len(rows) % 10 == 0:
+                            print("completed turns:",len(rows),flush=True)
+                        if "error" in row:
+                            break
+            await asyncio.gather(*(worker(page,revision) for page,revision in slots))
+            metadata = {"chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),
+                        "expectedTurns":sum(len(c["messages"]) for c in cases),"attempted":len(rows),"prep":prep,
+                        "semanticRequested":args.embeddings,"blockedRequestsDuringAnalysis":unsafe_requests,
+                        "errors":sum("error" in row for row in rows),
+                        "captureSHA256":hashlib.sha256(args.out.read_bytes()).hexdigest()}
+            jsonwrite(args.meta,metadata)
+            print(json.dumps(metadata,ensure_ascii=False))
+            if unsafe_requests or metadata["errors"]:
+                raise SystemExit(2)
+        finally:
+            await ctx.close()
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--url",required=True)
+    parser.add_argument("--profile",required=True)
+    parser.add_argument("--out",required=True,type=Path)
+    parser.add_argument("--meta",required=True,type=Path)
+    parser.add_argument("--jobs",type=int,default=1,choices=(1,2,3))
+    parser.add_argument("--chromium",default="/usr/bin/chromium")
+    parser.add_argument("--trust-test-proxy",action="store_true")
+    parser.add_argument("--embeddings",action="store_true")
+    parser.add_argument("--split",default="holdout",choices=("dev","holdout","all"))
+    parser.add_argument("--ids",default="")
+    parser.add_argument("--mandatory-and-holdout",action="store_true")
+    asyncio.run(run(parser.parse_args()))

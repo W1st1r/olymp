@@ -158,7 +158,13 @@ export function scoreTurn(turn, result, corpus) {
   const groundedFirm=pairsFor(expected.filter(l=>l.judgement==='V'),firm,(l,e)=>matchesTopic(l,e)&&matchesActor(l,e)&&!e.missing.length);
   const badFirm=firm.length-groundedFirm.length;
   if(badFirm||tags.includes('no-firm')&&firm.length) issues.push('unfounded-firm');
-  const unjustifiedInsufficient=checked.filter(e=>e.status==='insufficient'&&mustFind.some(l=>matchesTopic(l,e))).length;
+  // A generic answer with no primary rule is the original failure on the owner's report.
+  // Reserve correctly grounded uncertain episodes before attributing other evasions to missed positives.
+  const missedPositive=mustFind.filter((_,i)=>!detected.some(([k])=>i===k));
+  const noncommittal=checked.filter((e,j)=>e.status==='insufficient'&&!carried.has(j));
+  const reserved=pairsFor(expected.filter(l=>['Q','U','I'].includes(l.judgement)),noncommittal,(l,e)=>matchesTopic(l,e)&&matchesActor(l,e));
+  const leftInsufficient=noncommittal.filter((_,j)=>!reserved.some(([,k])=>k===j));
+  const unjustifiedInsufficient=pairsFor(missedPositive,leftInsufficient,(l,e)=>matchesTopic(l,e)||!e.sources.length).length;
   const body=[stripped(result?.summary),...checked.flatMap(ep=>[stripped(ep.explanation),...ep.missing]),...(result?.nextSteps||[])].join(' ');
   const questionText=questions.join(' ');
   const shown=body+' '+questionText;

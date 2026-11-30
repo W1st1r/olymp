@@ -46,15 +46,15 @@
     },
     "turnsWithFabricatedProsePenalty": 0,
     "unfoundedFirmFindings": 5,
-    "insufficientForAKnownViolation": 2,
+    "insufficientForAKnownViolation": 11,
     "turnsAskingForKnownFacts": 10,
     "casesWithAllTurnsPassing": {
       "correct": 24,
       "total": 137,
       "pct": 17.52
     },
-    "medianMs": 2.48,
-    "p95Ms": 6.26
+    "medianMs": 2.88,
+    "p95Ms": 10.05
   },
   "holdout": {
     "allTurns": {
@@ -98,15 +98,15 @@
     },
     "turnsWithFabricatedProsePenalty": 0,
     "unfoundedFirmFindings": 3,
-    "insufficientForAKnownViolation": 0,
+    "insufficientForAKnownViolation": 2,
     "turnsAskingForKnownFacts": 3,
     "casesWithAllTurnsPassing": {
       "correct": 8,
       "total": 79,
       "pct": 10.13
     },
-    "medianMs": 3.18,
-    "p95Ms": 5.86
+    "medianMs": 2.17,
+    "p95Ms": 4.83
   },
   "mandatory": {
     "allTurns": {
@@ -150,14 +150,14 @@
     },
     "turnsWithFabricatedProsePenalty": 0,
     "unfoundedFirmFindings": 0,
-    "insufficientForAKnownViolation": 0,
+    "insufficientForAKnownViolation": 3,
     "turnsAskingForKnownFacts": 4,
     "casesWithAllTurnsPassing": {
       "correct": 2,
       "total": 9,
       "pct": 22.22
     },
-    "medianMs": 6.26,
-    "p95Ms": 147.61
+    "medianMs": 5.68,
+    "p95Ms": 63.07
   }
 }
