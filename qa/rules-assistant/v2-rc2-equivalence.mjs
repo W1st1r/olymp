@@ -20,6 +20,7 @@ if(sha(capturedBytes)!==reference.captureSHA256)throw Error('RC1 reference captu
 const recorded = JSON.parse(gunzipSync(capturedBytes));
 const key=(id,turn)=>id+':'+turn;
 const historyRows=new Map(recorded.map(r=>[key(r.id,r.turn),r]));
+const remainingDevelopment=readGold('dev').filter(c=>!/^D00[1-9]$/.test(c.id));
 const cases=[...readGold('dev').filter(c=>/^D00[1-9]$/.test(c.id)),...['audit','blind','reserve','holdout'].flatMap(readGold)];
 if(cases.reduce((n,c)=>n+c.turns.length,0)!==219 || historyRows.size!==219)throw Error('Unexpected RC1 cohort');
 const publicFollowup={id:'SITE',messages:['Чел мою мать шлюхой назвал','Это было в общем игровом чате OLYMP.']};
@@ -106,7 +107,16 @@ async function buildSnapshot(directory, side) {
  const lit=read(join(dir,'rules-lite.mjs'));
  const constants=lit.match(/^const generalAdvice\s*=.*$/mu)?.[0];
  if(!constants || !lite.summarize.toString().includes('generalAdvice'))throw Error('Unknown result assembly');
- Object.assign(files,{'generation-and-templates':sha(generation),'applyAnswer':sha(prompt.applyAnswer.toString()),'summarize-plus-constant':sha(lite.summarize.toString()+constants),'rules-engine.js':sha(normalizeAsset(read(join(dir,'rules-engine.js'))))});
+ // The RC2 source adds one optional field to the formatter, whose rendered bytes are compared for every
+ // reachable prompt, and one guard around inference, whose actual participation is observed by the worker.
+ // Preserve both complete source hashes. Only these two precise operations may escape a mandatory full run.
+ const optionalData="...(e.venue?{уточненная_площадка:e.venue}:{}),";
+ const oldGate="if(mode==='model'&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){";
+ const newGate="if(mode==='model'&&!partial.pendingChannel&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){";
+ const engineCode=normalizeAsset(read(join(dir,'rules-engine.js')));
+ if((engineCode.includes(oldGate)?1:0)+(engineCode.includes(newGate)?1:0)!==1)throw Error('Unknown model activation contract');
+ const observedSources={fullGenerationAndTemplates:sha(generation),fullEngine:sha(engineCode)};
+ Object.assign(files,{'generation-except-compared-optional-field':sha(generation.replace(optionalData,'')),'applyAnswer':sha(prompt.applyAnswer.toString()),'summarize-plus-constant':sha(lite.summarize.toString()+constants),'engine-except-observed-call-gate':sha(engineCode.replace(newGate,oldGate))});
  const manifest=json(join(dir,'ai/archive-manifest.json')), book=json(join(dir,'ai/corpus.json'));
  const observedBundleGraph=side==='old'?Object.fromEntries(Object.keys(reference.deploymentAndNetwork.servedModuleHashes).map(name=>[name,sha(readFileSync(join(dir,name)))])):null;
  if(side==='old' && (bundle!==reference.bundle || Object.keys(observedBundleGraph).some(k=>observedBundleGraph[k]!==reference.deploymentAndNetwork.servedModuleHashes[k])))throw Error('The purported baseline is not the published RC1 language/model graph');
@@ -156,8 +166,18 @@ async function buildSnapshot(directory, side) {
    previousReal.push({message:t.message,result:rc1.result,sourceRevision:rc1.revision,eventDate:replay.eventDate});
   }
  }
+ const extraFast=[];
+ for(const c of remainingDevelopment){
+  const prior=[];
+  for(const [i,turn] of c.turns.entries()){
+   const answer=await engine.analyzeSituation({mode:'lite',message:turn.message,history:prior,revision:manifest.current.revision});
+   extraFast.push({id:c.id,turn:i+1,hash:hashValue(answer)});
+   details.push({id:c.id,turn:i+1,fast:answer});
+   prior.push({message:turn.message,result:answer.result,sourceRevision:answer.sourceRevision,eventDate:answer.eventDate});
+  }
+ }
  engine.disposeModel();
- return {receipt:{bundle,fingerprints:files,rows,observedBundleGraph},details};
+ return {receipt:{bundle,fingerprints:files,rows,extraFast,observedBundleGraph,observedSources},details};
 }
 
 // Dates in the frozen RC1 gold set are interpreted against its original November evaluation window.
@@ -168,13 +188,15 @@ const old=await buildSnapshot(oldRoot,'old'),next=await buildSnapshot(newRoot,'n
 const changedDependencies=Object.keys(old.receipt.fingerprints).filter(k=>old.receipt.fingerprints[k]!==next.receipt.fingerprints[k]);
 const fields=['fast','onRealHistory','job','promptTraces','candidateReturns','sampledFullMerger','historyOK'];
 const diff=old.receipt.rows.map((r,i)=>({id:r.id,turn:r.turn,different:fields.filter(f=>r[f]!==next.receipt.rows[i][f])})).filter(x=>x.different.length);
+const extraFastDiff=old.receipt.extraFast.filter((r,i)=>r.hash!==next.receipt.extraFast[i].hash);
 const changedCases=new Set(diff.map(x=>x.id));
 const complete=changedDependencies.length>0 || changedCases.size>=42; // 20% of 210 conversations makes a new full run simpler to audit.
-const replayCases=[publicFollowup,...cases.filter(c=>complete||changedCases.has(c.id)).map(c=>({id:c.id,messages:c.turns.map(t=>t.message)}))];
+const otherChangedCases=new Set(extraFastDiff.map(r=>r.id));
+const replayCases=[publicFollowup,...[...cases.filter(c=>complete||changedCases.has(c.id)),...remainingDevelopment.filter(c=>otherChangedCases.has(c.id))].map(c=>({id:c.id,messages:c.turns.map(t=>t.message)}))];
 for(const [name,data] of [['before',old],['after',next]]){
  fullJSON(join(output,name+'-receipt.json'),data.receipt);
  writeFileSync(join(output,name+'-full-inputs.json.gz'),gzipSync(JSON.stringify(data.details),{level:5,mtime:0}));
 }
 fullJSON(join(output,'real-dialogs.json'),replayCases);
-const result={referenceSHA256:sha(capturedBytes),baseline:old.receipt.bundle,candidate:next.receipt.bundle,turns:old.receipt.rows.length,cases:cases.length,changedDependencies,changedTurns:diff.length,changedCases:changedCases.size,byCriterion:Object.fromEntries(fields.map(k=>[k,diff.filter(r=>r.different.includes(k)).length])),changes:diff,fullRealRerun:complete,attributedToRC1Only:cases.filter(c=>!complete&&!changedCases.has(c.id)).reduce((n,c)=>n+c.turns.length,0),freshTurnsIncludingPublic:replayCases.reduce((n,c)=>n+c.messages.length,0)};
+const result={referenceSHA256:sha(capturedBytes),baseline:old.receipt.bundle,candidate:next.receipt.bundle,turns:old.receipt.rows.length,cases:cases.length,allFastTurns:old.receipt.rows.length+old.receipt.extraFast.length,allFastChanged:diff.filter(r=>r.different.includes('fast')).length+extraFastDiff.length,extraFastChanges:extraFastDiff.map(({id,turn})=>({id,turn})),changedDependencies,changedTurns:diff.length,changedCases:changedCases.size,byCriterion:Object.fromEntries(fields.map(k=>[k,diff.filter(r=>r.different.includes(k)).length])),changes:diff,fullRealRerun:complete,attributedToRC1Only:cases.filter(c=>!complete&&!changedCases.has(c.id)).reduce((n,c)=>n+c.turns.length,0),freshTurnsIncludingPublic:replayCases.reduce((n,c)=>n+c.messages.length,0)};
 fullJSON(join(output,'equivalence.json'),result);console.log(JSON.stringify({...result,changes:undefined}));
