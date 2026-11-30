@@ -1,0 +1,77 @@
+{
+  "servedModuleHashes": {
+    "ai/archive-manifest.json": "f95b60c40407a7cef7d636449d2e0bc08dd6af89977118669e5e6e7c46a2f480",
+    "semantic-index.mjs": "2723fd31c23e98dbca8ce33ae4b42ba9e21f85790bc217fd2ed347572f63e7a7",
+    "semantic-files.mjs": "2de5f46cd8ddd4fcc70c9cefe2714f600231cc6aee9a847b4aa605798a363120",
+    "semantic-worker.mjs": "94856516c13e82b68311563d6052e42bcc371e2c464f0bf279e398f479f7ee6e",
+    "local-model-cache.mjs": "9f4b319df5db95b9910b890cda3e6198c831edd42b108b7027b4c10054ff102c",
+    "local-model-files.mjs": "5f90c4ae5423faafc8cef0ae02dba08ef1b61d3223c7b91d4fad2c39a3b41814",
+    "semantic-search.mjs": "f66b04c17af886972f933c14e974c6d1fb4a387095736b4d75e53dd669c808d5",
+    "local-model.mjs": "4567977010e03ce7b634af67a4efbc4cf75d2aab8ae2d20db439517be7bc7712",
+    "local-model-worker.mjs": "2020fd503aac790e2c5dd6a8c1db60e0c989327caa3fd961c3065f6e5dece399",
+    "local-model-prompt.mjs": "65e522e7a64c96fc7e70bc5e6bb722eb25b691cd0f9e9bbb740734e6e71fe406",
+    "rules-lite.mjs": "6b9fd47b8fe7087970679eeaf7c925d27baa0c54a611b9b117e883eaa9643070",
+    "rules-dialog.mjs": "c15ed568204eb7f6961f007a6a0395b4b707f5b452f587c930ce53dcb6eca751",
+    "rules-language.mjs": "3bc4b34a60fa83fc2f8ef8a08ea2b9d08ae076aa305fe8ae51c3d3eb64c1feb1",
+    "procedure-frames.mjs": "4c92dd6ab5fcaa3619e9eb021f31ef40491c4c301c6a846351fe84b9b6db669b",
+    "procedure-slots.mjs": "5d92b679d98396f2683f6e955a11062a246fb0b36796fd0cd720223f5480a6bf",
+    "clause-roles.mjs": "f8823e7ca36ee5cb36ff9db925fc05b5b27d74044404d1eed9cb4fb65da7d3fb",
+    "light-russian.mjs": "7e272fec8860239a821913b0faf6d5c80739e06603c69d5e28408b162747dcc9",
+    "light-sem-data.mjs": "46f24a92710e511a58104e413732465ae8a609a06c27cda48fcb3f5fae2ddec0",
+    "light-morph.mjs": "dd05b340f6c7aea5f74096cbaa480f1eb7520280404240e9afefccd0fce7fbba",
+    "world-frames.mjs": "5891a8d122079984040a22fb6e2fa5bb33d06d02b2e58e972c215cfb694efd95",
+    "rules-utterance.mjs": "bad179c8e5bba74d687409e92e87a03f6543b39418ffce52950a653980edbb68",
+    "rules-followup.mjs": "6d9169e1ce5b7ecd6c7995ecdfed9d34212cde8393dbadd27a504e093272f91a",
+    "rules-qualification.mjs": "cc5cc937ac9c307a55f6d7c1b466e01915ef14a26e212cb05fc555f1ac1987ef",
+    "rules-world.mjs": "f0321915f64636181f47846902cf8e2f262f53aa229573a3c56dfbc1cc0ac28c",
+    "rules-social.mjs": "edf1e6890b1181b6740f94ef1847304b778a7da136827eeaf9e7dcd050814b1f",
+    "rules-search.mjs": "103c98b3c3e0fb22af5d802dfdd53be7020b76cb175969575c26cc8ec4245f32",
+    "rules-precedent.mjs": "5d90d6ce72183c1dd3a0b99fccb405e764c679d52e03b5cd442ba8ecad36286c",
+    "technical-evidence.mjs": "423dee07fae05e3880ca47d7cbf4f03682c613a774aa7850c1e5854724cac94e",
+    "material-facts.mjs": "944c0e41c1795b39e143a17e291a7653ad1e2654b3cee32fe8fda9a37798f3a2",
+    "rules-engine.js": "59d36fda398d534f6cd358fc654506eec5ecf45c0b13f46da9ee02dfa2db9a58",
+    "gpu-model.mjs": "a8d3ea977a64ab245332178205f4450740be5729304c5b0ab351d78341a3efc8",
+    "gpu-model-worker.mjs": "5ba6fd7ee7a38ce84df955e246ad78c513082e701d4bb547d20c8b099189cfdb",
+    "gpu-model-files.mjs": "42c78c3414aee68ab8c246b01dec017cfc2c6c8bcc7bbec1fd0616a98b7dd87e",
+    "rules-archive.js": "b036e8739319a62b2cb8b9e91dc91121cba6c8e310a29a7ccab8ec5f82a3bd86"
+  },
+  "changedDuringMeasurement": [],
+  "bundle": "d59c764da8fd",
+  "chromium": "154.0.8037.57",
+  "site": "http://127.0.0.1:18773/olymp/rules/",
+  "sessions": 2,
+  "cases": 5,
+  "resumedSuccesses": 0,
+  "resumedTimeouts": 0,
+  "expectedTurns": 10,
+  "attempted": 10,
+  "prep": [
+    {
+      "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+      "model": {
+        "name": "Qwen2.5-0.5B-Instruct",
+        "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+        "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+        "embed": null,
+        "embedRevision": null
+      },
+      "ms": 10720
+    },
+    {
+      "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+      "model": {
+        "name": "Qwen2.5-0.5B-Instruct",
+        "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+        "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+        "embed": null,
+        "embedRevision": null
+      },
+      "ms": 9227
+    }
+  ],
+  "memoryEvents": [],
+  "semanticRequested": false,
+  "blockedRequestsDuringAnalysis": [],
+  "errors": 0,
+  "captureSHA256": "6c5814a4f810ccff6473ece06721f5073b51f2d2611650c4f579c1b5fbd2abf1"
+}

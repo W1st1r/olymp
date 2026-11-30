@@ -1,0 +1,75 @@
+{
+  "checkedAtUtc": "2026-11-30T21:36:17.588653+00:00",
+  "sourceCommit": "5bd0a2196b9d46d8b91fb2d0068f0a3d6ad667bd",
+  "publicUrl": "https://w1st1r.github.io/olymp/rules/",
+  "relaxedTLSForManagedProxy": false,
+  "mode": "real public quick-mode UI, no model or response fixtures",
+  "screens": {
+    "desktop": {
+      "applicationBundle": "9bb0666213f5",
+      "canonicalUrlWasCurrent": true,
+      "servedHttpStatus": 200,
+      "engine": "Chromium 154.0.8037.57",
+      "viewportCss": [
+        1360,
+        960
+      ],
+      "device": "Linux desktop viewport",
+      "modeSelectorQualityNote": "Для быстрого разбора сайт загружает словарь и поисковые данные (1,9 МБ до сжатия). Умный разбор использует локальную модель для выбора статей и цитат. На 209 контрольных репликах оба режима одинаково часто находили нужные статьи.",
+      "input": "Чел мою мать шлюхой назвал",
+      "visibleFirstAnswerSeconds": 0.7,
+      "primaryRule": "2.1",
+      "linkAndReturnVerified": true,
+      "questions": [
+        "Это произошло в Minecraft OLYMP, официальной группе Telegram или в другом месте?"
+      ],
+      "followup": "Это было в общем игровом чате OLYMP.",
+      "followupSeconds": 0.16,
+      "followupStatus": "possible",
+      "scopeAlreadySuppliedNotAskedAgain": true,
+      "outboundThirdPartyRequestsDuringDialog": 0,
+      "screenshot": "desktop.webp",
+      "screenshotSHA256": "bbb4643bf3fdaebde33a92aea5e49574a9477ae5f9d3961780db4745df5cd57d"
+    },
+    "phone": {
+      "applicationBundle": "9bb0666213f5",
+      "canonicalUrlWasCurrent": true,
+      "servedHttpStatus": 200,
+      "engine": "Chromium 154.0.8037.57",
+      "viewportCss": [
+        390,
+        844
+      ],
+      "device": "Linux mobile viewport emulation",
+      "modeSelectorQualityNote": "Для быстрого разбора сайт загружает словарь и поисковые данные (1,9 МБ до сжатия). Умный разбор использует локальную модель для выбора статей и цитат. На 209 контрольных репликах оба режима одинаково часто находили нужные статьи.",
+      "input": "Чел мою мать шлюхой назвал",
+      "visibleFirstAnswerSeconds": 0.48,
+      "primaryRule": "2.1",
+      "linkAndReturnVerified": true,
+      "questions": [
+        "Это произошло в Minecraft OLYMP, официальной группе Telegram или в другом месте?"
+      ],
+      "followup": "Это было в общем игровом чате OLYMP.",
+      "followupSeconds": 0.12,
+      "followupStatus": "possible",
+      "scopeAlreadySuppliedNotAskedAgain": true,
+      "outboundThirdPartyRequestsDuringDialog": 0,
+      "screenshot": "phone.webp",
+      "screenshotSHA256": "8156d915d01f4c9630b53b07608f3d3fd861782550c519bf503fafe4fda02057"
+    }
+  },
+  "followupManualReadback": {
+    "verifiedOn": "public canonical page, fresh desktop Chromium dialogue",
+    "input": "Это было в общем игровом чате OLYMP.",
+    "ruleRetained": "2.1",
+    "status": "possible",
+    "assistantSummary": "С учётом уточнения «Это было в общем игровом чате OLYMP.». Важны адресат, смысл реплики и согласие участников на шутку.",
+    "clarifications": [
+      "Что именно сказали и к кому обращались?"
+    ],
+    "scopeAlreadySuppliedNotAskedAgain": true,
+    "previouslySuppliedActionAndAddresseeRetained": false,
+    "result": "partial: repeats a question about the action and addressee given in the initial turn",
+    "fullRenderedSecondTurn": "Вы\n\nЭто было в общем игровом чате OLYMP.\n\nOLYMP RULES AI\n\nС учётом уточнения «Это было в общем игровом чате OLYMP.». Важны адресат, смысл реплики и согласие участников на шутку.\n\nВозможно нарушение — нужны детали\nОткрыть правило 2.1 · Оскорбление\nЦитата и условия\n\nЧто именно сказали и к кому обращались?\n\nЧто делать дальше\n\nБыстрый разбор · Редакция 1.1. До синхронизации с игрой — для ознакомления.\n\nУточнить ситуацию\nСкопировать разбор\nПодготовить обращение"
+  }
+}

@@ -1,4 +1,4 @@
-import {lemmas} from './light-russian.mjs?v=9bb0666213f5';
+import {lemmas} from './light-russian.mjs?v=4821ff98b1e8';
 // Frames describe the observation, not guilt. Retrieve by material/participants/verb;
 // qualify separately using required conditions, exclusions and a selected edition.
 const gap = '[^.!?;]{0,48}';
