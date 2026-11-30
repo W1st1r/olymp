@@ -6,10 +6,14 @@ let worker, pending, ready = false;
 let sequence = 0;
 const error = code => Object.assign(new Error(code), {code});
 
+// A minimal module returning v128.const. Check SIMD before a large download.
+const simdProbe = Uint8Array.from([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,
+  10,22,1,20,0,253,12,...Array(16).fill(0),11]);
+
 export function canUseModel() {
   if (globalThis.navigator?.deviceMemory && navigator.deviceMemory <= 2) return false;
   return !!(globalThis.isSecureContext && typeof Worker === 'function' && globalThis.crypto?.subtle &&
-    typeof WebAssembly !== 'undefined' && 'caches' in globalThis && typeof ReadableStream !== 'undefined');
+    typeof WebAssembly !== 'undefined' && WebAssembly.validate(simdProbe) && 'caches' in globalThis && typeof ReadableStream !== 'undefined');
 }
 
 export function disposeLocal() {
@@ -73,6 +77,8 @@ export async function prepareLocal({consent=false,onProgress,signal}={}) {
 export async function generateLocal({message,history,corpus,evidence,signal,onProgress}) {
   if (!ready) throw error('not_ready');
   const job = prepareJob({message,history,corpus,evidence});
+  // Return the same object so the interface identifies a rules-only result.
+  if (!job.entries.length) return evidence;
   const answer = await task('generate',job,{onProgress,signal});
   return applyAnswer(answer,job,evidence,corpus);
 }

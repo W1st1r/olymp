@@ -2,7 +2,31 @@
 import {analyzeLite} from './rules-lite.mjs';
 import {hydrateArchive, selectArchive} from './rules-archive.js';
 import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs';
-export {MODEL_INFO, canUseModel, prepareLocal as prepareModel, disposeLocal as disposeModel};
+import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs';
+export {MODEL_INFO, GPU_MODEL_INFO, canUseModel, canUseGPUModel};
+let activeBackend=null, preparing=null;
+export function disposeModel() {
+ activeBackend=null;preparing=null;
+ disposeLocal();disposeGPU();
+}
+export async function prepareModel(options={}) {
+ const {backend='wasm',consent,signal}=options;
+ if(!consent)throw failure('consent_required');
+ if(!['webgpu','wasm'].includes(backend))throw failure('invalid_request');
+ if(signal?.aborted)throw failure('cancelled');
+ if(preparing)throw failure('busy');
+ if(activeBackend!==backend)disposeModel();
+ const operation=Symbol();preparing=operation;
+ try{
+  const info=await (backend==='webgpu'?prepareGPU:prepareLocal)(options);
+  if(signal?.aborted||preparing!==operation)throw failure('cancelled');
+  activeBackend=backend;
+  return info;
+ } catch(error){
+  if(preparing===operation)disposeModel();
+  throw error;
+ } finally{if(preparing===operation)preparing=null;}
+}
 const failure = code => Object.assign(new Error(code),{code});
 const assets = new URL('./',import.meta.url);
 const revisions = new Map();
@@ -44,7 +68,7 @@ export function validateResult(result,corpus,permittedSanctions) {
  return result;
 }
 
-export async function analyzeSituation({message,revision,history=[],eventDate,mode='lite',signal}) {
+export async function analyzeSituation({message,revision,history=[],eventDate,mode='lite',backend=activeBackend,signal}) {
  if(typeof message!=='string'||!message.trim()||message.length>4000||!Array.isArray(history)||!['lite','model'].includes(mode))throw failure('invalid_request');
  if(history.length>=12)throw failure('dialog_limit');
  if(signal?.aborted)throw failure('cancelled');
@@ -72,15 +96,30 @@ export async function analyzeSituation({message,revision,history=[],eventDate,mo
   }
   corpus=revisions.get(selection.revision);
  }
- // Retain factual narrative across editions; never feed the model an earlier edition's findings.
- const turns=history.filter(t=>(t.sourceRevision||revision)===corpus.revision);
- const partial=analyzeLite({message,history:turns,corpus,note:selection.note,editionState:selection.state,eventDate:date});
+ // If the user supplies a historical date on a later turn, rebuild earlier
+ // interpretations from the user's words. Never import a finding from another edition.
+ const switched=previous?.sourceRevision&&previous.sourceRevision!==corpus.revision;
+ let turns=history;
+ let input=message;
+ if(switched){
+  turns=[];
+  for(const turn of history){
+   const result=analyzeLite({message:turn.message,history:turns,corpus,note:selection.note,editionState:selection.state});
+   turns.push({message:turn.message,result,sourceRevision:corpus.revision});
+  }
+  const dateOnly=/^(?:(?:это|тогда|событие|случай|бой|уточняю|произошло|произошел|произошёл|было|был|дат[ау]|время|состоялся|случилось|мы играли|по москве|в|года?|мск|utc|января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)|[\d\s.,:+/tZ–—-])+$/iu;
+  if(dateOnly.test(message.trim())) input=turns.pop().message;
+ }
+ const partial=analyzeLite({message:input,history:turns,corpus,note:selection.note,editionState:selection.state,eventDate:date});
  let result=partial;
  if(mode==='model'&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){
-  try{result=await generateLocal({message,history:turns,corpus,evidence:partial,signal});}
+  try{
+   if(!activeBackend||activeBackend!==backend)throw failure('model_unavailable');
+   result=await (backend==='webgpu'?generateGPU:generateLocal)({message:input,history:turns,corpus,evidence:partial,signal});
+  }
   catch(error){throw failure(['timeout','cancelled','invalid_response'].includes(error.code||error.message)?(error.code||error.message):'model_unavailable');}
  }
  if(signal?.aborted)throw failure('cancelled');
  return {result:validateResult(result,corpus,new Set(partial.sanctions.map(s=>s.id))),revision,sourceRevision:corpus.revision,edition:corpus.edition,
-  editionNote:selection.note||corpus.status,eventDate:date,modeUsed:result===partial?'lite':'model'};
+  editionNote:(switched?'Разбор пересмотрен по другой редакции. ':'')+(selection.note||corpus.status),eventDate:date,modeUsed:result===partial?'lite':'model'};
 }

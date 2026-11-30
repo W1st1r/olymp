@@ -15,8 +15,11 @@ function optionsFor(episode, query, corpus, byId) {
   let rules = episode.sources.map(s => byId.get(s.id)).filter(Boolean);
   const provisional = !rules.length;
   if (provisional) {
-    rules = corpus.rules.map(s => ({s, score:5*overlap(query,words(s.title)) + overlap(query,words(s.text.slice(0,450)))}))
-      .filter(c=>c.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(c=>c.s);
+    rules = corpus.rules.map(s => {
+      const title=overlap(query,words(s.title));
+      const body=overlap(query,words(s.text.slice(0,450)));
+      return {s,score:5*title+body,eligible:title>0 && body>0 || body>=3};
+    }).filter(c=>c.eligible).sort((a,b)=>b.score-a.score).slice(0,3).map(c=>c.s);
   }
   const status=episode.status;
   const rationale=words(episode.explanation);
@@ -59,10 +62,9 @@ export function prepareJob({message,history=[],corpus,evidence}) {
   const byId = new Map(corpus.rules.map(s=>[s.id,s]));
   const entries = evidence.episodes.slice(0,6).map((e,index)=>{
     const query = words(e.action+(evidence.episodes.length===1?' '+message:''));
-    const options = optionsFor(e,query,corpus,byId);
+    const options = e.status==='no_rule' ? [] : optionsFor(e,query,corpus,byId);
     return {index,actor:e.actor,action:e.action.slice(0,190),status:e.status,options};
   }).filter(e=>e.options.length);
-  if (!entries.length) throw new Error('inapplicable');
   const previous = history.slice(-2).map(t=>String(t.message ?? '').slice(0,240));
   return {message:message.slice(0,1300),previous,entries};
 }
@@ -106,8 +108,12 @@ const epistemic = [
 const naturalQuestion = /^[А-ЯЁа-яё][^?!\n]{8,160}\?$/u;
 const unsafeQuestion = /(?:https?:|www\.|[\w-]+\.(?:ru|org|com|me)\b|[@<>\[\]]|\d+[.]\d+|\b(?:ban|kick|jail|mute)\b|(?:мут|джайл|наказани|штраф|оштраф|забан|предупреждени|(?<![а-яё])бан[а-яё]*)|(?<![а-яё])нарушил[аи]?(?![а-яё])|[«»“”\u0000-\u001f\u202a-\u202e\u2066-\u2069])/iu;
 
+// A generated follow-up must never solicit private identifiers or credentials.
+// Users can still describe a phishing attempt or quote abusive content themselves.
+const privateDetails = /(?:парол|паспорт|токен|секретн.{0,15}(?:ключ|код)|(?:пин|pin|cvv|cvc)[ -]?код|(?:код|ключ).{0,20}(?:подтвержден|подтверждён|вход|банков|карт|доступ|авторизац|восстановлен)|номер.{0,24}(?:телефон|карт|сч[её]т|документ)|(?:домашн|почтов|физическ|реальн|личн).{0,18}адрес|адрес.{0,16}(?:жительств|проживан|почт)|электронн.{0,12}почт|e-?mail|телефон|плат[её]жн.{0,12}данн|реквизит|(?:ip|айпи)[- ]?адрес)/iu;
+
 function admissibleQuestion(question,entry,message) {
-  if (!naturalQuestion.test(question) || unsafeQuestion.test(question)) return false;
+  if (!naturalQuestion.test(question) || unsafeQuestion.test(question) || privateDetails.test(question)) return false;
   if (!/^(?:Как|Что|Где|Когда|Каки|Кому|Кем|Уточнит|Был|Была|Были|Можно|Есть|Соглас|Кто|В как|С какой|Откуда|Какая|Подтверд|Чем)/iu.test(question)) return false;
   return overlap(words(question),words(message+' '+entry.options.map(s=>s.passage).join(' '))) >= 1;
 }

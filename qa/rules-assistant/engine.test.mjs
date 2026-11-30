@@ -52,3 +52,26 @@ test('unsupported quotes, unknown references and unlinked measures cannot reach 
   assert.throws(()=>validateResult(bad,corpus),code('invalid_response'));
  }
 });
+
+test('the example in the published input separates combat, items and speech with shared subject',()=>{
+ const result=analyzeLite({corpus,message:'Игрок несколько раз убил меня возле базы, забрал вещи и начал оскорблять в чате. Что здесь нарушено?'});
+ assert.deepEqual(result.episodes.map(e=>e.sources[0]?.number),['5.4','4.1','2.1']);
+ assert.ok(result.episodes.every(e=>e.actor==='Игрок'&&e.status!=='violation'));
+ assert.ok(result.questions.length>0&&result.questions.length<=3);
+});
+
+test('a date-only correction reassesses the previous story using only citations from the older edition',async t=>{
+ t.mock.method(globalThis,'fetch',async url=>{
+  const path=new URL(url).pathname.slice(new URL('../../',import.meta.url).pathname.length);
+  return Response.json(JSON.parse(await readFile(new URL('../../docs/rules/'+path,import.meta.url))));
+ });
+ const first=await analyzeSituation(query);
+ const past=await analyzeSituation({...query,message:'Это было 24.11.2026.',eventDate:'2026-11-24T14:00:00+03:00',
+  history:[{message:query.message,result:first.result,sourceRevision:first.sourceRevision}]});
+ assert.notEqual(past.sourceRevision,first.sourceRevision);
+ const ep=past.result.episodes[0];
+ assert.equal(ep.sources[0].number,'2.1');
+ assert.equal(ep.status,'violation');
+ assert.ok(ep.sources.every(s=>s.url.includes('/archive/')));
+ assert.match(past.editionNote,/пересмотрен/u);
+});

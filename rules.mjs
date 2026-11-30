@@ -29,7 +29,8 @@ function assistantPanel(config) {
    <div class="ra-heading"><div><p class="ra-name">OLYMP RULES AI</p><h2>Разбор ситуации</h2></div><button type="button" class="ra-link" id="ra-new" hidden>Новая ситуация</button></div>
    <details class="ra-mode" id="ra-modes"><summary>Режим разбора · <strong id="ra-mode">Быстрый разбор</strong></summary>
     <p>Быстрый разбор находит пункты и проверяет условия. Локальная модель дополнительно анализирует свободный текст на вашем устройстве.</p>
-    <p id="ra-model-info"></p><button type="button" class="ra-secondary" id="ra-download" disabled>Загрузить и включить модель</button>
+    <div id="ra-device-choice" hidden><label for="ra-backend">Вариант локальной модели</label><select id="ra-backend" aria-describedby="ra-model-info"><option value="wasm">WebAssembly · Transformers.js</option><option value="webgpu">WebGPU · WebLLM</option></select></div>
+    <p id="ra-model-info" aria-live="polite"></p><button type="button" class="ra-secondary" id="ra-download" disabled>Загрузить и включить модель</button>
     <button type="button" class="ra-secondary" id="ra-stop-download" hidden>Отменить загрузку</button><button type="button" class="ra-secondary" id="ra-lite" hidden>Перейти на быстрый разбор</button>
     <p id="ra-download-status" role="status"></p></details>
    <div id="ra-turns"></div>
@@ -44,7 +45,7 @@ function assistantPanel(config) {
     <div id="ra-examples" class="ra-examples"><h3>С чего начать</h3>${prompts.map(p => `<button type="button">${esc(p)}</button>`).join('')}</div>
    </div>
    <p class="ra-status" id="ra-status" role="status" aria-live="polite"></p>
-   <div id="ra-errors" hidden><p id="ra-error-text" role="alert"></p><button type="button" class="ra-secondary" id="ra-retry">Повторить запрос</button> <button type="button" class="ra-secondary" id="ra-retry-lite" hidden>Повторить в быстром режиме</button><button type="button" class="ra-secondary" id="ra-update" hidden>Обновить правила и пересмотреть</button> <a class="ra-link" href="#book-q">Найти пункт</a> · <a class="ra-link" href="${esc(config.help)}" target="_blank" rel="noopener noreferrer">Тема «Помощь»</a></div>
+   <div id="ra-errors" hidden><p id="ra-error-text" role="alert"></p><button type="button" class="ra-secondary" id="ra-retry">Повторить запрос</button> <button type="button" class="ra-secondary" id="ra-choose-model" hidden>Выбрать локальную модель</button> <button type="button" class="ra-secondary" id="ra-retry-lite" hidden>Повторить в быстром режиме</button><button type="button" class="ra-secondary" id="ra-update" hidden>Обновить правила и пересмотреть</button> <a class="ra-link" href="#book-q">Найти пункт</a> · <a class="ra-link" href="${esc(config.help)}" target="_blank" rel="noopener noreferrer">Тема «Помощь»</a></div>
    <div id="ra-draft" class="ra-subpanel" hidden><label for="ra-draft-text">Черновик обращения</label><p>Проверьте факты и заполните пропуски. В общей теме «Помощь» для обжалования достаточно номера дела.</p><textarea id="ra-draft-text" rows="8"></textarea><div class="ra-controls"><button type="button" class="ra-primary" id="ra-copy-draft">Скопировать черновик</button><a href="${esc(config.help)}" target="_blank" rel="noopener noreferrer">Открыть «Помощь» ↗</a><button type="button" class="ra-link" id="ra-draft-close">Закрыть черновик</button></div></div>
    <div id="ra-copy-fallback" class="ra-subpanel" hidden><label for="ra-copy-text">Выделите и скопируйте текст</label><textarea id="ra-copy-text" rows="5" readonly></textarea><button type="button" class="ra-link" id="ra-copy-close">Закрыть</button></div>
   </div>

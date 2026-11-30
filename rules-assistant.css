@@ -61,3 +61,6 @@
 .ra-mode{background:#32263a;border:1px solid var(--ra-line);padding:0 .9rem;margin:0 0 1.25rem}
 .ra .ra-mode summary{color:#e3d3e2;font-size:.94rem;font-weight:400;padding:.65rem 0}
 .ra-mode p{margin:.3rem 0 .7rem;font-size:.92rem}.ra-mode p:empty{display:none}.ra-mode button{margin:0 .45rem .68rem 0}
+#ra-device-choice{margin:.6rem 0}
+#ra-device-choice label{font-size:.88rem}
+#ra-backend{min-height:44px;max-width:100%;padding:.45rem .65rem;background:#241b29;color:var(--ra-ink);border:1px solid var(--ra-line);border-radius:6px;font:inherit}

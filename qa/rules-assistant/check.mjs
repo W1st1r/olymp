@@ -29,7 +29,7 @@ const cues = {
   Q48:['три|3|порог'], Q49:['автор|цит|уточн|атрибут|униж|оскорб|адресат'],
   Q50:['униж|оскорб','разреш|соглас|чуж|краж'],
   Q51:['разработк|до запуска|будущ|не запущ|не работа|не (?:был[ао]? |давал[оа]? )?разреш'], Q52:['граб[её]ж|хранилищ','отключ|запрещ|выключ|закрыт'],
-  Q53:['врем|часов|пояс']
+  Q53:['врем|часов|пояс'], S6:['без номера|отсутствие номера|номера (?:дела )?(?:нет|не)|номер (?:дела )?(?:не |при наличии|если)']
 };
 
 function fits(wanted, actual) {
@@ -72,8 +72,8 @@ export function evaluate(id, expect, result, corpus) {
         ![episode.actor,episode.action,episode.explanation].every(v => typeof v === 'string' && v.trim())) {
       return ['Неполный эпизод'];
     }
-    const mark = 'Из кодекса: «';
-    if (episode.explanation.includes(mark)) {
+    const mark = ['Из кодекса: «','В кодексе сказано «'].find(label => episode.explanation.includes(label));
+    if (mark) {
       const pos = episode.explanation.lastIndexOf(mark);
       const quoted = episode.explanation.slice(pos + mark.length).replace(/»[.!]?$/u, '');
       if (!quoted || !episode.sources.some(src => src.text.includes(quoted))) {
@@ -112,7 +112,7 @@ export function evaluate(id, expect, result, corpus) {
   if (expect.noSanctions && sanctionIds.size) issues.push('Показана неприменимая таблица санкций');
   if ((expect.sanctions ?? []).some(id => !sanctionIds.has(id))) issues.push('Пропущена утверждённая таблица мер');
   const explanation = [
-    result.summary, ...episodes.flatMap(e => [e.explanation.split('Из кодекса: «')[0], ...e.missing]), ...result.questions
+    result.summary, ...episodes.flatMap(e => [e.explanation.split(/Из кодекса: «|В кодексе сказано «/u)[0], ...e.missing]), ...result.questions
   ].join(' ').normalize('NFC');
   for (const cue of cues[id] ?? []) {
     if (!new RegExp(cue,'iu').test(explanation)) issues.push('Не найдено объяснение существенного условия (' + cue + ')');

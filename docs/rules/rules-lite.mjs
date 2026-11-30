@@ -1,8 +1,8 @@
 // Lightweight, auditable interpretation. Retrieval alone never establishes an offence.
-import {normalize, searchRules} from './rules-search.mjs?v=9e1cd780d48a';
-import {assessSocial} from './rules-social.mjs?v=9e1cd780d48a';
-import {assessWorld} from './rules-world.mjs?v=9e1cd780d48a';
-import {splitDialogue} from './rules-dialog.mjs?v=9e1cd780d48a';
+import {normalize, searchRules} from './rules-search.mjs?v=210d9b930983';
+import {assessSocial} from './rules-social.mjs?v=210d9b930983';
+import {assessWorld} from './rules-world.mjs?v=210d9b930983';
+import {splitDialogue} from './rules-dialog.mjs?v=210d9b930983';
 
 const source = ({id,number,title,text,url,ruleIds}) => ({id,number,title,text,url,...(ruleIds ? {ruleIds} : {})});
 const clean = s => s.replace(/\s+/gu,' ').trim();

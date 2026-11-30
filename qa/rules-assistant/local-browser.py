@@ -13,8 +13,10 @@ ROOT = Path(__file__).resolve().parents[2]
 async def run(args):
     if urlparse(args.url).hostname not in ('localhost', '127.0.0.1', '::1'):
         raise ValueError('Expected a loopback static staging server')
-    cases = json.loads(subprocess.check_output(['node','--input-type=module','-e',
-        "import {cases} from './qa/rules-assistant/cases.mjs'; console.log(JSON.stringify(cases));"], cwd=ROOT))
+    catalogue_script = ("import {cases} from './qa/rules-assistant/cases.mjs'; "
+                        "import {holdoutCases} from './qa/rules-assistant/holdout.mjs'; "
+                        "console.log(JSON.stringify([...cases,...holdoutCases]));")
+    cases = json.loads(subprocess.check_output(['node','--input-type=module','-e',catalogue_script], cwd=ROOT))
     selected = args.cases.split(',') if args.cases else []
     priority = ['Q13','Q15','Q32','Q50']
     cases = [c for c in cases if not selected or c['id'] in selected]

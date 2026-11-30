@@ -11,7 +11,7 @@ const publicPath=path=>project.href+path.slice(1)+(path==='/'?'':'/');
 const prefix=project.pathname.slice(0,-1);
 const assetIds={};
 const sharedAssets=['theme.css','interface.js','rules-assistant.css'];
-const rulesModules=['rules-assistant.js','rules-engine.js','rules-lite.mjs','rules-dialog.mjs','rules-search.mjs','rules-world.mjs','rules-social.mjs','rules-archive.js','local-model.mjs','local-model-files.mjs','local-model-prompt.mjs','local-model-worker.mjs'];
+const rulesModules=['rules-assistant.js','rules-engine.js','rules-lite.mjs','rules-dialog.mjs','rules-search.mjs','rules-world.mjs','rules-social.mjs','rules-archive.js','local-model.mjs','local-model-files.mjs','local-model-prompt.mjs','local-model-worker.mjs','gpu-model.mjs','gpu-model-files.mjs','gpu-model-worker.mjs'];
 for(const name of sharedAssets){
   assetIds[name]=createHash('sha256').update(await readFile(name)).digest('hex').slice(0,10);
 }

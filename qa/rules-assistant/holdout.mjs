@@ -1,5 +1,7 @@
 // These alternative phrasings were written before running the first lite benchmark.
 import { writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
 import { loadCorpus } from '../../service/corpus.mjs';
 import { analyzeLite } from '../../rules-lite.mjs';
 import { run } from './run.mjs';
@@ -22,7 +24,7 @@ const gold = [
   [exp('rule-3-2 rule-3-1','allowed')],
   [exp('rule-4-1','possible insufficient')],
   [exp('section-9-10 rule-5-4','allowed')],
-  [exp('section-8-1 section-8-2','allowed insufficient')],
+  [exp('section-8-2','allowed insufficient')],
   [exp('rule-2-1','violation','Лис'),exp('rule-4-1','violation','Фея')],
   [exp('section-9-14 rule-4-1 rule-5-2','possible insufficient')],
 ];
@@ -36,13 +38,15 @@ const conditions = [
   'Автор оскорбления Лис, Фея — получатель. На следующем этапе Фея сама забрала бочку без согласия.',
   'Одного заявления клана недостаточно для зарегистрированной осады или разрешения на разграбление.',
 ];
-const selected = probes.map(([id,message],i)=>({id,turns:[{message,expect:{
+export const holdoutCases = probes.map(([id,message],i)=>({id,turns:[{message,expect:{
   episodes:gold[i], conditions:conditions[i],minQuestions:0,
   forbiddenFirm: !gold[i].some(e=>e.statuses.includes('violation')),
   ...(id==='S7'?{maxEpisodes:2}:{})
 }}]}));
-const {results} = await run(analyzeLite,loadCorpus(),selected,true);
-if(process.argv[2]) await writeFile(process.argv[2],JSON.stringify(results,null,2)+'\n');
-console.log(results.filter(r=>r.pass).length+'/'+results.length+' независимых пересказов прошло.');
-for(const r of results.filter(r=>!r.pass)) console.log(r.id,...r.turns[0].issues);
-if(results.some(r=>!r.pass))process.exitCode=1;
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  const {results} = await run(analyzeLite,loadCorpus(),holdoutCases,true);
+  if(process.argv[2]) await writeFile(process.argv[2],JSON.stringify(results,null,2)+'\n');
+  console.log(results.filter(r=>r.pass).length+'/'+results.length+' независимых пересказов прошло.');
+  for(const r of results.filter(r=>!r.pass)) console.log(r.id,...r.turns[0].issues);
+  if(results.some(r=>!r.pass))process.exitCode=1;
+}

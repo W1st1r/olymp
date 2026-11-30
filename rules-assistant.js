@@ -28,7 +28,11 @@
   const restoreKey = 'olymp-rules-revision-draft';
   const history = [];
   let active = null, mode = 'lite', enginePromise = null, download = null, probe = null;
-  const modeLabel = value => value === 'model' ? 'Локальная модель' : 'Быстрый разбор';
+  let gpuAvailable = false, modelInfos = null, activeBackend = null, releasingModel = false;
+  const chosenBackend = () => get('backend').value;
+  const supportedBackend = () => chosenBackend() === 'webgpu' ? gpuAvailable : probe === true;
+  const modeLabel = (value, backend) => value === 'model'
+    ? 'Локальная модель · ' + (backend === 'webgpu' ? 'WebGPU' : 'WebAssembly') : 'Быстрый разбор';
   function engine() {
     if (!enginePromise) enginePromise = import('./rules-engine.js').catch(() => {
       enginePromise = null;
@@ -55,13 +59,15 @@
     entry.setAttribute('aria-expanded', String(panelOpen));
     if (moveFocus) message.focus();
   }
-  function showError(code) {
+  function showError(code, failedMode = mode) {
     const canRetry = ['model_unavailable','rules_unavailable','invalid_response','timeout','cancelled'].includes(code);
     get('error-text').textContent = errors[code] || errors.invalid_response;
     get('errors').hidden = false;
-    get('retry').hidden = !canRetry;
+    const chooseAgain = failedMode === 'model' && mode === 'lite';
+    get('retry').hidden = !canRetry || chooseAgain;
+    get('choose-model').hidden = !chooseAgain;
     get('update').hidden = code !== 'revision_changed';
-    get('retry-lite').hidden = !(mode === 'model' && ['model_unavailable','timeout','invalid_response'].includes(code));
+    get('retry-lite').hidden = !(failedMode === 'model' && ['model_unavailable','timeout','invalid_response','cancelled'].includes(code));
   }
   function setBusy(busy) {
     message.readOnly = busy;
@@ -70,7 +76,7 @@
     get('send').disabled = busy;
     get('examples').querySelectorAll('button').forEach(el => { el.disabled = busy; });
     get('lite').disabled = busy;
-    get('download').disabled = busy || !probe || Boolean(download);
+    modelControls();
     get('form').setAttribute('aria-busy', String(busy));
   }
   function focusComposer() {
@@ -151,7 +157,7 @@
     for (const s of r.sanctions) lines.push('', 'Возможные последствия · ' + s.number, s.text, sourceLink(s).href);
     if (r.questions.length) lines.push('', 'Уточняющие вопросы', ...r.questions);
     if (r.nextSteps.length) lines.push('', 'Что делать дальше', ...r.nextSteps);
-    lines.push('', 'Редакция правил: ' + turn.response.edition, 'Режим: ' + modeLabel(turn.mode));
+    lines.push('', 'Редакция правил: ' + turn.response.edition, 'Режим: ' + modeLabel(turn.mode,turn.backend));
     if (turn.response.editionNote) lines.push(turn.response.editionNote);
     lines.push('Автоматический разбор по описанию пользователя. ' + disclaimer);
     return lines.join('\n');
@@ -218,7 +224,7 @@
     }
     pushList(article, 'Уточняющие вопросы', r.questions);
     pushList(article, 'Что делать дальше', r.nextSteps);
-    article.append(node('p', modeLabel(turn.mode) + ' · Редакция правил: ' + response.edition +
+    article.append(node('p', modeLabel(turn.mode,turn.backend) + ' · Редакция правил: ' + response.edition +
       (response.editionNote ? '\n' + response.editionNote : '') + '\n' + disclaimer, 'ra-attribution'));
     const actions = node('div', undefined, 'ra-result-actions');
     actions.append(button('Уточнить ситуацию', focusComposer), button('Скопировать разбор', () => copy(copyText(turn))),
@@ -227,52 +233,80 @@
     return article;
   }
 
+  function modelControls() {
+    get('backend').disabled = Boolean(download || active || releasingModel) || mode === 'model';
+    get('download').disabled = !supportedBackend() || Boolean(active || download || releasingModel);
+    get('device-choice').hidden = !gpuAvailable || mode === 'model';
+  }
+  function describeModel() {
+    const info = modelInfos?.[chosenBackend()];
+    if (!info) return;
+    const size = info.sizeLabel || new Intl.NumberFormat('ru', {maximumFractionDigits: 1}).format(info.bytes / 1e6) + ' МБ';
+    get('model-info').textContent = info.name + ' · загрузка ' + size + '. Файлы модели загружаются с ' +
+      info.host + '. Текст ситуации остаётся в браузере. Нажмите кнопку, если согласны загрузить эту модель.';
+  }
   async function checkModel() {
+    if (probe !== null) return;
+    probe = false;
     get('download-status').textContent = 'Проверяем возможности браузера…';
     try {
       const api = await engine();
-      const info = api.MODEL_INFO;
-      const size = info.sizeLabel || new Intl.NumberFormat('ru', {maximumFractionDigits: 1}).format(info.bytes / 1e6) + ' МБ';
-      get('model-info').textContent = info.name + ' · загрузка ' + size + '. Файлы модели загружаются с ' +
-        (info.host || 'Hugging Face') + '. Текст ситуации остаётся в браузере. Нажмите кнопку, если согласны загрузить модель.';
+      modelInfos = {wasm:api.MODEL_INFO,webgpu:api.GPU_MODEL_INFO};
       probe = await api.canUseModel();
-      get('download-status').textContent = probe ? '' : 'В этом браузере локальная модель недоступна. Можно пользоваться быстрым разбором.';
+      describeModel();
+      // The CPU route stays usable while the adapter check is in progress.
+      modelControls();
+      try { gpuAvailable = Boolean(api.GPU_MODEL_INFO && await api.canUseGPUModel()); }
+      catch { gpuAvailable = false; }
+      if (!probe && gpuAvailable) get('backend').value = 'webgpu';
+      get('backend').querySelector('option[value="wasm"]').disabled = !probe;
+      describeModel();
+      if (!download && mode === 'lite') get('download-status').textContent = supportedBackend()
+        ? '' : 'В этом браузере локальная модель недоступна. Можно пользоваться быстрым разбором.';
     } catch {
       get('download-status').textContent = 'Не удалось проверить поддержку модели. Доступен быстрый разбор.';
-      probe = false;
     }
-    get('download').disabled = !probe || Boolean(active || download);
+    modelControls();
   }
-  function selectMode(value) {
+  get('backend').addEventListener('change', () => {
+    if (download || active || mode === 'model') return;
+    describeModel();
+    get('download-status').textContent = '';
+    modelControls();
+  });
+  function selectMode(value, backend = null) {
     mode = value;
-    get('mode').textContent = modeLabel(mode);
+    activeBackend = backend;
+    get('mode').textContent = modeLabel(mode,activeBackend);
     get('lite').hidden = mode === 'lite';
     get('download').hidden = mode === 'model';
+    modelControls();
   }
   get('modes').addEventListener('toggle', () => {
     if (get('modes').open && probe === null) checkModel();
   });
   get('download').addEventListener('click', async () => {
-    if (!probe || download || active) return;
+    if (!supportedBackend() || download || active || releasingModel) return;
+    const backend = chosenBackend();
     const controller = new AbortController();
     download = controller;
-    get('download').disabled = true;
+    modelControls();
     get('stop-download').hidden = false;
     const feedback = get('download-status');
     feedback.textContent = 'Загружаем локальную модель…';
     try {
       const api = await engine();
-      await api.prepareModel({consent:true,signal:controller.signal, onProgress:progress => {
+      await api.prepareModel({backend,consent:true,signal:controller.signal, onProgress:progress => {
         if (download !== controller || controller.signal.aborted) return;
         if (Number.isFinite(progress?.loaded) && progress.total > 0) {
           const mb = n => new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(n / 1e6);
           feedback.textContent = 'Загружено ' + mb(progress.loaded) + ' из ' + mb(progress.total) + ' МБ.';
         } else if (progress?.phase === 'verifying') feedback.textContent = 'Проверяем файлы модели…';
-        else if (progress?.phase === 'starting') feedback.textContent = 'Подготавливаем модель на устройстве…';
+        else if (['starting','initializing'].includes(progress?.phase)) feedback.textContent = 'Подготавливаем модель на устройстве…';
         else if (typeof progress?.text === 'string') feedback.textContent = progress.text;
       }});
       if (!controller.signal.aborted) {
-        selectMode('model');
+        selectMode('model', backend);
         feedback.textContent = 'Модель готова. Следующий разбор будет выполнен на этом устройстве.';
       }
     } catch {
@@ -283,21 +317,27 @@
       if (download === controller) {
         if (controller.signal.aborted) feedback.textContent = 'Загрузка отменена. Доступен быстрый разбор.';
         download = null;
-        get('download').disabled = Boolean(active);
+        modelControls();
         get('stop-download').hidden = true;
       }
     }
   });
   get('stop-download').addEventListener('click', () => download?.abort());
-  get('lite').addEventListener('click', async () => {
-    if (active) return;
+  async function releaseModel() {
+    if (releasingModel) return;
+    releasingModel = true;
     selectMode('lite');
-    get('download').disabled = true;
-    try { await (await engine()).disposeModel(); }
-    catch { get('download-status').textContent = 'Быстрый разбор включён. Чтобы освободить память после ошибки модели, закройте вкладку после завершения диалога.'; return; }
-    finally { get('download').disabled = !probe || Boolean(active); }
-    get('download-status').textContent = 'Быстрый разбор включён.';
-  });
+    try {
+      await (await engine()).disposeModel();
+      get('download-status').textContent = 'Быстрый разбор включён.';
+    } catch {
+      get('download-status').textContent = 'Быстрый разбор включён. Чтобы освободить память после ошибки модели, закройте вкладку после завершения диалога.';
+    } finally {
+      releasingModel = false;
+      modelControls();
+    }
+  }
+  get('lite').addEventListener('click', () => { if (!active) releaseModel(); });
   async function submit() {
     if (active) return;
     const input = message.value.trim();
@@ -312,6 +352,7 @@
     if (history.length >= 12) { showError('dialog_limit'); return; }
     const controller = new AbortController();
     const requestMode = mode;
+    const requestBackend = activeBackend;
     active = controller;
     const timer = setTimeout(() => controller.abort('deadline'), requestMode === 'model' ? 150000 : 30000);
     const cancelRequest = () => {
@@ -320,7 +361,8 @@
       active = null;
       setBusy(false);
       status.textContent = '';
-      showError(controller.signal.reason === 'deadline' ? 'timeout' : 'cancelled');
+      if (requestMode === 'model') releaseModel();
+      showError(controller.signal.reason === 'deadline' ? 'timeout' : 'cancelled', requestMode);
     };
     controller.signal.addEventListener('abort', cancelRequest, {once:true});
     get('errors').hidden = true;
@@ -331,13 +373,13 @@
       const api = await engine();
       if (controller.signal.aborted) return;
       const payload = await api.analyzeSituation({
-        message:input, revision, eventDate:eventDate(), mode:requestMode, signal:controller.signal,
+        message:input, revision, eventDate:eventDate(), mode:requestMode, backend:requestBackend, signal:controller.signal,
         history:history.map(t => ({message:t.message, result:t.response.result, sourceRevision:t.response.sourceRevision, eventDate:t.response.eventDate || null}))
       });
       if (active !== controller || controller.signal.aborted) throw new Error('cancelled');
       if (payload.revision !== revision) throw new Error('revision_changed');
       if (!payload.edition || !payload.result) throw new Error('invalid_response');
-      const turn = {message:input,response:payload,mode:payload.modeUsed || requestMode};
+      const turn = {message:input,response:payload,mode:payload.modeUsed || requestMode,backend:requestBackend};
       let article;
       try { article = renderTurn(turn, history.length + 1); }
       catch { throw new Error('invalid_response'); }
@@ -359,7 +401,8 @@
       status.textContent = '';
       const code = controller.signal.aborted ? (controller.signal.reason === 'deadline' ? 'timeout' : 'cancelled')
         : ([error.code,error.message].find(code => Object.hasOwn(errors,code)) || 'invalid_response');
-      showError(code);
+      if (requestMode === 'model' && (code === 'model_unavailable' || code === 'timeout')) releaseModel();
+      showError(code,requestMode);
     } finally {
       clearTimeout(timer);
       controller.signal.removeEventListener('abort', cancelRequest);
@@ -409,8 +452,12 @@
   });
   get('form').addEventListener('submit', e => { e.preventDefault(); submit(); });
   get('retry').addEventListener('click', submit);
+  get('choose-model').addEventListener('click', () => {
+    get('modes').open = true;
+    get('download').focus();
+  });
   get('retry-lite').addEventListener('click', () => {
-    get('lite').click();
+    if (mode === 'model') get('lite').click();
     submit();
   });
   get('cancel').addEventListener('click', () => active?.abort());

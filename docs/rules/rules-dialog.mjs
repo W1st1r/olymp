@@ -74,13 +74,13 @@ function sentenceParts(s) {
 }
 function clauses(sentence) {
  const masked=maskQuotes(sentence);
- const breaks=/,?\s+(?:а |но |и )(?=(?:(?:потом|затем|также|там же|ещё|еще|в ответ|в отместку|намеренно|сознательно|лично|тут же|сразу)\s+)*(?:[\p{L}]+(?:\s+[\p{L}]+){0,3}\s+)?[\p{L}]+)/giu;
+ const breaks=/(?:,?\s+(?:а |но |и )|,\s+)(?=(?:(?:потом|затем|также|там же|ещё|еще|в ответ|в отместку|намеренно|сознательно|лично|тут же|сразу)\s+)*(?:[\p{L}]+(?:\s+[\p{L}]+){0,3}\s+)?[\p{L}]+)/giu;
  const cuts=[0];
  for(const match of masked.matchAll(breaks)){
    const before=sentence.slice(cuts.at(-1),match.index);
    const after=sentence.slice(match.index+match[0].length);
    // Conjunctions inside complements/qualifiers do not introduce a new action.
-   const next=after.match(new RegExp('^(?:(?:потом|затем|также|там же|ещ[её]|в ответ|в отместку|намеренно|сознательно|лично|тут же|сразу)\\s+)*(?:(?:'+roleWords+'(?:\\s+'+handle+')?|[Яя]|[Оо]н[аи]?|'+titleWord+')\\s+)?(?:(?:в ответ|намеренно|лично|его|мне|меня)\\s+)*('+actionStart+')','u'));
+   const next=after.match(new RegExp('^(?:(?:потом|затем|также|там же|ещ[её]|в ответ|в отместку|намеренно|сознательно|лично|тут же|сразу)\\s+)*(?:(?:'+roleWords+'(?:\\s+'+handle+')?|[Яя]|[Оо]н[аи]?|'+titleWord+')\\s+)?(?:(?:в ответ|начал[аи]?|продолжил[аи]?|стал[аи]?|намеренно|лично|его|мне|меня)\\s+)*('+actionStart+')','u'));
    if(next&&typeAt(before)&&typeAt(before)!==typeAt(next[1]))cuts.push(match.index+match[0].length);
  }
  cuts.push(sentence.length);
@@ -89,10 +89,11 @@ function clauses(sentence) {
 function segments(s,self) {
  const groups=[];
  for(const sentence of sentenceParts(s)){
-   for(const part of clauses(sentence)){
+   for(const [clauseIndex,part] of clauses(sentence).entries()){
      const previous=groups.at(-1);
      const kind=typeAt(part);
-     const actor=identify(part,self,previous?.actor);
+     let actor=identify(part,self,previous?.actor);
+     if(clauseIndex && previous && !/^(?:(?:затем|после|сразу|в ответ|лично)\s+)*(?:я|мы)(?=\s)/iu.test(part) && [generic,narrator].includes(actor)) actor=previous.actor;
      const denied=/(?<!\p{L})не\s+(?:оскорблял|обзывал|унижал|крал|брал|ударял|атаковал)/iu.test(part);
      const observation=evidence.test(part);
      if(previous?.kind && observation && !kind && !quotedAuthor(part) &&

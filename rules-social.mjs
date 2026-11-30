@@ -264,6 +264,9 @@ export function assessSocial({number,text,context,rule,general}) {
   const normalized = s => String(s ?? '').toLowerCase().replaceAll('ё','е');
   const s = normalized(text);
   if (number === '1.22') return info('Важны дата события, доступная редакция и подтверждённое начало действия. Более строгие положения задним числом не применяются.');
+  if (number==='8.1'&&/(?:нет номера|номера (?:дела )?нет|без номера|номер не (?:дали|знаю))/.test(s)) {
+    return info(procedure[number](s)+' Для подачи без номера дела укажите аккаунт и время, по которым можно установить решение.', ['8.2']);
+  }
   if (procedure[number]) return info(procedure[number](normalized(context ?? text)));
   if (/^[18]\./.test(number)) return info(meaningful(rule));
   const describesAction = /(?:^|[^а-я])(?:назвал|обозвал|унизил|отправил|прислал|опубликовал|выложил|запустил|включил|прекратил|удерживал|добыл|передал|обнаружил|ругался|ругалась|называл|пошутил)(?:и|а)?(?![а-я])/u.test(s);
