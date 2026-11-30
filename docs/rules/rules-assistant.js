@@ -1,0 +1,462 @@
+(() => {
+  'use strict';
+  const root = document.querySelector('#rules-assistant');
+  if (!root) return;
+  const get = name => root.querySelector('#ra-' + name);
+  const panel = get('panel'), entry = get('open'), message = get('message');
+  const date = get('date'), time = get('time'), status = get('status');
+  function eventDate() { return date.value && time.value ? date.value + 'T' + time.value + '+03:00' : date.value || null; }
+  const revision = root.dataset.corpusRevision;
+  const labels = {
+    violation: 'По описанию соответствует нарушению',
+    possible: 'Возможно нарушение — нужны детали',
+    insufficient: 'Недостаточно информации',
+    allowed: 'По указанному пункту нарушения не видно',
+    no_rule: 'Подходящего запрета в опубликованных правилах не найдено'
+  };
+  const errors = {
+    invalid_request: 'Проверьте текст и дату события. Сообщение должно содержать до 4000 символов.',
+    revision_changed: 'Правила обновились. Обновите страницу, чтобы пересмотреть описание по новой редакции.',
+    dialog_limit: 'Достигнут предел этого диалога. Скопируйте нужные ответы и начните новую ситуацию.',
+    model_unavailable: 'Локальная модель недоступна. Можно переключиться на быстрый разбор.',
+    rules_unavailable: 'Не удалось загрузить проверенную редакцию правил. Проверьте подключение к сайту.',
+    invalid_response: 'Ответ не прошёл проверку по кодексу. Попробуйте запросить разбор ещё раз.',
+    timeout: 'Время ожидания истекло. Можно повторить этот запрос.',
+    cancelled: 'Обработка отменена. Текст сохранён в поле.'
+  };
+  const disclaimer = 'Разбор основан на вашем описании. Решение по жалобе принимает администрация.';
+  const restoreKey = 'olymp-rules-revision-draft';
+  const history = [];
+  let active = null, mode = 'lite', enginePromise = null, download = null, probe = null;
+  const modeLabel = value => value === 'model' ? 'Локальная модель' : 'Быстрый разбор';
+  function engine() {
+    if (!enginePromise) enginePromise = import('./rules-engine.js?v=9e1cd780d48a').catch(() => {
+      enginePromise = null;
+      throw new Error('rules_unavailable');
+    });
+    return enginePromise;
+  }
+  let draftTurn = null, lastRule = null, returnLink = null;
+
+  function node(tag, text, className) {
+    const el = document.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  }
+  function button(text, fn, className = 'ra-link') {
+    const el = node('button', text, className);
+    el.type = 'button';
+    el.addEventListener('click', fn);
+    return el;
+  }
+  function show(panelOpen, moveFocus = false) {
+    panel.hidden = !panelOpen;
+    entry.setAttribute('aria-expanded', String(panelOpen));
+    if (moveFocus) message.focus();
+  }
+  function showError(code) {
+    const canRetry = ['model_unavailable','rules_unavailable','invalid_response','timeout','cancelled'].includes(code);
+    get('error-text').textContent = errors[code] || errors.invalid_response;
+    get('errors').hidden = false;
+    get('retry').hidden = !canRetry;
+    get('update').hidden = code !== 'revision_changed';
+    get('retry-lite').hidden = !(mode === 'model' && ['model_unavailable','timeout','invalid_response'].includes(code));
+  }
+  function setBusy(busy) {
+    message.readOnly = busy;
+    date.disabled = time.disabled = busy;
+    get('cancel').hidden = !busy;
+    get('send').disabled = busy;
+    get('examples').querySelectorAll('button').forEach(el => { el.disabled = busy; });
+    get('lite').disabled = busy;
+    get('download').disabled = busy || !probe || Boolean(download);
+    get('form').setAttribute('aria-busy', String(busy));
+  }
+  function focusComposer() {
+    show(true);
+    message.focus();
+    message.scrollIntoView({block: 'nearest'});
+  }
+  function pushList(parent, heading, values) {
+    if (!values.length) return;
+    parent.append(node('h3', heading));
+    const ul = node('ul');
+    for (const value of values) ul.append(node('li', value));
+    parent.append(ul);
+  }
+
+  function sourceLink(source) {
+    const url = new URL(source.url, document.baseURI);
+    // Citations are internal publication links. Use the built page path on a
+    // local preview, too, when the source contains the production absolute URL.
+    const publicPage = new URL(document.querySelector('link[rel=canonical]').href);
+    if (![publicPage.origin, location.origin].includes(url.origin) ||
+        !url.pathname.startsWith(publicPage.pathname.replace(/\/?$/, '/')) ||
+        ![source.id, ...(source.ruleIds || [])].includes(decodeURIComponent(url.hash.slice(1)))) throw new Error('invalid_response');
+    return url;
+  }
+  function sourceWidget(source, from, sanction = false) {
+    const url = sourceLink(source);
+    const section = node('div', undefined, 'ra-quote');
+    const link = node('a', 'Открыть правило ' + source.number + ' · ' + source.title, 'ra-source');
+    const page = new URL(document.querySelector('link[rel=canonical]').href);
+    if (url.pathname.replace(/\/$/, '') === page.pathname.replace(/\/$/, '')) {
+      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!target) throw new Error('invalid_response');
+      link.href = url.hash;
+      link.addEventListener('click', () => {
+        lastRule = source;
+        // The book's hash handler reveals items hidden by search or filters.
+        // It also needs to run when the same anchor is selected twice.
+        if (location.hash === url.hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
+        if (returnLink) returnLink.remove();
+        returnLink = node('a', 'Вернуться к разбору ↑', 'ra-return');
+        returnLink.href = '#' + from.id;
+        returnLink.addEventListener('click', () => { show(true); from.focus({preventScroll:true}); });
+        target.append(returnLink);
+        if (target.tagName === 'DETAILS') target.open = true;
+        target.tabIndex = -1;
+        target.focus({preventScroll:true});
+      });
+    } else {
+      // Archive pages open separately so the conversation stays available.
+      const directory = page.pathname.replace(/\/?$/, '/');
+      link.href = new URL(url.pathname.slice(directory.length) + url.hash, document.baseURI).href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    section.append(link);
+    if (sanction) section.append(node('p', source.text));
+    else {
+      const details = node('details');
+      details.append(node('summary', 'Цитата и условия'), node('blockquote', source.text));
+      section.append(details);
+    }
+    return section;
+  }
+  function describe(turn) {
+    return history.slice(0, history.indexOf(turn) + 1).map(t => t.message).join('\n\n');
+  }
+  function copyText(turn) {
+    const r = turn.response.result;
+    const lines = ['Описание ситуации', describe(turn)];
+    if (turn.response.eventDate) lines.push('Дата события: ' + turn.response.eventDate);
+    lines.push('', 'Короткий итог', r.summary);
+    for (const e of r.episodes) {
+      lines.push('', e.actor + ' — ' + e.action, labels[e.status], e.explanation);
+      for (const s of e.sources) lines.push(s.number + ' · ' + s.title + '\n' + sourceLink(s).href);
+      for (const m of e.missing) lines.push('Нужно уточнить: ' + m);
+    }
+    for (const s of r.sanctions) lines.push('', 'Возможные последствия · ' + s.number, s.text, sourceLink(s).href);
+    if (r.questions.length) lines.push('', 'Уточняющие вопросы', ...r.questions);
+    if (r.nextSteps.length) lines.push('', 'Что делать дальше', ...r.nextSteps);
+    lines.push('', 'Редакция правил: ' + turn.response.edition, 'Режим: ' + modeLabel(turn.mode));
+    if (turn.response.editionNote) lines.push(turn.response.editionNote);
+    lines.push('Автоматический разбор по описанию пользователя. ' + disclaimer);
+    return lines.join('\n');
+  }
+  async function copy(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = 'Текст скопирован.';
+    } catch {
+      get('copy-fallback').hidden = false;
+      const field = get('copy-text');
+      field.value = value;
+      field.focus();
+      field.select();
+      status.textContent = 'Скопируйте выделенный текст.';
+    }
+  }
+  function makeDraft(turn) {
+    if (draftTurn !== turn) {
+      const r = turn.response.result;
+      const sources = [...new Map(r.episodes.flatMap(e => e.sources).map(s => [s.id,s])).values()];
+      get('draft-text').value = [
+        'Прошу рассмотреть ситуацию в OLYMP.', '',
+        'Описание участника:', describe(turn), '',
+        'Время и часовой пояс: ' + (turn.response.eventDate || '[указать]'),
+        'Место и режим: [указать или уточнить по описанию]',
+        'Участники: ' + ([...new Set(r.episodes.map(e => e.actor))].join(', ') || '[указать]'),
+        'Доказательства: [перечислить имеющиеся материалы]', 'Номер дела, если известен: [указать]',
+        ...sources.map(s => 'Пункт ' + s.number + ' · ' + s.title + ' — ' + sourceLink(s).href)
+      ].join('\n');
+      draftTurn = turn;
+    }
+    get('draft').hidden = false;
+    get('draft-text').focus();
+  }
+
+  function renderTurn(turn, index) {
+    const response = turn.response, r = response.result;
+    const article = node('article', undefined, 'ra-turn');
+    article.id = 'ra-turn-' + index;
+    article.tabIndex = -1;
+    article.setAttribute('aria-label', 'Разбор ' + index);
+    const user = node('details', undefined, 'ra-user');
+    user.append(node('summary', index === 1 ? 'Ваше описание' : 'Ваше уточнение'), node('p', turn.message));
+    article.append(user, node('h3','Короткий итог'), node('p',r.summary,'ra-summary'));
+    if (r.episodes.length) article.append(node('h3', 'Разбор по действиям'));
+    for (const e of r.episodes) {
+      if (!Object.hasOwn(labels,e.status)) throw new Error('invalid_response');
+      const part = node('section', undefined, 'ra-episode');
+      const label = node('span', labels[e.status], 'ra-status-label');
+      label.dataset.status = e.status;
+      const actorPrefix = e.actor.toLocaleLowerCase('ru') + ' ';
+      const description = e.action.toLocaleLowerCase('ru').startsWith(actorPrefix) ? e.action.slice(actorPrefix.length) : e.action;
+      part.append(node('h4',e.actor + ' · ' + description), label, node('p',e.explanation));
+      for (const s of e.sources) part.append(sourceWidget(s, article));
+      const normalized = t => t.toLocaleLowerCase('ru').replace(/[.?!\s]+$/u,'').trim();
+      const asked = new Set(r.questions.map(normalized));
+      pushList(part, 'Что пока неизвестно', e.missing.filter(t => !asked.has(normalized(t))));
+      article.append(part);
+    }
+    if (r.sanctions.length) {
+      article.append(node('h3', 'Возможные последствия'));
+      for (const s of r.sanctions) article.append(sourceWidget(s, article, true));
+    }
+    pushList(article, 'Уточняющие вопросы', r.questions);
+    pushList(article, 'Что делать дальше', r.nextSteps);
+    article.append(node('p', modeLabel(turn.mode) + ' · Редакция правил: ' + response.edition +
+      (response.editionNote ? '\n' + response.editionNote : '') + '\n' + disclaimer, 'ra-attribution'));
+    const actions = node('div', undefined, 'ra-result-actions');
+    actions.append(button('Уточнить ситуацию', focusComposer), button('Скопировать разбор', () => copy(copyText(turn))),
+      button('Подготовить обращение', () => makeDraft(turn)));
+    article.append(actions);
+    return article;
+  }
+
+  async function checkModel() {
+    get('download-status').textContent = 'Проверяем возможности браузера…';
+    try {
+      const api = await engine();
+      const info = api.MODEL_INFO;
+      const size = info.sizeLabel || new Intl.NumberFormat('ru', {maximumFractionDigits: 1}).format(info.bytes / 1e6) + ' МБ';
+      get('model-info').textContent = info.name + ' · загрузка ' + size + '. Файлы модели загружаются с ' +
+        (info.host || 'Hugging Face') + '. Текст ситуации остаётся в браузере. Нажмите кнопку, если согласны загрузить модель.';
+      probe = await api.canUseModel();
+      get('download-status').textContent = probe ? '' : 'В этом браузере локальная модель недоступна. Можно пользоваться быстрым разбором.';
+    } catch {
+      get('download-status').textContent = 'Не удалось проверить поддержку модели. Доступен быстрый разбор.';
+      probe = false;
+    }
+    get('download').disabled = !probe || Boolean(active || download);
+  }
+  function selectMode(value) {
+    mode = value;
+    get('mode').textContent = modeLabel(mode);
+    get('lite').hidden = mode === 'lite';
+    get('download').hidden = mode === 'model';
+  }
+  get('modes').addEventListener('toggle', () => {
+    if (get('modes').open && probe === null) checkModel();
+  });
+  get('download').addEventListener('click', async () => {
+    if (!probe || download || active) return;
+    const controller = new AbortController();
+    download = controller;
+    get('download').disabled = true;
+    get('stop-download').hidden = false;
+    const feedback = get('download-status');
+    feedback.textContent = 'Загружаем локальную модель…';
+    try {
+      const api = await engine();
+      await api.prepareModel({consent:true,signal:controller.signal, onProgress:progress => {
+        if (download !== controller || controller.signal.aborted) return;
+        if (Number.isFinite(progress?.loaded) && progress.total > 0) {
+          const mb = n => new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(n / 1e6);
+          feedback.textContent = 'Загружено ' + mb(progress.loaded) + ' из ' + mb(progress.total) + ' МБ.';
+        } else if (progress?.phase === 'verifying') feedback.textContent = 'Проверяем файлы модели…';
+        else if (progress?.phase === 'starting') feedback.textContent = 'Подготавливаем модель на устройстве…';
+        else if (typeof progress?.text === 'string') feedback.textContent = progress.text;
+      }});
+      if (!controller.signal.aborted) {
+        selectMode('model');
+        feedback.textContent = 'Модель готова. Следующий разбор будет выполнен на этом устройстве.';
+      }
+    } catch {
+      feedback.textContent = controller.signal.aborted
+        ? 'Загрузка отменена. Доступен быстрый разбор.'
+        : 'Не удалось подготовить модель. Проверьте свободную память и подключение или продолжите в быстром режиме.';
+    } finally {
+      if (download === controller) {
+        if (controller.signal.aborted) feedback.textContent = 'Загрузка отменена. Доступен быстрый разбор.';
+        download = null;
+        get('download').disabled = Boolean(active);
+        get('stop-download').hidden = true;
+      }
+    }
+  });
+  get('stop-download').addEventListener('click', () => download?.abort());
+  get('lite').addEventListener('click', async () => {
+    if (active) return;
+    selectMode('lite');
+    get('download').disabled = true;
+    try { await (await engine()).disposeModel(); }
+    catch { get('download-status').textContent = 'Быстрый разбор включён. Чтобы освободить память после ошибки модели, закройте вкладку после завершения диалога.'; return; }
+    finally { get('download').disabled = !probe || Boolean(active); }
+    get('download-status').textContent = 'Быстрый разбор включён.';
+  });
+  async function submit() {
+    if (active) return;
+    const input = message.value.trim();
+    if (!input) {
+      message.setCustomValidity('Опишите ситуацию или задайте вопрос о правиле.');
+      message.reportValidity();
+      return;
+    }
+    if (!get('form').reportValidity()) return;
+    if (time.value && !date.value) { date.setCustomValidity('Укажите дату для этого времени.'); date.reportValidity(); return; }
+    if (input.length > 4000) { showError('invalid_request'); return; }
+    if (history.length >= 12) { showError('dialog_limit'); return; }
+    const controller = new AbortController();
+    const requestMode = mode;
+    active = controller;
+    const timer = setTimeout(() => controller.abort('deadline'), requestMode === 'model' ? 150000 : 30000);
+    const cancelRequest = () => {
+      clearTimeout(timer);
+      if (active !== controller) return;
+      active = null;
+      setBusy(false);
+      status.textContent = '';
+      showError(controller.signal.reason === 'deadline' ? 'timeout' : 'cancelled');
+    };
+    controller.signal.addEventListener('abort', cancelRequest, {once:true});
+    get('errors').hidden = true;
+    get('new').hidden = false;
+    status.textContent = 'Готовим разбор по кодексу…';
+    setBusy(true);
+    try {
+      const api = await engine();
+      if (controller.signal.aborted) return;
+      const payload = await api.analyzeSituation({
+        message:input, revision, eventDate:eventDate(), mode:requestMode, signal:controller.signal,
+        history:history.map(t => ({message:t.message, result:t.response.result, sourceRevision:t.response.sourceRevision, eventDate:t.response.eventDate || null}))
+      });
+      if (active !== controller || controller.signal.aborted) throw new Error('cancelled');
+      if (payload.revision !== revision) throw new Error('revision_changed');
+      if (!payload.edition || !payload.result) throw new Error('invalid_response');
+      const turn = {message:input,response:payload,mode:payload.modeUsed || requestMode};
+      let article;
+      try { article = renderTurn(turn, history.length + 1); }
+      catch { throw new Error('invalid_response'); }
+      history.push(turn);
+      get('turns').append(article);
+      message.value = '';
+      message.placeholder = 'Добавьте обстоятельство или задайте уточняющий вопрос';
+      get('label').textContent = 'Уточнение по этой ситуации';
+      get('send').textContent = 'Отправить уточнение';
+      get('examples').hidden = true;
+      get('draft').hidden = true;
+      status.textContent = 'Разбор готов.';
+      if (!panel.hidden && (document.activeElement === document.body || root.contains(document.activeElement))) {
+        article.focus({preventScroll:true});
+        article.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    } catch (error) {
+      if (active !== controller) return;
+      status.textContent = '';
+      const code = controller.signal.aborted ? (controller.signal.reason === 'deadline' ? 'timeout' : 'cancelled')
+        : ([error.code,error.message].find(code => Object.hasOwn(errors,code)) || 'invalid_response');
+      showError(code);
+    } finally {
+      clearTimeout(timer);
+      controller.signal.removeEventListener('abort', cancelRequest);
+      if (active === controller) {
+        active = null;
+        setBusy(false);
+      }
+    }
+  }
+  function clearSession() {
+    if (active) active.abort();
+    active = null;
+    draftTurn = lastRule = null;
+    returnLink?.remove();
+    returnLink = null;
+    history.length = 0;
+    get('turns').replaceChildren();
+    get('form').reset();
+    date.setCustomValidity('');
+    message.setCustomValidity('');
+    message.placeholder = 'Например: игрок несколько раз убил меня возле базы, забрал вещи и начал оскорблять в чате. Что здесь нарушено?';
+    get('label').textContent = 'Что произошло?';
+    get('send').textContent = 'Разобрать ситуацию';
+    status.textContent = 'Диалог очищен.';
+    get('draft-text').value = get('copy-text').value = '';
+    for (const id of ['draft','copy-fallback','errors','new']) get(id).hidden = true;
+    get('examples').hidden = false;
+    setBusy(false);
+  }
+
+  // On-screen keyboards shrink the visual viewport independently of document layout.
+  // Keep the field and submit in view together whenever both fit, without a fixed overlay.
+  window.visualViewport?.addEventListener('resize', () => {
+    if (document.activeElement !== message || !matchMedia('(pointer:coarse)').matches || panel.hidden) return;
+    const viewport = window.visualViewport;
+    const top = message.getBoundingClientRect().top;
+    const bottom = get('send').getBoundingClientRect().bottom;
+    if (bottom - top + 16 <= viewport.height && bottom > viewport.offsetTop + viewport.height) {
+      window.scrollBy({top: bottom - viewport.offsetTop - viewport.height + 8, behavior:'instant'});
+    }
+  });
+  for (const field of [date,time]) field.addEventListener('input', () => date.setCustomValidity(''));
+  entry.addEventListener('click', () => show(panel.hidden));
+  message.addEventListener('input', () => {message.setCustomValidity(''); get('new').hidden = !(history.length || message.value || active);});
+  message.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); get('form').requestSubmit(); }
+  });
+  get('form').addEventListener('submit', e => { e.preventDefault(); submit(); });
+  get('retry').addEventListener('click', submit);
+  get('retry-lite').addEventListener('click', () => {
+    get('lite').click();
+    submit();
+  });
+  get('cancel').addEventListener('click', () => active?.abort());
+  get('new').addEventListener('click', () => {
+    if (!window.confirm('Очистить эту переписку и начать новую ситуацию?')) return;
+    clearSession();
+    focusComposer();
+  });
+  get('update').addEventListener('click', () => {
+    const draft = [...history.map(turn => turn.message), message.value.trim()].filter(Boolean).join('\n\n');
+    // Keep a draft only when the user explicitly chooses an edition refresh.
+    try { sessionStorage.setItem(restoreKey, JSON.stringify({draft,date:date.value,time:time.value})); }
+    catch { status.textContent = 'Скопируйте описание перед обновлением страницы.'; return; }
+    clearSession();
+    location.reload();
+  });
+  get('examples').addEventListener('click', e => {
+    const selected = e.target.closest('button');
+    if (!selected) return;
+    let prompt = selected.textContent;
+    if (selected === get('examples').querySelector('button')) {
+      const article = document.getElementById(location.hash.slice(1));
+      const number = article?.dataset.number || lastRule?.number;
+      if (number) prompt = 'Объясни пункт ' + number + ' простыми словами';
+    }
+    message.value = prompt;
+    message.dispatchEvent(new Event('input'));
+    focusComposer();
+  });
+  get('copy-draft').addEventListener('click', () => copy(get('draft-text').value));
+  get('draft-close').addEventListener('click', () => { get('draft').hidden = true; focusComposer(); });
+  get('copy-close').addEventListener('click', () => { get('copy-fallback').hidden = true; get('copy-text').value = ''; focusComposer(); });
+  root.hidden = false;
+  try {
+    const saved = sessionStorage.getItem(restoreKey);
+    if (saved !== null) {
+      sessionStorage.removeItem(restoreKey);
+      const {draft,date:savedDate,time:savedTime} = JSON.parse(saved);
+      message.value = draft;
+      date.value = savedDate;
+      time.value = savedTime || '';
+      show(true);
+      get('new').hidden = false;
+      status.textContent = draft.length > message.maxLength
+        ? 'Редакция обновлена. Сократите описание до 4000 символов и отправьте его на разбор.'
+        : 'Редакция обновлена. Проверьте описание и отправьте его на разбор.';
+    }
+  } catch { /* Private browsing may disable storage. The dialogue still works. */ }
+})();

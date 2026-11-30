@@ -1,0 +1,5 @@
+# Preserve redistributed runtime bytes and upstream license notices verbatim.
+docs/rules/runtime/*.js -text -diff
+docs/rules/runtime/*.mjs -text -diff
+docs/rules/runtime/*.wasm -text -diff
+docs/rules/runtime/licenses/* -text -diff

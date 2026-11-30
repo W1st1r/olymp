@@ -1,0 +1,86 @@
+// Data-only, same-origin requests. Conversation and selected dates never form a URL.
+import {analyzeLite} from './rules-lite.mjs?v=9e1cd780d48a';
+import {hydrateArchive, selectArchive} from './rules-archive.js?v=9e1cd780d48a';
+import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=9e1cd780d48a';
+export {MODEL_INFO, canUseModel, prepareLocal as prepareModel, disposeLocal as disposeModel};
+const failure = code => Object.assign(new Error(code),{code});
+const assets = new URL('./',import.meta.url);
+const revisions = new Map();
+const knownStates = new Set(['violation','possible','insufficient','allowed','no_rule']);
+const months = 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' ');
+export function dateInText(value) {
+ const iso=value.match(/(?:^|[^\d])(20\d\d-[01]\d-[0-3]\d(?:T\d\d:\d\d(?::\d\d)?(?:Z|[+-]\d\d:\d\d))?)(?!\d)/u);
+ if(iso)return iso[1];
+ const numeric=value.match(/(?:^|[^\d])([0-3]?\d)[./]([01]?\d)[./](20\d\d)(?!\d)/u);
+ if(numeric)return numeric[3]+'-'+numeric[2].padStart(2,'0')+'-'+numeric[1].padStart(2,'0');
+ const named=value.toLocaleLowerCase('ru').match(/(?:^|[^\d])([0-3]?\d)\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\s+(20\d\d)/u);
+ return named ? named[3]+'-'+String(months.indexOf(named[2])+1).padStart(2,'0')+'-'+named[1].padStart(2,'0') : '';
+}
+async function readStatic(path,signal) {
+ if(!/^(?:ai\/(?:archive-manifest|corpus)|archive\/[\w.-]+\/corpus-patch)\.json$/u.test(path))throw failure('rules_unavailable');
+ try {
+  const response=await fetch(new URL(path,assets),{signal,cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!response.ok)throw failure('rules_unavailable');
+  return await response.json();
+ } catch {throw failure(signal?.aborted?'cancelled':'rules_unavailable');}
+}
+export function validateResult(result,corpus,permittedSanctions) {
+ const rules=new Map(corpus.rules.map(v=>[v.id,v])), sanctions=new Map(corpus.sanctions.map(v=>[v.id,v]));
+ const usable=(s,max)=>typeof s==='string'&&s.length>0&&s.length<=max;
+ const list=(v,max)=>Array.isArray(v)&&v.length<=max&&v.every(s=>usable(s,4096));
+ const match=(a,b)=>b&&a.text===b.text&&a.url===b.url&&a.title===b.title&&a.number===b.number;
+ if(!result||!usable(result.summary,1200)||!Array.isArray(result.episodes)||result.episodes.length>15||
+    !list(result.questions,3)||!list(result.nextSteps,6)||!Array.isArray(result.sanctions))throw failure('invalid_response');
+ const cited=new Set();
+ for(const ep of result.episodes){
+  if(!knownStates.has(ep.status)||!usable(ep.actor,170)||!usable(ep.action,4500)||!usable(ep.explanation,3000)||
+     !list(ep.missing,12)||!Array.isArray(ep.sources)||(!ep.sources.length&&['violation','allowed','possible'].includes(ep.status)))throw failure('invalid_response');
+  for(const src of ep.sources) {
+   const r=rules.get(src.id);if(!match(src,r))throw failure('invalid_response');
+   if(['violation','possible','insufficient'].includes(ep.status))r.sanctionIds.forEach(id=>cited.add(id));
+  }
+ }
+ for(const s of result.sanctions)if(!cited.has(s.id)||(permittedSanctions&&!permittedSanctions.has(s.id))||!match(s,sanctions.get(s.id)))throw failure('invalid_response');
+ return result;
+}
+
+export async function analyzeSituation({message,revision,history=[],eventDate,mode='lite',signal}) {
+ if(typeof message!=='string'||!message.trim()||message.length>4000||!Array.isArray(history)||!['lite','model'].includes(mode))throw failure('invalid_request');
+ if(history.length>=12)throw failure('dialog_limit');
+ if(signal?.aborted)throw failure('cancelled');
+ const manifest=await readStatic('ai/archive-manifest.json',signal);
+ if(!manifest.current?.revision)throw failure('rules_unavailable');
+ if(manifest.current.revision!==revision)throw failure('revision_changed');
+ if(!revisions.has(revision)){
+  const fresh=await readStatic('ai/corpus.json',signal);
+  if(fresh.revision!==revision)throw failure('revision_changed');
+  if(!fresh.rules?.length||!fresh.sanctions?.length)throw failure('rules_unavailable');
+  revisions.clear();revisions.set(revision,fresh);
+ }
+ const previous=history.at(-1);
+ const date=eventDate||dateInText(message)||previous?.eventDate||'';
+ let selection;
+ try {selection=selectArchive(date,manifest);}catch {throw failure('invalid_request');}
+ if(!date&&/(?:год|месяц|лет|недел[юи]) назад|в прошл(?:ом|ой) (?:году|месяце|сезоне)|по (?:старым|прежним) правилам|тогдашн.{0,8}редакц/iu.test(message)){
+  selection={...selection,state:'ambiguous',note:'Уточните дату события и часовой пояс, чтобы выбрать опубликованную на тот момент редакцию. По одному относительному сроку сейчас нельзя установить применимые условия.'};
+ }
+ let corpus=revisions.get(revision);
+ if(selection.state==='archive'){
+  if(!revisions.has(selection.revision)){
+   const patch=await readStatic(selection.corpusPath,signal);
+   try {revisions.set(selection.revision,hydrateArchive(corpus,selection,patch));}catch{throw failure('rules_unavailable');}
+  }
+  corpus=revisions.get(selection.revision);
+ }
+ // Retain factual narrative across editions; never feed the model an earlier edition's findings.
+ const turns=history.filter(t=>(t.sourceRevision||revision)===corpus.revision);
+ const partial=analyzeLite({message,history:turns,corpus,note:selection.note,editionState:selection.state,eventDate:date});
+ let result=partial;
+ if(mode==='model'&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){
+  try{result=await generateLocal({message,history:turns,corpus,evidence:partial,signal});}
+  catch(error){throw failure(['timeout','cancelled','invalid_response'].includes(error.code||error.message)?(error.code||error.message):'model_unavailable');}
+ }
+ if(signal?.aborted)throw failure('cancelled');
+ return {result:validateResult(result,corpus,new Set(partial.sanctions.map(s=>s.id))),revision,sourceRevision:corpus.revision,edition:corpus.edition,
+  editionNote:selection.note||corpus.status,eventDate:date,modeUsed:result===partial?'lite':'model'};
+}
