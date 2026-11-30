@@ -80,3 +80,18 @@ test('jail calculation keeps offline hours distinct from confirmed minutes and p
   const grouping=read('1.14','Можно ли сложить две санкции за один эпизод?');
   assert.match(grouping.why,/одну основную санкцию/u);
 });
+
+test('the complete lite path keeps multi-person counts out of sanctions',async()=>{
+  const {analyzeLite}=await import('../../rules-lite.mjs');
+  const {loadCorpus}=await import('../../service/corpus.mjs');
+  const corpus=loadCorpus();
+  for(const message of [
+    'В общем чате шесть упоминаний разных участников в одном сообщении за 8 секунд. Других сообщений не было.',
+    'Два человека в сумме отправили три одинаковых публикации за минуту в общем чате. Не знаю, какая принадлежит кому.'
+  ]) {
+    const response=analyzeLite({message,corpus});
+    assert.equal(response.episodes[0].sources[0].number,'2.2');
+    assert.notEqual(response.episodes[0].status,'violation');
+    assert.deepEqual(response.sanctions,[]);
+  }
+});
