@@ -51,11 +51,31 @@ async def run(args):
     cases = fixtures(args.split, args.ids)
     if args.mandatory_and_holdout:
         cases = fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) + fixtures("holdout", None)
-    queue = asyncio.Queue()
-    for case in cases:
-        queue.put_nowait(case)
     initial_assets = served_hashes(args.url)
+    resumed = {}
+    if args.resume:
+        prior_meta = json.loads(args.resume_meta.read_text())
+        if (prior_meta.get("servedModuleHashes") != initial_assets or prior_meta.get("changedDuringMeasurement") or
+                prior_meta.get("semanticRequested") != args.embeddings or prior_meta.get("blockedRequestsDuringAnalysis") or
+                hashlib.sha256(args.resume.read_bytes()).hexdigest() != prior_meta.get("captureSHA256")):
+            raise ValueError("Resume requires the verified same build, mode and capture")
+        prior_bytes = args.resume.read_bytes()
+        old_rows = json.loads(gzip.decompress(prior_bytes) if args.resume.suffix == ".gz" else prior_bytes)
+        resumed = {(r["id"],r["turn"]):r for r in old_rows if r.get("result") and not r.get("error")}
+    queue = asyncio.Queue()
     rows = []
+    for case in cases:
+        incomplete = False
+        for n in range(1,len(case["messages"])+1):
+            if (case["id"],n) not in resumed:
+                incomplete = True
+            elif incomplete:
+                raise ValueError("Cannot resume a later reply without its conversational predecessor")
+            else:
+                rows.append(resumed[(case["id"],n)])
+        if incomplete:
+            queue.put_nowait(case)
+    fatal=asyncio.Event()
     active = False
     unsafe_requests = []
     prep = []
@@ -110,13 +130,17 @@ async def run(args):
             slots = [await prepare() for _ in range(args.jobs)]
             active = True
             async def worker(page, revision):
-                while not queue.empty():
+                while not queue.empty() and not fatal.is_set():
                     try:
                         case = queue.get_nowait()
                     except asyncio.QueueEmpty:
                         return
                     history = []
                     for n,message in enumerate(case["messages"],1):
+                        old = resumed.get((case["id"],n))
+                        if old:
+                            history.append({"message":message,"result":old["result"],"sourceRevision":old["revision"],"eventDate":""})
+                            continue
                         stamp = time.monotonic()
                         row = {"id":case["id"],"turn":n,"engine":"error","revision":revision}
                         try:
@@ -131,6 +155,8 @@ async def run(args):
                             history.append({"message":message,"result":answer["result"],
                                             "sourceRevision":answer["sourceRevision"],"eventDate":answer["eventDate"]})
                         except Exception as error:
+                            if page.is_closed() or "Target crashed" in str(error):
+                                fatal.set()
                             row.update({"error": type(error).__name__+": "+str(error).splitlines()[0][:120],
                                         "elapsedMs":round((time.monotonic()-stamp)*1000)})
                         rows.append(row)
@@ -144,7 +170,7 @@ async def run(args):
             final_assets = served_hashes(args.url)
             changed_assets = [name for name,value in initial_assets.items() if final_assets.get(name) != value]
             metadata = {"servedModuleHashes":initial_assets, "changedDuringMeasurement":changed_assets,
-                        "chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),
+                        "chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),"resumedSuccesses":len(resumed),
                         "expectedTurns":sum(len(c["messages"]) for c in cases),"attempted":len(rows),"prep":prep,
                         "semanticRequested":args.embeddings,"blockedRequestsDuringAnalysis":unsafe_requests,
                         "errors":sum("error" in row for row in rows),
@@ -162,12 +188,14 @@ if __name__=="__main__":
     parser.add_argument("--url",required=True)
     parser.add_argument("--profile",required=True)
     parser.add_argument("--out",required=True,type=Path)
+    parser.add_argument("--resume",type=Path,help="Verified prior capture; retry only missing technical results")
+    parser.add_argument("--resume-meta",type=Path,help="Metadata of the prior capture")
     parser.add_argument("--meta",required=True,type=Path)
     parser.add_argument("--jobs",type=int,default=1,choices=(1,2,3))
     parser.add_argument("--chromium",default="/usr/bin/chromium")
     parser.add_argument("--trust-test-proxy",action="store_true")
     parser.add_argument("--embeddings",action="store_true")
-    parser.add_argument("--split",default="holdout",choices=("dev","holdout","all"))
+    parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","all"))
     parser.add_argument("--ids",default="")
     parser.add_argument("--mandatory-and-holdout",action="store_true")
     asyncio.run(run(parser.parse_args()))
