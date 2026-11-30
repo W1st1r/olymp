@@ -118,10 +118,10 @@ def clear(page):
     expect(page.locator("#ra-message")).to_have_value("")
 
 
-def screenshot(page, size, article):
+def screenshot(page, size, article, header=False):
     """Capture the ordinary live page. Scroll only, no CSS or DOM modifications."""
     SCREENSHOTS.mkdir(exist_ok=True)
-    anchor = page.locator(".ra-heading") if size.startswith("desktop") else article
+    anchor = page.locator(".ra-heading") if size.startswith("desktop") or header else article
     legacy.scroll_to(page, anchor, 16)
     from io import BytesIO
     from PIL import Image
@@ -156,6 +156,8 @@ def exercise_chat(browser, url, size, screenshots, chromium):
         legacy.clean_layout(page)
         if screenshots and (size != "tablet"):
             screenshot(page, size, first)
+            if size == "phone":
+                screenshot(page, "phone-header", first, header=True)
 
         find_clause(first, "2.1").click()
         expect(page).to_have_url(re.compile(r"#rule-2-1$"))

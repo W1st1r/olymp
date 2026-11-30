@@ -1,6 +1,6 @@
 {
   "engine": "webkit",
-  "bundle": "26acd2a61b33",
+  "bundle": "9bb0666213f5",
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15",
   "platform": "Linux; emulated phone viewport",
   "viewportCSS": {
@@ -9,8 +9,8 @@
   },
   "source": "built page in new process with existing real CacheStorage; all external requests denied",
   "modelConsentDescription": "Qwen2.5-0.5B-Instruct · загрузка 541,7 МБ. Файлы модели загружаются с huggingface.co. Текст ситуации остаётся в браузере. Нажмите кнопку, если согласны загрузить эту модель.",
-  "runtimePreparationFromDiskSeconds": 19.46,
-  "ownerInferenceSeconds": 13.86,
+  "runtimePreparationFromDiskSeconds": 18.26,
+  "ownerInferenceSeconds": 15.87,
   "status": [
     "possible"
   ],
