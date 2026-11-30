@@ -1,0 +1,429 @@
+{
+  "method": "Direct Transformers.js / ONNX WASM INT8, one greedily selected numeric token among four options per question, fresh Chromium per model",
+  "casesSHA256": "4297ae49dd15bed2d40464f014ea12c146b639ac901fd423c9143f754f923545",
+  "models": {
+    "Qwen2.5-0.5B-Instruct": {
+      "browser": "154.0.8037.57",
+      "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+      "rows": [
+        {
+          "id": "C01",
+          "actual": 1,
+          "expected": 2,
+          "inputTokens": 352,
+          "seconds": 10.153
+        },
+        {
+          "id": "C02",
+          "actual": 2,
+          "expected": 4,
+          "inputTokens": 360,
+          "seconds": 10.342
+        },
+        {
+          "id": "C03",
+          "actual": 2,
+          "expected": 1,
+          "inputTokens": 487,
+          "seconds": 14.968
+        },
+        {
+          "id": "C04",
+          "actual": 1,
+          "expected": 3,
+          "inputTokens": 342,
+          "seconds": 9.712
+        },
+        {
+          "id": "C05",
+          "actual": 3,
+          "expected": 3,
+          "inputTokens": 515,
+          "seconds": 15.089
+        },
+        {
+          "id": "C06",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 558,
+          "seconds": 16.959
+        },
+        {
+          "id": "C07",
+          "actual": 1,
+          "expected": 4,
+          "inputTokens": 427,
+          "seconds": 12.121
+        },
+        {
+          "id": "C08",
+          "actual": 1,
+          "expected": 2,
+          "inputTokens": 499,
+          "seconds": 13.41
+        },
+        {
+          "id": "C09",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 521,
+          "seconds": 14.665
+        },
+        {
+          "id": "C10",
+          "actual": 2,
+          "expected": 3,
+          "inputTokens": 349,
+          "seconds": 9.536
+        },
+        {
+          "id": "C11",
+          "actual": 2,
+          "expected": 2,
+          "inputTokens": 508,
+          "seconds": 14.213
+        },
+        {
+          "id": "C12",
+          "actual": 4,
+          "expected": 4,
+          "inputTokens": 612,
+          "seconds": 18.951
+        },
+        {
+          "id": "C13",
+          "actual": 2,
+          "expected": 3,
+          "inputTokens": 578,
+          "seconds": 16.336
+        },
+        {
+          "id": "C14",
+          "actual": 2,
+          "expected": 1,
+          "inputTokens": 379,
+          "seconds": 10.486
+        },
+        {
+          "id": "C15",
+          "actual": 1,
+          "expected": 4,
+          "inputTokens": 485,
+          "seconds": 14.348
+        },
+        {
+          "id": "C16",
+          "actual": 1,
+          "expected": 2,
+          "inputTokens": 519,
+          "seconds": 15.383
+        },
+        {
+          "id": "C17",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 517,
+          "seconds": 15.205
+        },
+        {
+          "id": "C18",
+          "actual": 2,
+          "expected": 3,
+          "inputTokens": 617,
+          "seconds": 17.32
+        }
+      ],
+      "baseTreeMiB": 250,
+      "prepareSeconds": 4.81,
+      "peakTreeMiB": 2978,
+      "correct": 6,
+      "completed": 18,
+      "medianSeconds": 14.506,
+      "p95Seconds": 18.951,
+      "maximumSeconds": 18.951,
+      "bytesWithRuntime": 541665675
+    },
+    "Qwen2.5-1.5B-Instruct": {
+      "browser": "154.0.8037.57",
+      "revision": "d54957e3af1be04546436e874a60fe386041b244",
+      "rows": [
+        {
+          "id": "C01",
+          "actual": 2,
+          "expected": 2,
+          "inputTokens": 352,
+          "seconds": 26.435
+        },
+        {
+          "id": "C02",
+          "actual": 1,
+          "expected": 4,
+          "inputTokens": 360,
+          "seconds": 29.375
+        },
+        {
+          "id": "C03",
+          "actual": 2,
+          "expected": 1,
+          "inputTokens": 487,
+          "seconds": 66.94
+        },
+        {
+          "id": "C04",
+          "actual": 1,
+          "expected": 3,
+          "inputTokens": 342,
+          "seconds": 32.608
+        },
+        {
+          "id": "C05",
+          "actual": 3,
+          "expected": 3,
+          "inputTokens": 515,
+          "seconds": 50.716
+        },
+        {
+          "id": "C06",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 558,
+          "seconds": 55.667
+        },
+        {
+          "id": "C07",
+          "actual": 1,
+          "expected": 4,
+          "inputTokens": 427,
+          "seconds": 32.591
+        },
+        {
+          "id": "C08",
+          "actual": 1,
+          "expected": 2,
+          "inputTokens": 499,
+          "seconds": 39.843
+        },
+        {
+          "id": "C09",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 521,
+          "seconds": 39.055
+        },
+        {
+          "id": "C10",
+          "actual": 1,
+          "expected": 3,
+          "inputTokens": 349,
+          "seconds": 24.791
+        },
+        {
+          "id": "C11",
+          "actual": 3,
+          "expected": 2,
+          "inputTokens": 508,
+          "seconds": 39.683
+        },
+        {
+          "id": "C12",
+          "actual": 4,
+          "expected": 4,
+          "inputTokens": 612,
+          "seconds": 51.404
+        },
+        {
+          "id": "C13",
+          "actual": 2,
+          "expected": 3,
+          "inputTokens": 578,
+          "seconds": 44.078
+        },
+        {
+          "id": "C14",
+          "actual": 2,
+          "expected": 1,
+          "inputTokens": 379,
+          "seconds": 30.855
+        },
+        {
+          "id": "C15",
+          "actual": 1,
+          "expected": 4,
+          "inputTokens": 485,
+          "seconds": 35.601
+        },
+        {
+          "id": "C16",
+          "actual": 1,
+          "expected": 2,
+          "inputTokens": 519,
+          "seconds": 37.508
+        },
+        {
+          "id": "C17",
+          "actual": 2,
+          "expected": 1,
+          "inputTokens": 517,
+          "seconds": 38.091
+        },
+        {
+          "id": "C18",
+          "actual": 2,
+          "expected": 3,
+          "inputTokens": 617,
+          "seconds": 46.249
+        }
+      ],
+      "baseTreeMiB": 237,
+      "prepareSeconds": 8.55,
+      "peakTreeMiB": 6420,
+      "correct": 5,
+      "completed": 18,
+      "medianSeconds": 38.573,
+      "p95Seconds": 66.94,
+      "maximumSeconds": 66.94,
+      "bytesWithRuntime": 1608523542
+    },
+    "Qwen3-0.6B-ONNX": {
+      "browser": "154.0.8037.57",
+      "revision": "79346d370dfae34801d26993fda9ae2372900fd0",
+      "rows": [
+        {
+          "id": "C01",
+          "actual": 1,
+          "expected": 2,
+          "inputTokens": 356,
+          "seconds": 14.584
+        },
+        {
+          "id": "C02",
+          "actual": 1,
+          "expected": 4,
+          "inputTokens": 364,
+          "seconds": 13.005
+        },
+        {
+          "id": "C03",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 491,
+          "seconds": 19.18
+        },
+        {
+          "id": "C04",
+          "actual": 1,
+          "expected": 3,
+          "inputTokens": 346,
+          "seconds": 12.448
+        },
+        {
+          "id": "C05",
+          "actual": 1,
+          "expected": 3,
+          "inputTokens": 519,
+          "seconds": 20.873
+        },
+        {
+          "id": "C06",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 562,
+          "seconds": 23.768
+        },
+        {
+          "id": "C07",
+          "actual": 1,
+          "expected": 4,
+          "inputTokens": 431,
+          "seconds": 21.758
+        },
+        {
+          "id": "C08",
+          "actual": 1,
+          "expected": 2,
+          "inputTokens": 503,
+          "seconds": 27.285
+        },
+        {
+          "id": "C09",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 525,
+          "seconds": 22.255
+        },
+        {
+          "id": "C10",
+          "actual": 1,
+          "expected": 3,
+          "inputTokens": 353,
+          "seconds": 13.671
+        },
+        {
+          "id": "C11",
+          "actual": 1,
+          "expected": 2,
+          "inputTokens": 512,
+          "seconds": 19.501
+        },
+        {
+          "id": "C12",
+          "actual": 1,
+          "expected": 4,
+          "inputTokens": 616,
+          "seconds": 25.687
+        },
+        {
+          "id": "C13",
+          "actual": 1,
+          "expected": 3,
+          "inputTokens": 582,
+          "seconds": 22.603
+        },
+        {
+          "id": "C14",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 383,
+          "seconds": 14.161
+        },
+        {
+          "id": "C15",
+          "actual": 1,
+          "expected": 4,
+          "inputTokens": 489,
+          "seconds": 23.782
+        },
+        {
+          "id": "C16",
+          "actual": 1,
+          "expected": 2,
+          "inputTokens": 523,
+          "seconds": 30.247
+        },
+        {
+          "id": "C17",
+          "actual": 1,
+          "expected": 1,
+          "inputTokens": 521,
+          "seconds": 23.787
+        },
+        {
+          "id": "C18",
+          "actual": 1,
+          "expected": 3,
+          "inputTokens": 621,
+          "seconds": 24.754
+        }
+      ],
+      "baseTreeMiB": 253,
+      "prepareSeconds": 7.86,
+      "peakTreeMiB": 3362,
+      "correct": 5,
+      "completed": 18,
+      "medianSeconds": 22.006,
+      "p95Seconds": 30.247,
+      "maximumSeconds": 30.247,
+      "bytesWithRuntime": 649344694
+    }
+  }
+}
