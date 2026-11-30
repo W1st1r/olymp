@@ -1,0 +1,77 @@
+{
+  "candidate": "dbd1902",
+  "bundle": "240e9b074551",
+  "engine": "Transformers.js Qwen2.5-0.5B-Instruct WASM INT8",
+  "status": "Partial first-candidate comparison, superseded by candidate two.",
+  "expectedTurns": 82,
+  "realAttempts": 12,
+  "completedModelAnswers": 10,
+  "terminalTimeouts": 2,
+  "unmeasuredTurns": 70,
+  "scoreOnAttemptedSubset": {
+    "allTurns": {
+      "correct": 7,
+      "total": 12,
+      "pct": 58.33
+    },
+    "typicalAssessments": {
+      "correct": 7,
+      "total": 12,
+      "pct": 58.33
+    },
+    "unambiguousClauses": {
+      "correct": 6,
+      "total": 11,
+      "pct": 54.55
+    },
+    "primaryClauses": {
+      "tp": 7,
+      "fp": 2,
+      "fn": 5,
+      "precision": 77.78,
+      "recall": 58.33
+    },
+    "detection": {
+      "tp": 5,
+      "fp": 2,
+      "fn": 3,
+      "precision": 71.43,
+      "recall": 62.5
+    },
+    "citations": {
+      "correct": 15,
+      "total": 15,
+      "pct": 100
+    },
+    "sanctions": {
+      "correct": 4,
+      "total": 4,
+      "pct": 100
+    },
+    "quotations": {
+      "correct": 9,
+      "total": 9,
+      "pct": 100
+    },
+    "turnsWithFabricatedProsePenalty": 0,
+    "unfoundedFirmFindings": 0,
+    "insufficientForAKnownViolation": 1,
+    "turnsAskingForKnownFacts": 0,
+    "casesWithAllTurnsPassing": {
+      "correct": 7,
+      "total": 12,
+      "pct": 58.33
+    },
+    "medianMs": 9902,
+    "p95Ms": 88770,
+    "timedAnswers": 10,
+    "timedAttempts": 12,
+    "p95AttemptMs": 90173
+  },
+  "captureSHA256": "10719d71251d7bdc9f447835869dcb75c2c7de35c2dbb9d4f8a7f0589d1867f0",
+  "runtimeNotes": [
+    "All ten separately recorded mandatory turns returned a real answer. The first concurrent two-tab run on the shared 16 GiB cgroup lost one Chromium process at the memory limit.",
+    "After sequential restarts with the verified unchanged bundle, two distinct hard cases hit the application 90 s inference limit. A single renderer was observed above 5 GB RSS during full-catalogue discovery. The remaining independent cases were reserved for the superseding candidate.",
+    "An early recovery harness blocked one same-origin GET while restarting the worker. No external request was emitted during checked inference."
+  ]
+}
