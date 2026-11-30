@@ -1,8 +1,8 @@
 // Data-only, same-origin requests. Conversation and selected dates never form a URL.
-import {analyzeLite} from './rules-lite.mjs?v=d306dbc19cb9';
-import {hydrateArchive, selectArchive} from './rules-archive.js?v=d306dbc19cb9';
-import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=d306dbc19cb9';
-import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=d306dbc19cb9';
+import {analyzeLite} from './rules-lite.mjs?v=74535af10b06';
+import {hydrateArchive, selectArchive} from './rules-archive.js?v=74535af10b06';
+import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=74535af10b06';
+import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=74535af10b06';
 export {MODEL_INFO, GPU_MODEL_INFO, canUseModel, canUseGPUModel};
 let activeBackend=null, preparing=null;
 export function disposeModel() {
