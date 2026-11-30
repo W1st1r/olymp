@@ -1,0 +1,64 @@
+{
+  "dateUTC": "2026-11-30T15:08:08+00:00",
+  "analysis": "real in-browser lightweight engine",
+  "injectedFailures": [
+    "503 and delayed corpus asset",
+    "delayed model worker",
+    "WebAssembly unavailable"
+  ],
+  "chromium": "154.0.8037.57",
+  "tested": [
+    "Desktop keyboard entry",
+    "local analysis citing 2.1",
+    "copy",
+    "filter-aware clause anchor and return",
+    "published source text",
+    "published sanction schedule",
+    "editable appeal draft",
+    "follow-up in same conversation",
+    "desktop layout",
+    "explicit model download consent",
+    "quick prompt is editable",
+    "dialogue isolated between tabs",
+    "reload clears normal dialogue",
+    "mobile layout",
+    "short viewport submit reachable",
+    "real unavailable corpus path",
+    "one retry result",
+    "local analysis",
+    "clear conversation",
+    "only same-origin asset requests",
+    "dated situation uses archive",
+    "archived clause opens with original conversation retained",
+    "cancel outstanding source load",
+    "stale completion discarded",
+    "preserved composer text",
+    "model details and opt-in",
+    "cancel model startup before weight transfer",
+    "unsupported WebAssembly simulation falls back to actual lite"
+  ],
+  "desktop": [
+    1440,
+    1100
+  ],
+  "mobile": [
+    390,
+    844
+  ],
+  "reducedViewport": [
+    390,
+    460
+  ],
+  "localEngineTiming": {
+    "coldMs": 128.3,
+    "warmMs": 18.9,
+    "longChars": 3369,
+    "longMs": 29.3,
+    "simultaneousMs": [
+      25.3,
+      35.2,
+      38.4,
+      43.5
+    ]
+  }
+}

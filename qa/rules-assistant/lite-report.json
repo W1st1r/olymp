@@ -1,0 +1,1331 @@
+{
+  "engine": "lite",
+  "dateUTC": "2026-11-30T14:53:13.213Z",
+  "node": "v24.19.0",
+  "platform": "linux",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "edition": "1.1",
+  "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+  "cases": 53,
+  "pass": 53,
+  "runs": 55,
+  "turns": 59,
+  "latency": {
+    "normal": {
+      "count": 58,
+      "meanMilliseconds": 7.25,
+      "p95Milliseconds": 19.85
+    },
+    "long": {
+      "count": 1,
+      "meanMilliseconds": 8.68,
+      "p95Milliseconds": 8.68
+    }
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 94.31,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рома",
+              "status": "violation",
+              "ids": [
+                "rule-2-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 19.85,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "allowed",
+              "ids": [
+                "rule-2-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 6.54,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "allowed",
+              "ids": [
+                "rule-2-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 5.08,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "violation",
+              "ids": [
+                "rule-2-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 11.36,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "allowed",
+              "ids": [
+                "rule-2-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 12.61,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Мне",
+              "status": "insufficient",
+              "ids": [
+                "rule-2-2",
+                "section-1-11",
+                "section-1-12"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 10.31,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "игрок",
+              "status": "violation",
+              "ids": [
+                "rule-2-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.67,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "allowed",
+              "ids": [
+                "rule-2-3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 9.99,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "violation",
+              "ids": [
+                "rule-2-3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.36,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Лис",
+              "status": "violation",
+              "ids": [
+                "rule-2-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 5.65,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "соперник",
+              "status": "allowed",
+              "ids": [
+                "rule-2-5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.82,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "игрок",
+              "status": "violation",
+              "ids": [
+                "rule-2-6"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 7.04,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Искра",
+              "status": "violation",
+              "ids": [
+                "rule-2-1"
+              ]
+            },
+            {
+              "actor": "Филин",
+              "status": "violation",
+              "ids": [
+                "rule-4-1",
+                "section-9-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 4.07,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Автор цитаты (Ястреба)",
+              "status": "violation",
+              "ids": [
+                "rule-2-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 6.14,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Другой игрок",
+              "status": "insufficient",
+              "ids": [
+                "rule-3-1",
+                "section-1-18"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q16",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 4.24,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "rule-3-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q17",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 4.2,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Тип",
+              "status": "insufficient",
+              "ids": [
+                "rule-3-2",
+                "section-1-18"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q18",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 12.81,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "rule-3-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q19",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.77,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "allowed",
+              "ids": [
+                "rule-6-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q20",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.24,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "rule-3-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q21",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.66,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Отправитель (Лиса)",
+              "status": "violation",
+              "ids": [
+                "rule-3-8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q22",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.74,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "rule-3-8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q23",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.43,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "possible",
+              "ids": [
+                "rule-4-1",
+                "section-9-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q24",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.29,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "allowed",
+              "ids": [
+                "rule-4-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q25",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.86,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "violation",
+              "ids": [
+                "rule-4-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q26",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.96,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "violation",
+              "ids": [
+                "rule-4-9"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q27",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 4.18,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "violation",
+              "ids": [
+                "rule-4-10"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q28",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.62,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "rule-4-5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q29",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.33,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "section-9-10",
+                "rule-5-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q30",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.96,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Рассказчик",
+              "status": "violation",
+              "ids": [
+                "rule-5-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q31",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 4.93,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Другой игрок",
+              "status": "possible",
+              "ids": [
+                "rule-5-4",
+                "section-9-9",
+                "section-9-10"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q32",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 4.38,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "игрок",
+              "status": "possible",
+              "ids": [
+                "rule-5-4",
+                "section-9-9",
+                "section-9-10"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.28,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "игрок",
+              "status": "allowed",
+              "ids": [
+                "section-9-14",
+                "rule-5-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q32",
+      "repetition": 2,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.82,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "игрок",
+              "status": "possible",
+              "ids": [
+                "rule-5-4",
+                "section-9-9",
+                "section-9-10"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true,
+          "elapsedMilliseconds": 5,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "игрок",
+              "status": "allowed",
+              "ids": [
+                "section-9-14",
+                "rule-5-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q33",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.82,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "insufficient",
+              "ids": [
+                "section-9-14",
+                "rule-4-1",
+                "rule-5-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q34",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.54,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "rule-5-6"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q35",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.1,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "violation",
+              "ids": [
+                "rule-5-6"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q36",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.47,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "rule-6-3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q37",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.78,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "rule-6-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q38",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.68,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "allowed",
+              "ids": [
+                "rule-2-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q39",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.82,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Сотрудник",
+              "status": "violation",
+              "ids": [
+                "rule-7-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q40",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.64,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Сотрудник",
+              "status": "allowed",
+              "ids": [
+                "rule-7-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q41",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.09,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "insufficient",
+              "ids": [
+                "section-8-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q42",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 6.57,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "insufficient",
+              "ids": [
+                "section-8-6"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q43",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 5.05,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "сотрудник",
+              "status": "insufficient",
+              "ids": [
+                "section-8-5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q44",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 6.42,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "insufficient",
+              "ids": [
+                "section-1-8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q45",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 2.33,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "insufficient",
+              "ids": [
+                "section-1-12"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q46",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 0.18,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Для всех участников",
+              "status": "insufficient",
+              "ids": [
+                "section-1-22"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q47",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 4.79,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "no_rule",
+              "ids": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q48",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 6.61,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "violation",
+              "ids": [
+                "rule-2-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q49",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 4.11,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "участник",
+              "status": "possible",
+              "ids": [
+                "rule-2-1"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true,
+          "elapsedMilliseconds": 9.02,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Луч",
+              "status": "violation",
+              "ids": [
+                "rule-2-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q49",
+      "repetition": 2,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 3.89,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "участник",
+              "status": "possible",
+              "ids": [
+                "rule-2-1"
+              ]
+            }
+          ]
+        },
+        {
+          "pass": true,
+          "elapsedMilliseconds": 5.87,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Луч",
+              "status": "violation",
+              "ids": [
+                "rule-2-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q50",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 8.68,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Липа",
+              "status": "violation",
+              "ids": [
+                "rule-2-1"
+              ]
+            },
+            {
+              "actor": "Крот",
+              "status": "violation",
+              "ids": [
+                "rule-4-1",
+                "section-9-4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q51",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 19.63,
+          "revision": "a089b89b2d928a1e622ce4d5ccd74cb67b003072f7d46f49bc888082f40b2a5c",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Участник по описанию",
+              "status": "insufficient",
+              "ids": [
+                "section-9-14",
+                "rule-4-1",
+                "rule-5-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q52",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 35.27,
+          "revision": "d3310deb5fc65f9f9fb559f3c529ebbf7385fc5c64b1bff5209d03e404ceb20c",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Мне",
+              "status": "insufficient",
+              "ids": [
+                "section-9-14",
+                "rule-4-1",
+                "rule-5-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q53",
+      "repetition": 1,
+      "pass": true,
+      "turns": [
+        {
+          "pass": true,
+          "elapsedMilliseconds": 0.17,
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "issues": [],
+          "episodes": [
+            {
+              "actor": "Для всех участников",
+              "status": "insufficient",
+              "ids": [
+                "section-1-22"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

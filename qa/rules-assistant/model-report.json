@@ -1,0 +1,608 @@
+[
+  {
+    "id": "Q01",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 8894,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q02",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 8964,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q03",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 8404,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q04",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 11604,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q05",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 13532,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q06",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 13982,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q07",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9412,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q08",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9373,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q09",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 8646,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q10",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9725,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q11",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9631,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q12",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9469,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q13",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 17685,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q14",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10860,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q15",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 18086,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q16",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 8898,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q17",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 14441,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q18",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 8842,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q19",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 11114,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q20",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 8756,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q21",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9817,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q22",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 11069,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q23",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 15839,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q24",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10608,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q25",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9886,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q26",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9763,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q27",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10880,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q28",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9375,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q29",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10386,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q30",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9104,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q31",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 14988,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q32",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 12715,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q32",
+    "repetition": 1,
+    "turn": 2,
+    "engine": "local",
+    "elapsedMs": 11633,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q32",
+    "repetition": 2,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10299,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q32",
+    "repetition": 2,
+    "turn": 2,
+    "engine": "local",
+    "elapsedMs": 10340,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q33",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 13877,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q34",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 9671,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q35",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10479,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q36",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10346,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q37",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 11507,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q38",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10398,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q39",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10734,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q40",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 10201,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q41",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 15889,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q42",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 14081,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q43",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 15326,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q44",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 14423,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q45",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 19965,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q46",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "lite",
+    "elapsedMs": 10,
+    "pass": null,
+    "reason": "До генерации сработала проверка применимой редакции",
+    "issues": []
+  },
+  {
+    "id": "Q47",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "lite",
+    "elapsedMs": 263,
+    "pass": null,
+    "reason": "В корпусе нет применимого запрета для цитирования",
+    "issues": []
+  },
+  {
+    "id": "Q48",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 15213,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q49",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 15449,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q49",
+    "repetition": 1,
+    "turn": 2,
+    "engine": "local",
+    "elapsedMs": 13284,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q49",
+    "repetition": 2,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 11755,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q49",
+    "repetition": 2,
+    "turn": 2,
+    "engine": "local",
+    "elapsedMs": 12799,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q50",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 24545,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q51",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 27746,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q52",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 16928,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "Q53",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "lite",
+    "elapsedMs": 10,
+    "pass": null,
+    "reason": "До генерации сработала проверка применимой редакции",
+    "issues": []
+  },
+  {
+    "id": "S1",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 11597,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "S2",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 24106,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "S3",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 11447,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "S4",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 19000,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "S5",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 12093,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "S6",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 21253,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "S7",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 15706,
+    "pass": true,
+    "issues": []
+  },
+  {
+    "id": "S8",
+    "repetition": 1,
+    "turn": 1,
+    "engine": "local",
+    "elapsedMs": 17732,
+    "pass": true,
+    "issues": []
+  }
+]

@@ -1,0 +1,182 @@
+{
+  "atUTC": "2026-11-30T14:53:13.943Z",
+  "node": "v24.19.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "mode": "lite, independent Node.js isolates, wall time excludes startup and corpus read",
+  "observations": [
+    {
+      "contexts": 1,
+      "wallMilliseconds": 146.41,
+      "measurements": [
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 93.98,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 51.86,
+            "renderable": true
+          }
+        ]
+      ]
+    },
+    {
+      "contexts": 4,
+      "wallMilliseconds": 187.1,
+      "measurements": [
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 119.73,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 57.99,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 89.06,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 95.02,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 111.9,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 74.66,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 92.18,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 73.99,
+            "renderable": true
+          }
+        ]
+      ]
+    },
+    {
+      "contexts": 8,
+      "wallMilliseconds": 379.46,
+      "measurements": [
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 196.45,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 112.2,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 264.15,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 50.41,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 283.42,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 87.72,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 192.62,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 114.91,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 105.74,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 140.21,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 213.21,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 105.91,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 243.49,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 69.87,
+            "renderable": true
+          }
+        ],
+        [
+          {
+            "id": "Q01",
+            "milliseconds": 286.95,
+            "renderable": true
+          },
+          {
+            "id": "Q50",
+            "milliseconds": 78.79,
+            "renderable": true
+          }
+        ]
+      ]
+    }
+  ]
+}
