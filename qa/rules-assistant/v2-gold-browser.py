@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import time
@@ -38,9 +39,18 @@ def served_hashes(url):
               "local-model-worker.mjs", "local-model-prompt.mjs", "semantic-search.mjs",
               "semantic-worker.mjs", "semantic-index.mjs", "ai/archive-manifest.json")
     hashes = {}
-    for name in assets:
+    pending=list(assets)
+    while pending:
+        name=pending.pop()
+        if name in hashes:
+            continue
         with urlopen(urljoin(url,name),timeout=10) as response:
-            hashes[name] = hashlib.sha256(response.read()).hexdigest()
+            data=response.read()
+        hashes[name]=hashlib.sha256(data).hexdigest()
+        if name.endswith((".mjs",".js")):
+            # Build tools append a content version to imports and URL-based worker entry points.
+            dependencies=re.findall(r"""['"]\./([a-z][a-z0-9.-]*\.(?:js|mjs))(?:\?v=[a-f0-9]+)?['"]""",data.decode("utf8"))
+            pending.extend(n for n in dependencies if n not in hashes)
     return hashes
 
 
@@ -51,11 +61,43 @@ async def run(args):
     cases = fixtures(args.split, args.ids)
     if args.mandatory_and_holdout:
         cases = fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) + fixtures("holdout", None)
-    queue = asyncio.Queue()
-    for case in cases:
-        queue.put_nowait(case)
+    if args.final_suite or args.order:
+        order=args.order.split(",") if args.order else ["required","reserve","holdout"]
+        if len(order)!=len(set(order)) or not all(s in ("required","dev","holdout","reserve","blind") for s in order):
+            raise ValueError("Invalid evaluation order")
+        cases=[]
+        for split in order:
+            cases.extend(fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) if split=="required" else fixtures(split,None))
     initial_assets = served_hashes(args.url)
+    resumed = {}
+    if args.resume:
+        prior_meta = json.loads(args.resume_meta.read_text())
+        prior_hashes=prior_meta.get("servedModuleHashes") or {}
+        if (not prior_hashes or any(initial_assets.get(name)!=value for name,value in prior_hashes.items()) or
+                prior_meta.get("changedDuringMeasurement") or
+                prior_meta.get("semanticRequested") != args.embeddings or
+                any(item != ["GET", base.netloc] for item in prior_meta.get("blockedRequestsDuringAnalysis", [])) or
+                hashlib.sha256(args.resume.read_bytes()).hexdigest() != prior_meta.get("captureSHA256")):
+            raise ValueError("Resume requires the verified same build, mode and capture")
+        prior_bytes = args.resume.read_bytes()
+        old_rows = json.loads(gzip.decompress(prior_bytes) if args.resume.suffix == ".gz" else prior_bytes)
+        resumed = {(r["id"],r["turn"]):r for r in old_rows if (
+            r.get("result") and not r.get("error") or
+            args.keep_timeouts and r.get("error","").endswith("Error: timeout"))}
+    queue = asyncio.Queue()
     rows = []
+    for case in cases:
+        incomplete = False
+        for n in range(1,len(case["messages"])+1):
+            if (case["id"],n) not in resumed:
+                incomplete = True
+            elif incomplete:
+                raise ValueError("Cannot resume a later reply without its conversational predecessor")
+            else:
+                rows.append(resumed[(case["id"],n)])
+        if incomplete:
+            queue.put_nowait(case)
+    fatal=asyncio.Event()
     active = False
     unsafe_requests = []
     prep = []
@@ -69,7 +111,7 @@ async def run(args):
                 url = urlsplit(req.url)
                 if active and url.scheme in ("http","https") and (
                         url.netloc != base.netloc or req.method != "GET" or
-                        url.path not in canonical_paths or url.query or url.fragment):
+                        url.path not in canonical_paths or url.query and url.query != version_query or url.fragment):
                     # Only record the method/host; rejected URLs must not log a situation.
                     unsafe_requests.append([req.method,url.netloc])
                     await route.abort()
@@ -78,7 +120,18 @@ async def run(args):
 
             # Intermediate full timestamps and URL fragments are not diagnostics.
             root_path = base.path if base.path.endswith("/") else base.path + "/"
-            canonical_paths = {root_path + "ai/archive-manifest.json", root_path + "ai/corpus.json"}
+            with urlopen(args.url,timeout=10) as response:
+                document=response.read().decode("utf8")
+            version_match=re.search(r'rules-assistant\.js\?v=([a-f0-9]{12})',document)
+            if not version_match:
+                raise ValueError("The site did not identify the expected versioned bundle")
+            version_query = "v=" + version_match.group(1)
+            static_names = set(initial_assets) | {
+                "world-frames.mjs","procedure-frames.mjs","local-model-cache.mjs","semantic-files.mjs","semantic-vocabulary.mjs",
+                "rules-morphology.mjs","rules-archive.js","gpu-model-files.mjs","gpu-model.mjs","gpu-model-worker.mjs",
+                "runtime/transformers.min.js","runtime/ort-wasm-simd-threaded.jsep.wasm",
+                "runtime/ort-wasm-simd-threaded.jsep.mjs", "ai/corpus.json"}
+            canonical_paths = {root_path + name for name in static_names}
             await ctx.route("**/*", traffic)
 
             async def prepare():
@@ -110,13 +163,19 @@ async def run(args):
             slots = [await prepare() for _ in range(args.jobs)]
             active = True
             async def worker(page, revision):
-                while not queue.empty():
+                while not queue.empty() and not fatal.is_set():
                     try:
                         case = queue.get_nowait()
                     except asyncio.QueueEmpty:
                         return
                     history = []
                     for n,message in enumerate(case["messages"],1):
+                        old = resumed.get((case["id"],n))
+                        if old:
+                            if old.get("error"):
+                                break
+                            history.append({"message":message,"result":old["result"],"sourceRevision":old["revision"],"eventDate":""})
+                            continue
                         stamp = time.monotonic()
                         row = {"id":case["id"],"turn":n,"engine":"error","revision":revision}
                         try:
@@ -127,10 +186,13 @@ async def run(args):
                             }""", {"message":message,"history":history,"revision":revision}), 270)
                             row.update({"engine":"local" if answer["modeUsed"]=="model" else answer["modeUsed"],
                                         "revision":answer["sourceRevision"],"result":answer["result"],
-                                        "semanticUsed":bool(answer.get("semanticUsed")), "elapsedMs":answer["elapsedMs"]})
+                                        "semanticUsed":bool(answer.get("semanticUsed")), "modelFailure":answer.get("modelFailure"),
+                                        "searchDelayed":bool(answer.get("searchDelayed")), "elapsedMs":answer["elapsedMs"]})
                             history.append({"message":message,"result":answer["result"],
                                             "sourceRevision":answer["sourceRevision"],"eventDate":answer["eventDate"]})
                         except Exception as error:
+                            if page.is_closed() or "Target crashed" in str(error):
+                                fatal.set()
                             row.update({"error": type(error).__name__+": "+str(error).splitlines()[0][:120],
                                         "elapsedMs":round((time.monotonic()-stamp)*1000)})
                         rows.append(row)
@@ -138,13 +200,24 @@ async def run(args):
                         # Do not disclose closed questions or raw decisions during development.
                         if len(rows) % 10 == 0:
                             print("completed turns:",len(rows),flush=True)
-                        if "error" in row:
-                            break
+                        if "error" in row or row.get("modelFailure"):
+                            # The runtime intentionally disposes a timed out inference worker.
+                            # Reopen it for the next independent case, never regenerate a semantic miss.
+                            if not fatal.is_set():
+                                try:
+                                    await asyncio.wait_for(page.evaluate("""async () => {
+                                      await goldEngine.prepareModel({backend:'wasm',consent:true});
+                                    }"""),180)
+                                except Exception:
+                                    fatal.set()
+                            if "error" in row:
+                                break
             await asyncio.gather(*(worker(page,revision) for page,revision in slots))
             final_assets = served_hashes(args.url)
             changed_assets = [name for name,value in initial_assets.items() if final_assets.get(name) != value]
-            metadata = {"servedModuleHashes":initial_assets, "changedDuringMeasurement":changed_assets,
-                        "chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),
+            metadata = {"servedModuleHashes":initial_assets, "changedDuringMeasurement":changed_assets, "bundle":version_query[2:],
+                        "chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),"resumedSuccesses":sum(bool(r.get("result")) for r in resumed.values()),
+                        "resumedTimeouts":sum(bool(r.get("error")) for r in resumed.values()),
                         "expectedTurns":sum(len(c["messages"]) for c in cases),"attempted":len(rows),"prep":prep,
                         "semanticRequested":args.embeddings,"blockedRequestsDuringAnalysis":unsafe_requests,
                         "errors":sum("error" in row for row in rows),
@@ -162,12 +235,17 @@ if __name__=="__main__":
     parser.add_argument("--url",required=True)
     parser.add_argument("--profile",required=True)
     parser.add_argument("--out",required=True,type=Path)
+    parser.add_argument("--keep-timeouts",action="store_true",help="Retain real runtime timeouts as failures without another retry")
+    parser.add_argument("--resume",type=Path,help="Verified prior capture; retry only missing technical results")
+    parser.add_argument("--resume-meta",type=Path,help="Metadata of the prior capture")
     parser.add_argument("--meta",required=True,type=Path)
     parser.add_argument("--jobs",type=int,default=1,choices=(1,2,3))
     parser.add_argument("--chromium",default="/usr/bin/chromium")
     parser.add_argument("--trust-test-proxy",action="store_true")
     parser.add_argument("--embeddings",action="store_true")
-    parser.add_argument("--split",default="holdout",choices=("dev","holdout","all"))
+    parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","blind","all"))
     parser.add_argument("--ids",default="")
     parser.add_argument("--mandatory-and-holdout",action="store_true")
+    parser.add_argument("--order",help="E.g. required,blind,reserve,holdout; only use sealed sets on frozen builds")
+    parser.add_argument("--final-suite",action="store_true",help="Required, second blind reserve, then first holdout")
     asyncio.run(run(parser.parse_args()))

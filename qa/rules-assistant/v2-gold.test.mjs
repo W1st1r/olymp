@@ -14,8 +14,8 @@ const owner=readGold('dev')[0].turns[0];
 
 test('independent gold fixtures exist in the actual book; ten required utterances and multi-episode cases',()=>{
   const all=readGold();
-  assert.equal(all.length,216);
-  assert.equal(all.reduce((sum,c)=>sum+c.turns.length,0),226);
+  assert.equal(all.length,262);
+  assert.equal(all.reduce((sum,c)=>sum+c.turns.length,0),274);
   assert.equal(all.slice(0,9).flatMap(c=>c.turns).length,10);
   const messages=all.flatMap(c=>c.turns.map(t=>t.message.normalize('NFKC').trim().toLowerCase()));
   assert.ok(new Set(messages).size>=messages.length-3,'Allow explicitly supplied utterances with only punctuation changed');

@@ -77,6 +77,14 @@ class Network:
             return route.fulfill(status=503, content_type="text/plain", body="offline")
         route.continue_()
 
+    def wait_for_pending(self, page):
+        # A slow mobile CPU can still be importing the engine when the cancel control appears.
+        for _ in range(100):
+            if self.pending:
+                return
+            page.wait_for_timeout(50)
+        raise AssertionError(f"Expected request did not reach the controlled delay: {self.paths}")
+
     def verify(self):
         assert not self.errors, self.errors
         assert not self.blocked, self.blocked
@@ -256,8 +264,7 @@ def cancellation(browser, url):
     submit.click()
     cancel = page.locator("#ra-cancel")
     expect(cancel).to_be_visible()
-    page.wait_for_timeout(100)
-    assert net.pending, net.paths
+    net.wait_for_pending(page)
     cancel.click()
     expect(submit).to_be_enabled()
     net.mode = "online"
@@ -290,8 +297,7 @@ def model_choice(browser, url, screenshots):
     enable.click()
     cancel = page.locator("#ra-stop-download")
     expect(cancel).to_be_visible()
-    page.wait_for_timeout(150)
-    assert net.pending, net.paths
+    net.wait_for_pending(page)
     cancel.click()
     expect(enable).to_be_enabled()
     expect(page.locator("#ra-mode")).to_have_text("Быстрый разбор")

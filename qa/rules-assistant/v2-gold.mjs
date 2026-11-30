@@ -44,9 +44,10 @@ const questionCues = {'scope?':scope, 'zone?':location, 'real?':realLife,
 const specialTags = new Set(['no-firm','scope!','tiers','concrete',...Object.keys(cues),...Object.keys(questionCues)]);
 
 export function readGold(split='all') {
-  if (split==='all') return [...readGold('dev'),...readGold('holdout')];
-  if (!['dev','holdout'].includes(split)) throw Error('Unknown split '+split);
-  const data = readFileSync(new URL('./v2-gold-'+split+'.txt',import.meta.url),'utf8');
+  if (split==='all') return [...readGold('dev'),...readGold('holdout'),...readGold('reserve')];
+  if (!['dev','holdout','reserve','blind'].includes(split)) throw Error('Unknown split '+split);
+  const path=split==='blind'?'./v2-blind-final.txt':'./v2-gold-'+split+'.txt';
+  const data = readFileSync(new URL(path,import.meta.url),'utf8');
   const cases=[];
   let category;
   for (const line of data.split(/\r?\n/u).map(v=>v.trim())) {
@@ -64,7 +65,7 @@ export function readGold(split='all') {
     });
     const tags=conditions.split(/\s+/u).filter(Boolean);
     if(tags.some(t=>!specialTags.has(t))) throw Error('Unknown condition '+conditions);
-    if(!follows)cases.push({id:(split==='dev'?'D':'H')+String(cases.length+1).padStart(3,'0'),split,category,turns:[]});
+    if(!follows)cases.push({id:({dev:'D',holdout:'H',reserve:'R',blind:'B'}[split])+String(cases.length+1).padStart(3,'0'),split,category,turns:[]});
     const item=cases.at(-1);
     item.turns.push({message,expected,tags,prior:item.turns.flatMap(t=>t.expected)});
   }
@@ -221,7 +222,8 @@ export function summarize(rows) {
     const tp=sum(r=>r[key].tp),fp=sum(r=>r[key].fp),fn=sum(r=>r[key].fn);
     return {tp,fp,fn,precision:score(tp,tp+fp).pct,recall:score(tp,tp+fn).pct};
   };
-  const times=rows.map(r=>r.ms).filter(Number.isFinite).sort((a,b)=>a-b);
+  const observed=rows.map(r=>r.ms).filter(Number.isFinite).sort((a,b)=>a-b);
+  const times=rows.filter(r=>!r.error).map(r=>r.ms).filter(Number.isFinite).sort((a,b)=>a-b);
   const pct=p=>times.length?times[Math.ceil(times.length*p)-1]:null;
   return {
     allTurns:score(sum(r=>r.pass),rows.length),
@@ -234,7 +236,8 @@ export function summarize(rows) {
     turnsWithFabricatedProsePenalty:sum(r=>r.inventedProse),unfoundedFirmFindings:sum(r=>r.badFirm),
     insufficientForAKnownViolation:sum(r=>r.unjustifiedInsufficient),turnsAskingForKnownFacts:sum(r=>r.repeated),
     casesWithAllTurnsPassing:score(new Set(rows.filter(r=>r.pass&&!rows.some(x=>x.id===r.id&&!x.pass)).map(r=>r.id)).size,new Set(rows.map(r=>r.id)).size),
-    medianMs:pct(.5),p95Ms:pct(.95)
+    medianMs:pct(.5),p95Ms:pct(.95),timedAnswers:times.length,timedAttempts:observed.length,
+    p95AttemptMs:observed.length?observed[Math.ceil(observed.length*.95)-1]:null
   };
 }
 
@@ -251,15 +254,15 @@ export async function measure(cases, analyst, corpus=loadCorpus()) {
    const history=[];
    for(const [idx,turn] of c.turns.entries()){
      const started=performance.now();
-     let result,elapsed,engine='lite',error;
+     let result,elapsed,engine='lite',error,modelFailure;
      try{
        const value=await analyst({message:turn.message,history,corpus,id:c.id,turn:idx+1});
-       if(value?.result){result=value.result;engine=value.engine;elapsed=value.elapsedMs;}
+       if(value&&Object.hasOwn(value,'result')){result=value.result;engine=value.engine;elapsed=value.elapsedMs;error=value.error;modelFailure=value.modelFailure;}
        else result=value;
      }catch(cause){error=String(cause?.code||cause?.message||'error').slice(0,130);}
-     const ms=elapsed??Math.round((performance.now()-started)*100)/100;
+     const ms=engine==='missing'?null:elapsed??Math.round((performance.now()-started)*100)/100;
      const scored=scoreTurn(turn,result,corpus);
-     rows.push({id:c.id,turn:idx+1,category:c.category,ms,engine,...scored,...(error?{error}:{}),
+     rows.push({id:c.id,turn:idx+1,category:c.category,ms,engine,...scored,...(error?{error}:{}),...(modelFailure?{modelFailure}:{}),
        assessments:result?.episodes?.map(e=>({number:e.sources?.[0]?.number||null,status:e.status,actor:e.actor}))||[]});
      if(result)history.push({message:turn.message,result,revision:corpus.revision,sourceRevision:corpus.revision});
    }
@@ -283,6 +286,8 @@ async function main(){
  }
  let analyst;
  if(capture){
+   const modes=['model','local','wasm','webgpu'];
+   if(args.includes('--include-fallbacks'))modes.push('lite');
    const bytes=readFileSync(capture);
    const decoded=JSON.parse((capture.endsWith('.gz')?gunzipSync(bytes):bytes).toString('utf8'));
    const rows=Array.isArray(decoded)?decoded:decoded.rows;
@@ -290,7 +295,10 @@ async function main(){
    if(keys.size!==rows.length)throw Error('Duplicate measurements; evaluate repetitions separately.');
    analyst=({id,turn})=>{
      const row=rows.find(r=>r.id===id&&r.turn===turn);
-     if(!row||!row.result||row.revision!==corpus.revision||!['model','local','wasm','webgpu'].includes(row.engine))throw Error('missing-real-model-capture');
+     if(!row)return {engine:'missing',result:null,error:'missing-real-model-capture'};
+     if(!row.result||row.revision!==corpus.revision||!modes.includes(row.engine)){
+       return {engine:row.engine,result:null,error:row.error||'no-verified-model-result',modelFailure:row.modelFailure,elapsedMs:row.elapsedMs};
+     }
      return row;
    };
  }else{
@@ -300,7 +308,7 @@ async function main(){
    analyst=module.analyzeLite;
  }
  const rows=await measure(catalogue,analyst,corpus);
- const report={split,runAtUTC:new Date().toISOString(),mode:capture?'captured-local-model':'lite',revision:corpus.revision,
+ const report={split,runAtUTC:new Date().toISOString(),mode:capture?(args.includes('--include-fallbacks')?'observed-smart-session':'captured-local-model'):'lite',revision:corpus.revision,
    totalCases:catalogue.length,totalTurns:rows.length,summary:summarize(rows),
    byCategory:Object.fromEntries([...new Set(catalogue.map(c=>c.category))].map(k=>[k,summarize(rows.filter(r=>r.category===k))])),rows};
  if(out)writeFileSync(out,JSON.stringify(report,null,2)+'\n');
