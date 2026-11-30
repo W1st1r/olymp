@@ -3,7 +3,7 @@
 const violation = ['violation'];
 const uncertain = ['possible', 'insufficient'];
 const allowed = ['allowed'];
-const informative = ['allowed', 'insufficient'];
+const informative = ['information', 'allowed', 'insufficient'];
 const rule = number => (Number(number.split('.')[0]) >= 2 && Number(number.split('.')[0]) <= 7 ? 'rule-' : 'section-') + number.replace('.', '-');
 const episode = (number, statuses, actor = '') => ({ allowedIds: number.split('/').map(rule), statuses, actor });
 const expected = (episodes, conditions, extra = {}) => ({ episodes, conditions, minQuestions: 0, forbiddenFirm: !episodes.some(e => e.statuses.includes('violation')), ...extra });

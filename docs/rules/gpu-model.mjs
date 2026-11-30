@@ -1,6 +1,6 @@
 // No model library or weights are requested by a capability check.
-import {GPU_MODEL_INFO} from './gpu-model-files.mjs?v=74535af10b06';
-import {prepareJob, applyAnswer} from './local-model-prompt.mjs?v=74535af10b06';
+import {GPU_MODEL_INFO} from './gpu-model-files.mjs?v=240e9b074551';
+import {prepareJob, applyAnswer} from './local-model-prompt.mjs?v=240e9b074551';
 export {GPU_MODEL_INFO};
 
 let worker, request, ready = false;
@@ -37,7 +37,7 @@ function run(type, job, {signal,onProgress} = {}) {
   if (signal?.aborted) return Promise.reject(failure('cancelled'));
   if (request) return Promise.reject(failure('busy'));
   if (!worker) {
-    worker = new Worker(new URL('./gpu-model-worker.mjs?v=74535af10b06', import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./gpu-model-worker.mjs?v=240e9b074551', import.meta.url), {type:'module'});
     worker.onerror = e => {
       e.preventDefault();
       request?.finish(failure('model_unavailable'));
@@ -80,9 +80,9 @@ export async function prepareGPU({consent=false,signal,onProgress}={}) {
   return GPU_MODEL_INFO;
 }
 
-export async function generateGPU({message,history,corpus,evidence,signal}) {
+export async function generateGPU({message,history,corpus,evidence,semanticByPart,signal}) {
   if (!ready) throw failure('not_ready');
-  const job = prepareJob({message,history,corpus,evidence});
+  const job = prepareJob({message,history,corpus,evidence,semanticByPart});
   if (!job.entries.length) return evidence;
   const answer = await run('generate',job,{signal});
   return applyAnswer(answer,job,evidence,corpus);

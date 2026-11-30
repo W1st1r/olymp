@@ -1,0 +1,27 @@
+{
+  "lowDeviceHint": {
+    "code": "unsupported",
+    "fallback": {
+      "assisted": false,
+      "point": "2.1"
+    }
+  },
+  "cancel": {
+    "code": "cancelled",
+    "fallback": {
+      "assisted": false,
+      "point": "2.1"
+    }
+  },
+  "disconnected": {
+    "code": "unavailable",
+    "fallback": {
+      "assisted": false,
+      "point": "2.1"
+    }
+  },
+  "retry": {
+    "assisted": true,
+    "point": "2.1"
+  }
+}

@@ -74,9 +74,9 @@ export async function prepareLocal({consent=false,onProgress,signal}={}) {
   return readyInfo;
 }
 
-export async function generateLocal({message,history,corpus,evidence,signal,onProgress}) {
+export async function generateLocal({message,history,corpus,evidence,semanticByPart,signal,onProgress}) {
   if (!readyInfo) throw error('not_ready');
-  const job = prepareJob({message,history,corpus,evidence});
+  const job = prepareJob({message,history,corpus,evidence,semanticByPart});
   // Return the same object so the interface identifies a rules-only result.
   if (!job.entries.length) return evidence;
   const answer = await task('generate',job,{onProgress,signal});

@@ -80,9 +80,9 @@ export async function prepareGPU({consent=false,signal,onProgress}={}) {
   return GPU_MODEL_INFO;
 }
 
-export async function generateGPU({message,history,corpus,evidence,signal}) {
+export async function generateGPU({message,history,corpus,evidence,semanticByPart,signal}) {
   if (!ready) throw failure('not_ready');
-  const job = prepareJob({message,history,corpus,evidence});
+  const job = prepareJob({message,history,corpus,evidence,semanticByPart});
   if (!job.entries.length) return evidence;
   const answer = await run('generate',job,{signal});
   return applyAnswer(answer,job,evidence,corpus);

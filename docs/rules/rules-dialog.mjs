@@ -1,19 +1,20 @@
 // Extract only attributions that can be linked to the user's account of an action.
 // A role label or an inferred actor here never establishes that the action happened.
+import {readFrame, surface} from './rules-language.mjs?v=240e9b074551';
 const generic = 'Участник по описанию';
 const narrator = 'Рассказчик';
 const other = 'Другой игрок';
 const clean = s => s.replace(/\s+/gu,' ').trim();
 const actionGroups = [
- ['speech', /оскорб|обозв|обзыва|назвал|назвала|называ|унижа|униз|подкол|написа|ругал|пошут|сказал|произн[её]с|ответил/u],
+ ['speech', /оскорб|обозв|обзыва|назва|называ|обосра|обсира|полива|чмыр|гноб|унижа|униз|подкол|написа|ругал|пошут|сказал|произн[её]с|ответил/u],
  ['personal', /вылож|выкладыв|опубликов|раскры|публику|разглас|рассыл|разосла|докс/u],
- ['property', /стащи|вломил|присвои|воруе|воров|укра|вз[яе]л|забра|разруши|сломал|снес|снёс|заприват/u],
- ['combat', /удар|победи|атаков|убил|убив|сброси|толкну/u],
+ ['property', /стащи|вломил|присвои|воруе|воров|укра|вз[яе]л|забра|отобра|отжа|подобр|утащ|прикарман|вынес|залут|лутан|разруши|сломал|снес|снёс|заприват/u],
+ ['combat', /проиграл|удар|победи|атаков|убил|убив|кильну|киллну|завал|сброси|толкну/u],
  ['delivery', /отправ|присла|спам|заспами|повтори|приглас/u],
  ['deal', /заплати|оплати|продал|купил|обменя|обману/u],
  ['staff', /забан|замут|посади|наказа|поддел|подмени|выдал|снял/u],
  ['play', /автоматизи|включи|добыл|накопа|задюп|клониров|заспавн/u],
- ['threat', /шантаж|угрожа|пригрози/u]
+ ['threat', /шантаж|угрожа|обещал|пригрози/u]
 ];
 const actionPattern = actionGroups.map(([,re]) => re.source).join('|');
 const actionStart = '(?:' + actionPattern + ')[а-яё]*';
@@ -23,11 +24,11 @@ const correction = /^(?:а если|что если|поправка|испра�
 const detail = /^(?:(?:объясни|расскажи|поясни)\s+)?(?:подробнее|почему|этот пункт(?: простыми словами)?)[?!. ]*$/iu;
 const titleWord = '[А-ЯЁA-Z][а-яёa-z_0-9-]{0,30}';
 const handle = '(?:[._][\\p{L}\\p{N}_-]{1,32}|[A-Za-z][A-Za-z_0-9-]{0,31}|' + titleWord + ')';
-const roleWords = '(?:[Ии]грок|[Уу]частник|[Мм]одератор|[Сс]отрудник|[Аа]дминистратор|[Сс]оперник|[Зз]ритель|[Пп]ригласивший)';
+const roleWords = '(?:[Ии]грок|[Уу]частник|[Мм]одератор|[Сс]отрудник|[Аа]дминистратор|[Аа]дмин|[Мм]одер|[Чч]ел(?:овек)?|[Тт]ип|[Сс]оперник|[Зз]ритель|[Пп]ригласивший)';
 const roleAt = new RegExp('(?<![\\p{L}\\p{N}])('+roleWords+'(?:\\s+'+handle+')?)(?![\\p{L}\\p{N}])','gu');
 const titleAt = new RegExp('(?<![\\p{L}\\p{N}])('+titleWord+')(?![\\p{L}\\p{N}])','gu');
 const pronoun = /(?<![\p{L}\p{N}])(я|он|она|они)(?![\p{L}\p{N}])/giu;
-const ignoreName = /^(?:А|В|На|У|И|С|Это|Я|Он[аи]?|Мы|По|Вчера|Сегодня|Игрок|Меня|Мой|Моя|Мои|Мой|Сначала|Именно|Что|Нужно|До|Без|Никто|Один|Если|Они|Мы|Потом|Затем|Позже|После|Наоборот|Сейчас|Лично|Возможно|Нет|Да|Жалоба|Сообщение|Хотел|Почему|Можно|Уточнение|Поправка|Во|Эт|Возле|Поскольку|Ничего|Почему|Какое|Какой|Какая|Как|Точного|Вот|Что|Играю|Около|Перед|Идёт|Идет|Просто|Итого|Тогда|Всё|Если|Лично|Кого|При|Пока|Иначе|Creative|Survival|Spectator)$/u;
+const ignoreName = /^(?:А|В|На|У|И|С|Это|Я|Он[аи]?|Мы|По|Вчера|Сегодня|Игрок|Меня|Мой|Моя|Мои|Мой|Сначала|Именно|Что|Нужно|До|Без|Никто|Никого|Никому|Ничего|Мою|Моих|Ему|Его|Ей|Мне|Тебе|Её|Ее|Кого|Один|Если|Они|Мы|Потом|Затем|Позже|После|Наоборот|Сейчас|Лично|Возможно|Нет|Да|Жалоба|Сообщение|Хотел|Почему|Куда|Когда|Неясно|Непонятно|Можно|Уточнение|Поправка|Во|Эт|Возле|Поскольку|Ничего|Почему|Какое|Какой|Какая|Как|Точного|Вот|Что|Играю|Около|Перед|Идёт|Идет|Просто|Итого|Тогда|Всё|Если|Лично|Кого|При|Пока|Иначе|Creative|Survival|Spectator)$/u;
 function narratorName(s) {
  return s.match(/(?:^|[^\p{L}])(?:[Яя]\s*,\s*|[Мм]еня зовут\s+)([А-ЯЁ][а-яё]{1,22})(?=[,.:!\s])/u)?.[1] ||
    s.match(/(?:^|[.!?]\s+)Я\s+([А-ЯЁ][а-яё]{1,22})[,.:!]/u)?.[1];
@@ -35,8 +36,13 @@ function narratorName(s) {
 const maskQuotes = s => s.replace(/«[^»]*»|“[^”]*”|"[^"]*"/gu, q=>' '.repeat(q.length));
 const maskBoundaries = s => maskQuotes(s).replace(/(?<=\d)\.(?=\d)/gu,'·');
 function typeAt(s) {
- const word = maskQuotes(s).toLowerCase().match(actionRX)?.[0];
- return word ? actionGroups.find(([,re]) => re.test(word))?.[0] : undefined;
+ const word = surface(maskQuotes(s)).match(actionRX)?.[0];
+ if(word==='обещал' && !readFrame(s).threats)return undefined;
+ if(word)return actionGroups.find(([,re]) => re.test(word))?.[0];
+ const frame=readFrame(s);
+ if(frame.isSpeech)return 'speech';
+ if(frame.threats)return 'threat';
+ return undefined;
 }
 function quotedAuthor(s) {
  const explicit=s.match(/(?:цитир\p{L}*|привож\p{L}*)\s+(?:фраз\p{L}*|слов\p{L}*|сообщени\p{L}*)\s+([А-ЯЁ][а-яё]{1,23})(?=[\s,:«»])/u);
@@ -60,10 +66,13 @@ function identify(s, self, lastActor) {
    ...Array.from(lead.matchAll(pronoun),m=>({index:m.index+m[0].length, rank:1, value:/^я$/iu.test(m[0])?self||narrator:lastActor && ![narrator,self,generic].includes(lastActor)?lastActor:other}))
  ];
  candidates.sort((a,b)=>b.index-a.index||b.rank-a.rank);
- if(candidates.length)return candidates[0].value;
+ if(candidates.length){
+   const value=candidates[0].value;
+   return /^(?:чел(?:овек)?|тип)$/iu.test(value)?other:value;
+ }
  // Subject after the verb ("меня ударил игрок А"). Dative objects never match.
  const after=masked.slice(action.index+action[0].length).match(new RegExp('^\\s+('+roleWords+'(?:\\s+'+handle+')?)(?![\\p{L}])','u'));
- if(after)return after[1];
+ if(after)return /^(?:чел(?:овек)?|тип)$/iu.test(after[1])?other:after[1];
  if(/^(?:Я\s+)?(?:написал после|забрал вещи|отправил |согласился|добросовестно пожаловался|без разрешения обв[её]л)/iu.test(s))return self||narrator;
  return generic;
 }
@@ -74,17 +83,20 @@ function sentenceParts(s) {
 }
 function clauses(sentence) {
  const masked=maskQuotes(sentence);
- const breaks=/(?:,?\s+(?:а |но |и )|,\s+)(?=(?:(?:потом|затем|также|там же|ещё|еще|в ответ|в отместку|намеренно|сознательно|лично|тут же|сразу)\s+)*(?:[\p{L}]+(?:\s+[\p{L}]+){0,3}\s+)?[\p{L}]+)/giu;
+ const breaks=/(?:,?\s+(?:а|но|и|потом|затем|после этого)\s+|,\s*)/giu;
  const cuts=[0];
  for(const match of masked.matchAll(breaks)){
    const before=sentence.slice(cuts.at(-1),match.index);
    const after=sentence.slice(match.index+match[0].length);
-   // Conjunctions inside complements/qualifiers do not introduce a new action.
-   const next=after.match(new RegExp('^(?:(?:потом|затем|также|там же|ещ[её]|в ответ|в отместку|намеренно|сознательно|лично|тут же|сразу)\\s+)*(?:(?:'+roleWords+'(?:\\s+'+handle+')?|[Яя]|[Оо]н[аи]?|'+titleWord+')\\s+)?(?:(?:в ответ|начал[аи]?|продолжил[аи]?|стал[аи]?|намеренно|лично|его|мне|меня)\\s+)*('+actionStart+')','u'));
-   if(next&&typeAt(before)&&typeAt(before)!==typeAt(next[1]))cuts.push(match.index+match[0].length);
+   if(!typeAt(before) || /^(?:что|чтобы|когда|котор|где|если|никого не|никому не|лишь бы)\b/u.test(after) || /^(?:что|чтобы|когда|котор|где|если|никого не|никому не)(?:\s|$)/iu.test(after))continue;
+   const lead=after.replace(/^(?:(?:потом|затем|также|там же|ещ[её]|в ответ|в отместку|намеренно|лично|тут же|сразу|на следующий день)\s+)*/iu,'');
+   const next=lead.match(new RegExp('^(?:(?:'+roleWords+'(?:\\s+'+handle+')?|[Яя]|[Оо]н[аи]?|'+titleWord+')\\s+)?(?:(?:в ответ|начал[аи]?|продолжил[аи]?|стал[аи]?|намеренно|лично|мою|мать|тоже|ему|ей|его|мне|меня)\\s+)*('+actionStart+')','u'));
+   if(!next)continue;
+   const explicit=/^(?:я|мы|другой игрок|модератор|админ|игрок)\s/iu.test(lead);
+   if(typeAt(before)!==typeAt(next[1])||explicit)cuts.push(match.index+match[0].length);
  }
  cuts.push(sentence.length);
- return cuts.slice(1).map((end,i)=>sentence.slice(cuts[i],end).replace(/,?\s+(?:и|а|но)\s*$/iu,'').trim()).filter(Boolean);
+ return cuts.slice(1).map((end,i)=>sentence.slice(cuts[i],end).replace(/(?:,\s*(?:потом|затем)?|\s+(?:и|а|но|потом|затем))\s*$/iu,'').trim()).filter(Boolean);
 }
 function segments(s,self) {
  const groups=[];
@@ -96,6 +108,17 @@ function segments(s,self) {
      if(clauseIndex && previous && !/^(?:(?:затем|после|сразу|в ответ|лично)\s+)*(?:я|мы)(?=\s)/iu.test(part) && [generic,narrator].includes(actor)) actor=previous.actor;
      const denied=/(?<!\p{L})не\s+(?:оскорблял|обзывал|унижал|крал|брал|ударял|атаковал)/iu.test(part);
      const observation=evidence.test(part);
+     if(previous && denied && observation && actor!==previous.actor){
+       previous.evidence=clean((previous.evidence||'')+' '+part);
+       continue;
+     }
+     const qualification=/^(?:неясно|неизвестно|не знаю|не помню|непонятно|я не знаю|я не уверен)[,: ]/iu.test(part);
+     const appealRequest=/^(?:куда|как|кому|что нужно|какие сведения).{0,60}(?:жалоб|обращен|апелляц)/iu.test(part)
+       && /(?:дали|выдали|назначили|получил[аи]?).{0,20}(?:мут|бан|джайл|наказание)|меня наказали/iu.test(previous?.part||'');
+     if(previous && (qualification||appealRequest)){
+       previous.part=clean(previous.part+' '+part);
+       continue;
+     }
      if(previous?.kind && observation && !kind && !quotedAuthor(part) &&
         /приложил|прикрепил|сохранил|переслал.{0,18}цитат/iu.test(part)) {
        previous.evidence=clean((previous.evidence||'')+' '+part);
@@ -129,7 +152,7 @@ function segments(s,self) {
 export function splitDialogue({message,history=[]}) {
  const current=clean(message);
  const previous=history.at(-1);
- const earlier=previous?.result?.episodes||[];
+ const earlier=previous?.result?.focus || previous?.result?.episodes || [];
  const self=narratorName([...(history||[]).map(t=>t.message),current].join('. '));
  if(earlier.length && detail.test(current)) {
    return earlier.map(ep=>({part:ep.action, actor:ep.actor, context:ep.action, carry:ep.sources.slice(0,1).map(s=>s.number),detail:true}));
@@ -137,11 +160,16 @@ export function splitDialogue({message,history=[]}) {
  const follows=earlier.length && (correction.test(current) || (
    previous.result.questions?.length && /^(?:в |на |около |без |после |до |за |три |два |пять |четыре |\d|хозяин |владелец |разрешил|разрешени|согласи|запрет|официальн)/iu.test(current)));
  const parts=segments(current,self);
- return parts.map(item=>{
+ return parts.flatMap(item=>{
    const context=clean(item.part+' '+(item.evidence||''));
    if(!follows)return {part:item.part,actor:item.actor,context,carry:[]};
+   // A reply describing a new actor's act is an additional episode.
+   if(/(?:а если|еще|тоже|в ответ).{0,18}(?:я|мы) .{0,24}(?:оскорб|угрож|назвал|обозвал)|(?:я|мы) .{0,16}(?:тоже|в ответ) .{0,16}(?:оскорб|угрож|назвал|обозвал)/iu.test(current))return {part:item.part,actor:self||narrator,context,carry:[]};
    const direct=earlier.filter(e=>e.actor===item.actor && item.actor!==generic && item.actor!==narrator);
-   const relevant=direct.length ? direct : earlier.length===1 ? earlier : [];
+   const topic=/осад|крепост|войн/iu.test(item.part) ? /^(?:4\.|5\.|9\.(?:9|10|11|14)$)/u : /в (?:личк|игре|чат)|телеграм|официальн/iu.test(item.part) ? /^2\./u : null;
+   const relevant=topic ? earlier.filter(ep=>ep.sources.some(s=>topic.test(s.number))) : direct.length ? direct : earlier.length===1 ? earlier : [];
+   if(relevant.length && topic)return relevant.map(ep=>({part:ep.action, actor:ep.actor,
+     context:clean((ep.facts||ep.action)+' '+item.part), carry:ep.sources.slice(0,1).map(s=>s.number),correction:true}));
    if(!relevant.length)return {part:item.part,actor:item.actor,context,carry:[]};
    const prior=relevant[0];
    // Qualifiers such as consent or a zone describe the earlier transaction. An explicit new actor
@@ -149,6 +177,6 @@ export function splitDialogue({message,history=[]}) {
    const explicitActor=quotedAuthor(item.part)||identify(item.part,self,null);
    const replacement=/именно\s+[А-ЯЁ]|автор(?:ом)?\s+(?:был|оказал)|(?:это |на самом деле )?(?:не )?[А-ЯЁ][а-яё]+\s+(?:написал|забрал|взял|унизил)/u.test(item.part);
    return {part:item.part,actor:replacement&&explicitActor!==generic?explicitActor:prior.actor,
-     context:clean(prior.action+' '+context),carry:[...new Set(relevant.flatMap(e=>e.sources.slice(0,1).map(s=>s.number)))], correction:true};
+     context:clean((prior.facts||prior.action)+' '+context),carry:[...new Set(relevant.flatMap(e=>e.sources.slice(0,1).map(s=>s.number)))], correction:true};
  });
 }

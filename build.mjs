@@ -2,6 +2,7 @@ import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {render,titles} from './view.mjs';
 import {writeCurrentCorpus} from './service/corpus.mjs';
+import {verifySemanticIndexes} from './semantic-build.mjs';
 import {writeArchivePages} from './service/archive.mjs';
 const project=new URL('https://w1st1r.github.io/olymp/');
 const config=JSON.parse(await readFile('config.json','utf8'));
@@ -11,7 +12,7 @@ const publicPath=path=>project.href+path.slice(1)+(path==='/'?'':'/');
 const prefix=project.pathname.slice(0,-1);
 const assetIds={};
 const sharedAssets=['theme.css','interface.js','rules-assistant.css'];
-const rulesModules=['rules-assistant.js','rules-engine.js','rules-lite.mjs','rules-dialog.mjs','rules-search.mjs','rules-world.mjs','rules-social.mjs','rules-archive.js','local-model.mjs','local-model-files.mjs','local-model-cache.mjs','local-model-prompt.mjs','local-model-worker.mjs','gpu-model.mjs','gpu-model-files.mjs','gpu-model-worker.mjs'];
+const rulesModules=['world-frames.mjs','procedure-frames.mjs','rules-language.mjs','rules-qualification.mjs','rules-followup.mjs','semantic-search.mjs','semantic-worker.mjs','semantic-files.mjs','semantic-index.mjs','rules-assistant.js','rules-engine.js','rules-lite.mjs','rules-dialog.mjs','rules-search.mjs','rules-world.mjs','rules-social.mjs','rules-archive.js','local-model.mjs','local-model-files.mjs','local-model-cache.mjs','local-model-prompt.mjs','local-model-worker.mjs','gpu-model.mjs','gpu-model-files.mjs','gpu-model-worker.mjs'];
 for(const name of sharedAssets){
   assetIds[name]=createHash('sha256').update(await readFile(name)).digest('hex').slice(0,10);
 }
@@ -21,6 +22,7 @@ const appVersion=appHash.digest('hex').slice(0,12);
 assetIds['rules/rules-assistant.js']=appVersion;
 writeCurrentCorpus();
 await writeArchivePages();
+verifySemanticIndexes();
 for(const route of [...routes,'404']){
   const page=route==='404'?'missing':route;
   let html=render(page,project.href.slice(0,-1),config,privacy)

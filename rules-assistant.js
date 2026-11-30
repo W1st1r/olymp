@@ -8,6 +8,7 @@
   function eventDate() { return date.value && time.value ? date.value + 'T' + time.value + '+03:00' : date.value || null; }
   const revision = root.dataset.corpusRevision;
   const labels = {
+    information: 'Справка по кодексу',
     violation: 'По описанию соответствует нарушению',
     possible: 'Возможно нарушение — нужны детали',
     insufficient: 'Недостаточно информации',
@@ -28,11 +29,12 @@
   const restoreKey = 'olymp-rules-revision-draft';
   const history = [];
   let active = null, mode = 'lite', enginePromise = null, download = null, probe = null;
+  let searchLoading = null, searchEnabled = false, searchSupported = false;
   let gpuAvailable = false, modelInfos = null, activeBackend = null, releasingModel = false;
   const chosenBackend = () => get('backend').value;
   const supportedBackend = () => chosenBackend() === 'webgpu' ? gpuAvailable : probe === true;
   const modeLabel = (value, backend) => value === 'model'
-    ? 'Локальная модель · ' + (backend === 'webgpu' ? 'WebGPU' : 'WebAssembly') : 'Быстрый разбор';
+    ? 'Умный разбор · ' + (backend === 'webgpu' ? 'WebGPU' : 'WebAssembly') : 'Быстрый разбор';
   function engine() {
     if (!enginePromise) enginePromise = import('./rules-engine.js').catch(() => {
       enginePromise = null;
@@ -200,42 +202,74 @@
     article.id = 'ra-turn-' + index;
     article.tabIndex = -1;
     article.setAttribute('aria-label', 'Разбор ' + index);
-    const user = node('details', undefined, 'ra-user');
-    user.append(node('summary', index === 1 ? 'Ваше описание' : 'Ваше уточнение'), node('p', turn.message));
-    article.append(user, node('h3','Короткий итог'), node('p',r.summary,'ra-summary'));
-    if (r.episodes.length) article.append(node('h3', 'Разбор по действиям'));
-    for (const e of r.episodes) {
-      if (!Object.hasOwn(labels,e.status)) throw new Error('invalid_response');
-      const part = node('section', undefined, 'ra-episode');
-      const label = node('span', labels[e.status], 'ra-status-label');
-      label.dataset.status = e.status;
-      const actorPrefix = e.actor.toLocaleLowerCase('ru') + ' ';
-      const description = e.action.toLocaleLowerCase('ru').startsWith(actorPrefix) ? e.action.slice(actorPrefix.length) : e.action;
-      part.append(node('h4',e.actor + ' · ' + description), label, node('p',e.explanation));
-      for (const s of e.sources) part.append(sourceWidget(s, article));
-      const normalized = t => t.toLocaleLowerCase('ru').replace(/[.?!\s]+$/u,'').trim();
-      const asked = new Set(r.questions.map(normalized));
-      pushList(part, 'Что пока неизвестно', e.missing.filter(t => !asked.has(normalized(t))));
-      article.append(part);
+    const user=node('div',undefined,'ra-user');
+    user.append(node('span','Вы','ra-who'),node('p',turn.message));
+    const answer=node('div',undefined,'ra-answer');
+    answer.append(node('span','OLYMP RULES AI','ra-who'));
+    article.append(user,answer);
+    const simple=r.episodes.length<=1;
+    if(!r.episodes.length || !simple)answer.append(node('p',r.summary,'ra-summary'));
+    for(const e of r.episodes){
+      if(!Object.hasOwn(labels,e.status))throw new Error('invalid_response');
+      const part=node('section',undefined,simple?'ra-single':'ra-episode');
+      if(!simple)part.append(node('h4',e.actor+' · '+(e.sources[0]?.title||'Эпизод')));
+      const label=node('span',labels[e.status],'ra-status-label');
+      label.dataset.status=e.status;
+      if(e.reason==='unrecognized')label.textContent='Нужно уточнить смысл';
+      if(e.reason==='incomplete')label.textContent='Не хватает описания';
+      part.append(node('p',simple?r.summary:e.explanation,simple?'ra-summary':'ra-explanation'),label);
+      for(const src of e.sources){
+        const widget=sourceWidget(src,article);
+        if(src.id===e.sources[0]?.id && e.quotation){
+          const quote=widget.querySelector('blockquote');
+          if(quote)quote.textContent=e.quotation;
+        }
+        part.append(widget);
+      }
+      if(!simple&&e.missing?.length&&!r.questions.some(q=>e.missing.includes(q)))part.append(node('p',e.missing.join(' '),'ra-note'));
+      answer.append(part);
     }
-    if (r.sanctions.length) {
-      article.append(node('h3', 'Возможные последствия'));
-      for (const s of r.sanctions) article.append(sourceWidget(s, article, true));
+    if(r.sanctions.length) {
+      const panel=node('details',undefined,'ra-tiers');
+      panel.open=simple;
+      panel.append(node('summary','Возможные последствия'));
+      for(const s of r.sanctions){
+        const list=node('ul');
+        for(const row of s.text.split('\n'))list.append(node('li',row.split('\t').join(' — ')));
+        if(r.sanctions.length>1)panel.append(node('strong',s.number+' · '+s.title));
+        panel.append(list);
+      }
+      answer.append(panel);
     }
-    pushList(article, 'Уточняющие вопросы', r.questions);
-    pushList(article, 'Что делать дальше', r.nextSteps);
-    article.append(node('p', modeLabel(turn.mode,turn.backend) + ' · Редакция правил: ' + response.edition +
-      (response.editionNote ? '\n' + response.editionNote : '') + '\n' + disclaimer, 'ra-attribution'));
+    for(const question of r.questions)answer.append(node('p',question,'ra-question'));
+    if(r.episodes.some(e=>e.reason==='unrecognized') && mode==='lite'){
+      answer.append(button('Попробовать умный разбор',()=>{
+        get('modes').open=true;
+        message.value=turn.message;
+        get('download').focus();
+      }));
+    }
+    if(r.nextSteps.length){
+      const steps=node('details',undefined,'ra-next');
+      steps.append(node('summary','Что делать дальше'));
+      for(const step of r.nextSteps)steps.append(node('p',step));
+      answer.append(steps);
+    }
+    answer.append(node('p',modeLabel(turn.mode,turn.backend)+(response.semanticUsed?' · Смысловой поиск':'')+
+      ' · Редакция '+response.edition+'. '+(response.editionNote||''),'ra-attribution'));
+    if(response.searchDelayed)answer.append(node('p','Смысловой поиск временно недоступен. Использован поиск по тексту и обстоятельствам.','ra-attribution'));
     const actions = node('div', undefined, 'ra-result-actions');
     actions.append(button('Уточнить ситуацию', focusComposer), button('Скопировать разбор', () => copy(copyText(turn))),
       button('Подготовить обращение', () => makeDraft(turn)));
-    article.append(actions);
+    answer.append(actions);
+    if(index===1)answer.append(node('p',disclaimer,'ra-attribution'));
     return article;
   }
 
   function modelControls() {
-    get('backend').disabled = Boolean(download || active || releasingModel) || mode === 'model';
-    get('download').disabled = !supportedBackend() || Boolean(active || download || releasingModel);
+    get('search-toggle').disabled=Boolean(active||download||searchLoading||!searchSupported);
+    get('backend').disabled = Boolean(download || searchLoading || active || releasingModel) || mode === 'model';
+    get('download').disabled = !supportedBackend() || Boolean(active || download || searchLoading || releasingModel);
     get('device-choice').hidden = !gpuAvailable || mode === 'model';
   }
   function describeModel() {
@@ -255,6 +289,10 @@
       const api = await engine();
       modelInfos = {wasm:api.MODEL_INFO,webgpu:api.GPU_MODEL_INFO};
       probe = await api.canUseModel();
+      searchSupported=api.canUseSemantic();
+      const mb=new Intl.NumberFormat('ru',{maximumFractionDigits:1});
+      get('search-info').textContent=api.SEMANTIC_INFO.name+' · загрузка до '+mb.format(api.SEMANTIC_INFO.bytes/1e6)+' МБ. Ищет близкие по смыслу пункты в обоих режимах. Текст запроса остаётся на устройстве.';
+      if(!searchSupported)get('search-status').textContent='Этот браузер не поддерживает локальный энкодер.';
       describeModel();
       // The CPU route stays usable while the adapter check is in progress.
       modelControls();
@@ -288,7 +326,7 @@
     if (get('modes').open && probe === null) checkModel();
   });
   get('download').addEventListener('click', async () => {
-    if (!supportedBackend() || download || active || releasingModel) return;
+    if (!supportedBackend() || download || searchLoading || active || releasingModel) return;
     const backend = chosenBackend();
     const controller = new AbortController();
     download = controller;
@@ -326,6 +364,26 @@
       }
     }
   });
+  get('search-toggle').addEventListener('click',async()=>{
+    if(active||download||searchLoading||!searchSupported)return;
+    const api=await engine();
+    const toggle=get('search-toggle'), feedback=get('search-status');
+    if(searchEnabled){api.disposeSemantic();searchEnabled=false;toggle.textContent='Включить смысловой поиск';feedback.textContent='Поиск по тексту и обстоятельствам включён.';return;}
+    const controller=new AbortController();
+    searchLoading=controller;
+    modelControls();
+    get('search-cancel').hidden=false;
+    feedback.textContent='Подготавливаем смысловой поиск…';
+    try{
+      const prepared=await api.prepareSemantic({consent:true,signal:controller.signal,onProgress:p=>{
+        if(!controller.signal.aborted && p.total)feedback.textContent='Загружено '+Math.round(p.loaded/1e6)+' из '+Math.ceil(p.total/1e6)+' МБ.';
+      }});
+      searchEnabled=true;toggle.textContent='Выключить смысловой поиск';
+      feedback.textContent=prepared.sessionOnly?'Поиск готов для этой вкладки.':'Смысловой поиск готов.';
+    }catch{feedback.textContent=controller.signal.aborted?'Загрузка отменена.':'Энкодер недоступен. Можно продолжать разбор.';}
+    finally{searchLoading=null;get('search-cancel').hidden=true;modelControls();}
+  });
+  get('search-cancel').addEventListener('click',()=>searchLoading?.abort());
   get('stop-download').addEventListener('click', () => download?.abort());
   async function releaseModel() {
     if (releasingModel) return;

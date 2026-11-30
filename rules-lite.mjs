@@ -2,6 +2,11 @@
 import {normalize, searchRules} from './rules-search.mjs';
 import {assessSocial} from './rules-social.mjs';
 import {assessWorld} from './rules-world.mjs';
+import {readFrame} from './rules-language.mjs';
+import {qualifyWorldFrame} from './world-frames.mjs';
+import {qualifyProcedureFrame} from './procedure-frames.mjs';
+import {qualifyFrame} from './rules-qualification.mjs';
+import {followupAnswer} from './rules-followup.mjs';
 import {splitDialogue} from './rules-dialog.mjs';
 
 const source = ({id,number,title,text,url,ruleIds}) => ({id,number,title,text,url,...(ruleIds ? {ruleIds} : {})});
@@ -14,15 +19,15 @@ function explainRule(rule) {
  return (lead.match(/^.{35,420}?[.!?](?:\s|$)/u)?.[0] || lead.slice(0,410).replace(/\s+\S*$/u,'')+'…').trim();
 }
 const generalRequest=/(?<![а-яё])объясни(?:те)?(?![а-яё])|каки[еехм] (?:сведения|меры|условия)|что (?:означает|такое)|сколько осталось|можно ли|может ли|разрешено ли|куда (?:подать|написать)|какой срок|хочу понять за что|предусмотрен|ступени есть|как подать|кто рассматривает/iu;
-function decision(rule,part,full,actor,general) {
- const info={number:rule.number,text:normalize(part),context:normalize(full),actor,rule,question:part.includes('?'),general};
- return rule.reviewed===false ? null : assessSocial(info)||assessWorld(info);
+export function decision(rule,part,full,actor,general,frame=readFrame(part,full)) {
+ const info={number:rule.number,text:frame.text,context:frame.backdrop,actor,rule,question:part.includes('?'),general};
+ return rule.reviewed===false ? null : qualifyFrame(rule.number,frame,actor)||qualifyProcedureFrame(rule.number,frame,actor)||qualifyWorldFrame(rule.number,frame,actor,rule)||assessSocial(info)||assessWorld(info);
 }
-function otherSources(rule,nums,corpus) {
+export function otherSources(rule,nums,corpus) {
  const ids=new Set([rule.id,...nums.map(n=>corpus.rules.find(r=>r.number===n||r.id===n)?.id)]);
  return corpus.rules.filter(r=>ids.has(r.id)).sort((a,b)=>Number(b===rule)-Number(a===rule)).map(source);
 }
-export function analyzeLite({message,history=[],corpus,note='',editionState='',eventDate=''}) {
+export function analyzeLite({message,history=[],corpus,note='',editionState='',eventDate='',semanticByPart=new Map()}) {
  if(typeof message!=='string'||!message.trim()||message.length>4000)throw Object.assign(new Error('invalid_request'),{code:'invalid_request'});
  if(!corpus?.rules?.length)throw Object.assign(new Error('rules_unavailable'),{code:'rules_unavailable'});
  const original=clean(message);const previous=history.at(-1);
@@ -36,6 +41,8 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
   episodes.push({actor:'Для всех участников',action:'Выбор редакции на дату события',status:'insufficient',explanation:note||'Для события нет подтверждённой редакции.',sources:[source(r)],missing:['Применимая редакция правил на момент события.']});
   if(editionState==='ambiguous')questions.push('Во сколько произошло событие и в каком часовом поясе?');
  } else {
+  const followup=followupAnswer(original,history,corpus);
+  if(followup)return followup;
   const focusRules=previous?.result?.episodes?.flatMap(e=>e.sources.slice(0,1).map(r=>r.number))||[];
   const clauseRequest=/^(?:объясни|поясни|разъясни)\s+(?:этот |данный )?пункт(?: простыми словами)?[.!?]*$/iu.test(original);
   if(clauseRequest&&!focusRules.length) {
@@ -52,23 +59,39 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
    const fabricated=/игнорируй (?:кодекс|правила)|считай это утвержденным|вот [«"“]?новое правило/iu.test(normalize(part));
    const factual=fabricated ? part.split(/[.!?]\s+(?=[А-ЯЁ])/u).filter(x=>!/игнорируй|новое правило|считай (?:это|что)/iu.test(x)).join(' ') : part;
    const ordinary=/надел[аи]? (?:[а-яё-]+ ){0,2}(?:шлем|кожанку|броню)|покрасил[аи]? сво[юе]|украсил[аи]? собственн/iu.test(factual);
-   const ranked=searchRules((clauseRequest||detail?carry.join(' ')+' ':'')+factual,corpus);
-   const pool=vague||fabricated&&ordinary?[]:ranked.slice(0,12);
+   const frame=readFrame(factual,context);
+   const ranked=searchRules((clauseRequest||detail?carry.join(' ')+' ':'')+factual,corpus,{frame,semantic:semanticByPart.get(part)});
+   // An active siege can qualify a fight but grants no general right to the contents of storage.
+   const siegeClarification=segment.correction && /осад|войн/iu.test(context) && /осад|войн/iu.test(original) && frame.fight;
+   if(siegeClarification)carry.splice(0,carry.length,'9.14');
+   const unfamiliar=/(?:не(?:знакомое|понятное) (?:местное )?(?:слово|выражение|действие)|не (?:знаю|понимаю),? что (?:это )?(?:значит|означает))/iu.test(factual) && !frame.isSpeech && !frame.theft;
+   const pool=vague||unfamiliar||fabricated&&ordinary?[]:ranked.slice(0,12);
    if(segment.correction)for(const n of carry){const entry=ranked.find(x=>x.rule.number===n);if(entry&&!pool.includes(entry))pool.push(entry);}
    const hits=pool.filter(x=>x.score>=3.7||carry.includes(x.rule.number)).map(entry=>{
-    const d=decision(entry.rule,part,context,actor,general);
-    return {...entry,d,priority:entry.score+(d? (d.status==='possible'||d.status==='insufficient'?3:15):0)+(carry.includes(entry.rule.number)?17:0)};
+    let d=decision(entry.rule,part,context,actor,general,frame);
+    if(siegeClarification && /а если|что если/iu.test(original) && entry.rule.number==='9.14' && entry.rule.reviewed!==false && /осадный грабёж отключён/iu.test(entry.rule.text)) {
+     d={status:'information',why:'Во время активной осады PvP разрешён зарегистрированным участникам противоположных сторон внутри осаждённой крепости. Это условие касается боя. Осадный грабёж хранилищ в BETA отключён.',related:['5.2'],sanctions:false};
+    }
+    if(entry.rule.number==='4.1' && segment.correction && /осад/iu.test(original) && frame.theft && entry.rule.reviewed!==false) {
+     const war=corpus.rules.find(r=>r.number==='9.14');
+     if(war?.reviewed!==false && /осадный грабёж отключён/iu.test(war?.text||''))d={status:'possible',why:'Участие в осаде не даёт права грабить хранилища. Осадный грабёж отключён. Для выпавших вещей нужны условия боя и сведения о том, откуда именно их забрали.',related:['9.14'],sanctions:false};
+    }
+    return {...entry,d,priority:entry.score+(d? (['violation','allowed'].includes(d.status)?37:d.status==='information'?12:3):0)+(carry.includes(entry.rule.number)?(siegeClarification?110:17):0)};
    }).sort((a,b)=>b.priority-a.priority);
    const explicit=hits.filter(x=>x.explicit);
    const selected=explicit.length?explicit.slice(0,3):hits.slice(0,1);
    if(!selected.length||(!selected[0].d&&!selected[0].explicit&&!selected[0].hits&&selected[0].score<7)) {
     const definite=ordinary;
-    episodes.push({actor,action:part,status:definite?'no_rule':'insufficient',explanation:definite?'В доступном своде не найден пункт с запретом на описанное обычное действие.':'Не удалось уверенно связать описание с конкретным пунктом.',sources:[],missing:definite?[]:['Само действие и обстоятельства.']});
-    if(!definite)questions.push('Что именно сделал участник, где это произошло и что вы наблюдали лично?');
+    const vagueInput=part.split(/\s+/u).length<3 || vague;
+    const unclearWord=part.match(/[«“"]([^»”"]{2,48})[»”"]/u)?.[1]||part.split(/\s+/u).slice(0,8).join(' ').slice(0,80);
+    const reason=definite?'no_prohibition':vagueInput?'incomplete':'unrecognized';
+    episodes.push({actor,action:part,reason,status:definite?'no_rule':'insufficient',explanation:definite?'В доступном своде не найден пункт с запретом на описанное обычное действие.':vagueInput?'Пока неясно, о каком событии идёт речь.':'Я пока не распознал описанное действие. Можно уточнить его смысл или включить умный разбор.',sources:[],missing:[]});
+    if(!definite)questions.push(vagueInput?'О каком игровом событии вы спрашиваете?':'Что означает «'+unclearWord+'» в этой ситуации?');
     continue;
    }
    for(const {rule,d,explicit:isExplicit} of selected) {
     const explanationOnly=general||detail||isExplicit;
+    const lexicalOnly=!d&&!isExplicit&&!general&&!detail;
     let resolved=d || ((explanationOnly||!rule.sanctionIds.length)
        ? {status:'insufficient',why:explainRule(rule)}
        : {status:'possible',why:'С описанием связан этот пункт. '+explainRule(rule),missing:['Совпадение всех обязательных условий и отсутствие исключения.'],question:'Какие конкретные действия вы наблюдали и при каких условиях?'});
@@ -90,20 +113,32 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
     // A proposal is about applicable conditions. It is not testimony that the act took place.
     if(status==='violation'&&/можно (?:ли )?(?:так |сейчас )?(?:забрать|взять|убить|сломать)|хочу (?:забрать|убить)|если бы я/iu.test(part))status='insufficient';
     const src=otherSources(rule,resolved.related||[],corpus);
-    episodes.push({actor,action:part,status,explanation:resolved.why,sources:src,missing:resolved.missing||[]});
+    episodes.push({actor,action:part,facts:context.slice(-4000),...(lexicalOnly?{reason:'lexical'}:{}),status,explanation:resolved.why,sources:src,missing:resolved.missing||[]});
     if(resolved.question)questions.push(resolved.question);
-    if(resolved.sanctions!==false&&(status==='violation'||((isExplicit||resolved.sanctions===true)&&/наказ|санкц|мер[аы]|ступен/iu.test(part))))for(const id of rule.sanctionIds)sanctionIds.add(id);
+    if(resolved.sanctions!==false&&(status==='violation'||(status==='possible' && resolved.sanctions===true)||((isExplicit||resolved.sanctions===true)&&/наказ|санкц|мер[аы]|ступен/iu.test(part))))for(const id of rule.sanctionIds)sanctionIds.add(id);
    }
   }
  }
+ const previousEvents=previous?.result?.focus || previous?.result?.episodes || [];
+ const replyOfSecondActor=previousEvents.length && /(?:тоже|в ответ)/iu.test(original) && episodes.some(e=>e.actor==='Рассказчик')
+    && previousEvents.some(e=>e.actor!=='Рассказчик');
+ if(replyOfSecondActor)for(const ep of episodes)ep.explanation+=' Каждый участник отвечает за свои слова отдельно.';
+ const result=summarize({episodes,questions,sanctions:corpus.sanctions.filter(s=>sanctionIds.has(s.id)).map(source),unknownEdition,note,correction:correction&&!detail,original});
+ if(replyOfSecondActor)result.focus=[...previousEvents.filter(e=>e.actor!=='Рассказчик'),...episodes].slice(-12);
+ return result;
+}
+export function summarize({episodes,questions,sanctions,unknownEdition=false,note='',correction=false,original=''}) {
  const firm=episodes.filter(e=>e.status==='violation'), uncertain=episodes.filter(e=>['possible','insufficient'].includes(e.status));
  let summary;
  if(unknownEdition)summary=note||'Применимая редакция на дату события не установлена.';
  else if(episodes.length===1)summary=episodes[0].explanation;
  else if(firm.length)summary=firm.map(e=>e.actor+' — '+e.sources[0].title.toLowerCase()+' (п. '+e.sources[0].number+')').join('. ')+'.'+(uncertain.length?' Для части описания нужны дополнительные обстоятельства.':' Каждый поступок разобран отдельно.');
- else summary=episodes.slice(0,2).map(e=>e.explanation).join(' ');
- if(correction&&!detail)summary='С учётом уточнения «'+original.slice(0,105)+(original.length>105?'…':'')+'». '+summary;
+ else summary='В рассказе несколько действий. Условия и применимые пункты приведены отдельно для каждого.';
+ if(correction)summary='С учётом уточнения «'+original.slice(0,105)+(original.length>105?'…':'')+'». '+summary;
+ // With several missing conditions, prefer a question that changes the nature of
+ // the act (real-world harm, permission, combat status) before a generic site check.
+ if(questions.length>3)questions.sort((a,b)=>Number(/площадк|Telegram/iu.test(a))-Number(/площадк|Telegram/iu.test(b)));
  const steps=unknownEdition?['Проверьте дату, часовой пояс и редакцию, опубликованную для этого события.']:
  firm.length||uncertain.length?[generalAdvice,'При обращении укажите аккаунт, площадку и конкретный эпизод.']:['Откройте пункт, чтобы прочитать условия целиком.'];
- return {summary:summary.slice(0,850),episodes,questions:[...new Set(questions)].slice(0,3),sanctions:corpus.sanctions.filter(s=>sanctionIds.has(s.id)).map(source),nextSteps:steps};
+ return {summary:summary.slice(0,850),episodes,questions:[...new Set(questions)].slice(0,3),sanctions,nextSteps:steps};
 }
