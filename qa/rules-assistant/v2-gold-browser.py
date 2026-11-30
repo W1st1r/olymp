@@ -51,12 +51,15 @@ async def run(args):
     cases = fixtures(args.split, args.ids)
     if args.mandatory_and_holdout:
         cases = fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) + fixtures("holdout", None)
+    if args.final_suite:
+        cases = fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) + fixtures("reserve",None) + fixtures("holdout",None)
     initial_assets = served_hashes(args.url)
     resumed = {}
     if args.resume:
         prior_meta = json.loads(args.resume_meta.read_text())
         if (prior_meta.get("servedModuleHashes") != initial_assets or prior_meta.get("changedDuringMeasurement") or
-                prior_meta.get("semanticRequested") != args.embeddings or prior_meta.get("blockedRequestsDuringAnalysis") or
+                prior_meta.get("semanticRequested") != args.embeddings or
+                any(item != ["GET", base.netloc] for item in prior_meta.get("blockedRequestsDuringAnalysis", [])) or
                 hashlib.sha256(args.resume.read_bytes()).hexdigest() != prior_meta.get("captureSHA256")):
             raise ValueError("Resume requires the verified same build, mode and capture")
         prior_bytes = args.resume.read_bytes()
@@ -159,7 +162,8 @@ async def run(args):
                             }""", {"message":message,"history":history,"revision":revision}), 270)
                             row.update({"engine":"local" if answer["modeUsed"]=="model" else answer["modeUsed"],
                                         "revision":answer["sourceRevision"],"result":answer["result"],
-                                        "semanticUsed":bool(answer.get("semanticUsed")), "elapsedMs":answer["elapsedMs"]})
+                                        "semanticUsed":bool(answer.get("semanticUsed")), "modelFailure":answer.get("modelFailure"),
+                                        "searchDelayed":bool(answer.get("searchDelayed")), "elapsedMs":answer["elapsedMs"]})
                             history.append({"message":message,"result":answer["result"],
                                             "sourceRevision":answer["sourceRevision"],"eventDate":answer["eventDate"]})
                         except Exception as error:
@@ -172,7 +176,7 @@ async def run(args):
                         # Do not disclose closed questions or raw decisions during development.
                         if len(rows) % 10 == 0:
                             print("completed turns:",len(rows),flush=True)
-                        if "error" in row:
+                        if "error" in row or row.get("modelFailure"):
                             # The runtime intentionally disposes a timed out inference worker.
                             # Reopen it for the next independent case, never regenerate a semantic miss.
                             if not fatal.is_set():
@@ -182,7 +186,8 @@ async def run(args):
                                     }"""),180)
                                 except Exception:
                                     fatal.set()
-                            break
+                            if "error" in row:
+                                break
             await asyncio.gather(*(worker(page,revision) for page,revision in slots))
             final_assets = served_hashes(args.url)
             changed_assets = [name for name,value in initial_assets.items() if final_assets.get(name) != value]
@@ -217,4 +222,5 @@ if __name__=="__main__":
     parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","all"))
     parser.add_argument("--ids",default="")
     parser.add_argument("--mandatory-and-holdout",action="store_true")
+    parser.add_argument("--final-suite",action="store_true",help="Required, second blind reserve, then first holdout")
     asyncio.run(run(parser.parse_args()))

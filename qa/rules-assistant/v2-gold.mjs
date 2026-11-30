@@ -253,15 +253,15 @@ export async function measure(cases, analyst, corpus=loadCorpus()) {
    const history=[];
    for(const [idx,turn] of c.turns.entries()){
      const started=performance.now();
-     let result,elapsed,engine='lite',error;
+     let result,elapsed,engine='lite',error,modelFailure;
      try{
        const value=await analyst({message:turn.message,history,corpus,id:c.id,turn:idx+1});
-       if(value&&Object.hasOwn(value,'result')){result=value.result;engine=value.engine;elapsed=value.elapsedMs;error=value.error;}
+       if(value&&Object.hasOwn(value,'result')){result=value.result;engine=value.engine;elapsed=value.elapsedMs;error=value.error;modelFailure=value.modelFailure;}
        else result=value;
      }catch(cause){error=String(cause?.code||cause?.message||'error').slice(0,130);}
      const ms=engine==='missing'?null:elapsed??Math.round((performance.now()-started)*100)/100;
      const scored=scoreTurn(turn,result,corpus);
-     rows.push({id:c.id,turn:idx+1,category:c.category,ms,engine,...scored,...(error?{error}:{}),
+     rows.push({id:c.id,turn:idx+1,category:c.category,ms,engine,...scored,...(error?{error}:{}),...(modelFailure?{modelFailure}:{}),
        assessments:result?.episodes?.map(e=>({number:e.sources?.[0]?.number||null,status:e.status,actor:e.actor}))||[]});
      if(result)history.push({message:turn.message,result,revision:corpus.revision,sourceRevision:corpus.revision});
    }
@@ -285,6 +285,8 @@ async function main(){
  }
  let analyst;
  if(capture){
+   const modes=['model','local','wasm','webgpu'];
+   if(args.includes('--include-fallbacks'))modes.push('lite');
    const bytes=readFileSync(capture);
    const decoded=JSON.parse((capture.endsWith('.gz')?gunzipSync(bytes):bytes).toString('utf8'));
    const rows=Array.isArray(decoded)?decoded:decoded.rows;
@@ -293,8 +295,8 @@ async function main(){
    analyst=({id,turn})=>{
      const row=rows.find(r=>r.id===id&&r.turn===turn);
      if(!row)return {engine:'missing',result:null,error:'missing-real-model-capture'};
-     if(!row.result||row.revision!==corpus.revision||!['model','local','wasm','webgpu'].includes(row.engine)){
-       return {engine:row.engine,result:null,error:row.error||'no-verified-model-result',elapsedMs:row.elapsedMs};
+     if(!row.result||row.revision!==corpus.revision||!modes.includes(row.engine)){
+       return {engine:row.engine,result:null,error:row.error||'no-verified-model-result',modelFailure:row.modelFailure,elapsedMs:row.elapsedMs};
      }
      return row;
    };
@@ -305,7 +307,7 @@ async function main(){
    analyst=module.analyzeLite;
  }
  const rows=await measure(catalogue,analyst,corpus);
- const report={split,runAtUTC:new Date().toISOString(),mode:capture?'captured-local-model':'lite',revision:corpus.revision,
+ const report={split,runAtUTC:new Date().toISOString(),mode:capture?(args.includes('--include-fallbacks')?'observed-smart-session':'captured-local-model'):'lite',revision:corpus.revision,
    totalCases:catalogue.length,totalTurns:rows.length,summary:summarize(rows),
    byCategory:Object.fromEntries([...new Set(catalogue.map(c=>c.category))].map(k=>[k,summarize(rows.filter(r=>r.category===k))])),rows};
  if(out)writeFileSync(out,JSON.stringify(report,null,2)+'\n');
