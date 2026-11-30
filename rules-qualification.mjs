@@ -26,8 +26,10 @@ function qualifySpeech(f,actor) {
   if(f.teasing && f.mutual && !stop && !f.family)
     return allowed('Добровольная дружеская шутка между согласившимися участниками входит в исключения пункта 2.1.');
   if(f.teasing && stop && !f.word)return null;
-  if(f.outside && !f.scoped && /вне проекта|без связи|не связ/u.test(f.scopeText ?? f.backdrop))
-    return allowed('Указан личный конфликт вне проекта без связи с OLYMP. Кодекс ограничивает свою область действия.', ['1.1']);
+  if(!f.scoped && (f.projectLinked===false || f.outside && /вне проекта|без связи|не связ/u.test(f.scopeText ?? f.backdrop))){
+    const subject=f.family ? (/мам|мать|матер[ьи]/u.test(s)?'Речь шла о матери. ':'Речь шла о близком человеке. ') : '';
+    return allowed(subject+'По описанию это личный конфликт вне проекта без связи с OLYMP. По пункту 1.1 кодекс на этот разговор не распространяется.', ['1.1']);
+  }
   if(f.isSpeech) {
     if(f.suspicion)return possible('Если реплика унижала '+(f.family?'близких участника':'участника')+', к ней применим пункт 2.1. Пересказ или догадка сами по себе не устанавливают автора.','Вы видели исходную реплику или знаете о ней со слов другого участника?',['1.18']);
     let description='По описанию один участник адресно унизил другого. Это подпадает под пункт 2.1 «Оскорбление».';
@@ -37,6 +39,7 @@ function qualifySpeech(f,actor) {
       const who=own?(object==='мать'?'вашу мать':'ваших '+object):object+' другого участника';
       description='По описанию игрок оскорбил '+who+'. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.';
     }
+    if(f.scoped && f.projectLinked===false)return possible(description,'Место указано как игровая площадка OLYMP. Речь об этом чате или о личном разговоре вне проекта?',['1.1']);
     if(f.scoped)return determined(description);
     if(f.otherVenue)return possible(description,'Была ли эта ситуация связана с обращением или сделкой по проекту OLYMP?',['1.1'],true);
     const question=f.privateChat?'Личная переписка была в Minecraft OLYMP или относилась к проекту?':'Это произошло в Minecraft OLYMP, официальной группе Telegram или в другом месте?';

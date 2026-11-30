@@ -1,6 +1,6 @@
-import {SEMANTIC_INFO} from './semantic-files.mjs?v=d59c764da8fd';
-import {indexFile,loadIndex,rankVector} from './semantic-index.mjs?v=d59c764da8fd';
-import {canUseModel} from './local-model.mjs?v=d59c764da8fd';
+import {SEMANTIC_INFO} from './semantic-files.mjs?v=4821ff98b1e8';
+import {indexFile,loadIndex,rankVector} from './semantic-index.mjs?v=4821ff98b1e8';
+import {canUseModel} from './local-model.mjs?v=4821ff98b1e8';
 
 export {SEMANTIC_INFO};
 export const canUseSemantic = canUseModel;
@@ -26,7 +26,7 @@ function request(task, data, {signal,onProgress} = {}) {
   if (signal?.aborted) return Promise.reject(fail('cancelled'));
   if (pending) return Promise.reject(fail('busy'));
   if (!worker) {
-    worker = new Worker(new URL('./semantic-worker.mjs?v=d59c764da8fd',import.meta.url),{type:'module'});
+    worker = new Worker(new URL('./semantic-worker.mjs?v=4821ff98b1e8',import.meta.url),{type:'module'});
     worker.onerror = () => {
       pending?.finish(fail('unavailable')); disposeSemantic();
     };

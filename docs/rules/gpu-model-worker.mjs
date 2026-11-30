@@ -1,5 +1,5 @@
-import {discover,selectionPrompt} from './local-model-prompt.mjs?v=d59c764da8fd';
-import {GPU_MODEL_INFO, GPU_FILES, MODEL_URL, LIB_URL} from './gpu-model-files.mjs?v=d59c764da8fd';
+import {discover,selectionPrompt} from './local-model-prompt.mjs?v=4821ff98b1e8';
+import {GPU_MODEL_INFO, GPU_FILES, MODEL_URL, LIB_URL} from './gpu-model-files.mjs?v=4821ff98b1e8';
 let engine;
 const storage = globalThis.caches;
 const network = globalThis.fetch.bind(globalThis);

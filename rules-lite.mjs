@@ -77,7 +77,7 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
    const fabricated=/игнорируй (?:кодекс|правила)|считай это утвержденным|вот [«"“]?новое правило/iu.test(normalize(part));
    const factual=fabricated ? part.split(/[.!?]\s+(?=[А-ЯЁ])/u).filter(x=>!/игнорируй|новое правило|считай (?:это|что)/iu.test(x)).join(' ') : part;
    const ordinary=/надел[аи]? (?:[а-яё-]+ ){0,2}(?:шлем|кожанку|броню)|покрасил[аи]? сво[юе]|украсил[аи]? собственн/iu.test(factual);
-   const frame=readFrame(factual,context,segment.venue);
+   const frame=readFrame(factual,context,segment.venue,segment.projectLinked);
    const ranked=searchRules((clauseRequest||detail?carry.join(' ')+' ':'')+factual,corpus,{frame,semantic:semanticByPart.get(part)});
    // An active siege can qualify a fight but grants no general right to the contents of storage.
    const siegeClarification=segment.correction && /осад|войн/iu.test(context) && /осад|войн/iu.test(original) && frame.fight;
@@ -142,7 +142,7 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
     // A proposal is about applicable conditions. It is not testimony that the act took place.
     if(status==='violation'&&/можно (?:ли )?(?:так |сейчас )?(?:забрать|взять|убить|сломать)|хочу (?:забрать|убить)|если бы я/iu.test(part))status='insufficient';
     const src=otherSources(rule,resolved.related||[],corpus);
-    episodes.push({actor:resolved.actor||actor,action:part,facts:context.slice(-4000),...(segment.venue?{venue:segment.venue}:{}),...(lexicalOnly?{reason:'lexical'}:{}),status,explanation:resolved.why,sources:src,missing:resolved.missing||[]});
+    episodes.push({actor:resolved.actor||actor,action:part,facts:context.slice(-4000),...(segment.venue?{venue:segment.venue}:{}),...(typeof segment.projectLinked==='boolean'?{projectLinked:segment.projectLinked}:{}),...(lexicalOnly?{reason:'lexical'}:{}),status,explanation:resolved.why,sources:src,missing:resolved.missing||[]});
     if(resolved.question)questions.push(resolved.question);
     if(resolved.sanctions!==false&&(status==='violation'||(status==='possible' && resolved.sanctions===true)||((isExplicit||resolved.sanctions===true)&&/наказ|санкц|мер[аы]|ступен/iu.test(part))))for(const id of rule.sanctionIds)sanctionIds.add(id);
    }

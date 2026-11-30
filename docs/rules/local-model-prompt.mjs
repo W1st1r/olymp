@@ -1,9 +1,9 @@
 // Retrieval and model inference are independent of the lite verdict. All numbers,
 // source text and schedules in the public response come from the selected edition.
-import {lightCandidates} from './light-russian.mjs?v=d59c764da8fd';
-import {searchRules} from './rules-search.mjs?v=d59c764da8fd';
-import {readFrame} from './rules-language.mjs?v=d59c764da8fd';
-import {decision,otherSources,summarize} from './rules-lite.mjs?v=d59c764da8fd';
+import {lightCandidates} from './light-russian.mjs?v=4821ff98b1e8';
+import {searchRules} from './rules-search.mjs?v=4821ff98b1e8';
+import {readFrame} from './rules-language.mjs?v=4821ff98b1e8';
+import {decision,otherSources,summarize} from './rules-lite.mjs?v=4821ff98b1e8';
 
 const words=s=>new Set((s.toLowerCase().match(/[а-яёa-z]{4,}/gu)||[]).map(w=>w.slice(0,5)));
 const overlap=(a,b)=>[...a].filter(w=>b.has(w)).length;
@@ -39,7 +39,7 @@ export function prepareJob({message,history=[],corpus,evidence,semanticByPart=ne
  for(const [index,ep] of evidence.episodes.entries()) {
   // Known ordinary conduct and an empty description are handled without inventing a candidate.
   if(ep.status==='no_rule' || ep.reason==='incomplete')continue;
-  const frame=readFrame(ep.action,ep.facts||ep.action,ep.venue);
+  const frame=readFrame(ep.action,ep.facts||ep.action,ep.venue,ep.projectLinked);
   const ranked=searchRules(ep.action,corpus,{frame,semantic:semanticByPart.get(ep.action)});
   const primary=corpus.rules.find(r=>r.id===ep.sources[0]?.id);
   const candidates=new Map();
@@ -169,7 +169,7 @@ function withModelCandidate(ep,selected,kind,corpus) {
  const rule=corpus.rules.find(r=>r.id===selected.id);
  if(!rule||!rule.text.includes(selected.passage))throw new Error('invalid_response');
  const primary=ep.sources[0]?.id;
- const frame=readFrame(ep.action,ep.facts||ep.action,ep.venue);
+ const frame=readFrame(ep.action,ep.facts||ep.action,ep.venue,ep.projectLinked);
  if(rule.id===primary){
   const uncertain=kind===1&&frame.suspicion || kind===3&&frame.denied ||
     kind===2&&frame.quoting&&!ep.actor.startsWith('Автор цитаты')&&!frame.isSpeech;

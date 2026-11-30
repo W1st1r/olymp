@@ -36,7 +36,7 @@
   const modeLabel = (value, backend) => value === 'model'
     ? 'Умный разбор · ' + (backend === 'webgpu' ? 'WebGPU' : 'WebAssembly') : 'Быстрый разбор';
   function engine() {
-    if (!enginePromise) enginePromise = import('./rules-engine.js?v=d59c764da8fd').catch(() => {
+    if (!enginePromise) enginePromise = import('./rules-engine.js?v=4821ff98b1e8').catch(() => {
       enginePromise = null;
       throw new Error('rules_unavailable');
     });

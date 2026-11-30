@@ -72,7 +72,23 @@ const outside=/вне проекта|(?:не связ|без связи).{0,20}(
 const staff=/(?<![а-я])(?:админ|модер|сотрудник|куратор|стафф|staff|support)[\p{L}.]*/u;
 const goods=/вещ|шмот|лут|брон|слит|предмет|ресурс|алмаз|кирк|сундук|склад|имуще|постройк|контейнер/u;
 const take=/забра|подобр|отобра|утащ|взя[лт]|обнес|прикарман|стянул|спер|укра|вынес|присвои|унес|увел|уволок|отжал/u;
-export function readFrame(part,context=part,venueReply) {
+// Jurisdiction can be asserted in either word order ("не связано с проектом",
+// "к проекту отношения нет"). Uncertainty never establishes either outcome.
+export function projectConnection(text) {
+  if(/не (?:знаю|помню|уверен)|неясно|неизвестно|не могу (?:сказать|установить)|(?:связан|относи)[а-я]* ли/u.test(text))return undefined;
+  const project=/(?:olymp|олимп|проект[а-я]*|(?:наш|ваш|эт)[а-я]* сервер[а-я]*)/u;
+  const negative=/не (?:был[аио]? )?(?:относи|связан|каса|имел[аио]? отношен)|(?:никако[йг][а-я]*|без) (?:отношени|связи)|(?:отношени[яй]|связи) (?:у [а-я]+ )?не(?:т| было)|нет связи/u;
+  const positive=/относи[а-я]*|связан[а-я]*|касал[а-я]*|касается|имел[аио]? отношение|есть связь/u;
+  for(const phrase of text.split(/[.!?;]/u).reverse()){
+    if(!project.test(phrase))continue;
+    if(/(?:друг|сторонн|чуж)[а-я]* проект/u.test(phrase) && !/олимп|olymp/u.test(phrase))continue;
+    if(negative.test(phrase))return false;
+    if(positive.test(phrase))return true;
+  }
+  return undefined;
+}
+
+export function readFrame(part,context=part,venueReply,projectLinked) {
   const text=surface(part), backdrop=part===context?text:surface(context);
   const scopeText=venueReply
     ? surface(venueReply).replace(/^.*?(?<![а-я])не (?:в|на) [^.!?]{1,120}?[, ]+а (?=(?:в|на|через|вне) )/u,'')
@@ -126,8 +142,10 @@ export function readFrame(part,context=part,venueReply) {
   frame.isSpeech=(frame.isSpeech||frame.speech.derogatory||frame.speech.hostileKin) && !frame.speech.objectOpinion;
   frame.scoped ||= frame.speech.inScope;
   if(venueReply){
+    frame.projectLinked=projectLinked ?? projectConnection(scopeText);
     frame.otherVenue=/неофициальн|(?:чуж[а-я]*|друг[а-я]*|сторонн[а-я]*) (?:сервер|площадк|групп|чат)|в школе|на улице/u.test(scopeText);
     if(frame.otherVenue || /не (?:знаю|помню|уверен)|не (?:в|на) (?:[а-я]+ ){0,2}(?:чате|сервере|площадке)/u.test(scopeText))frame.scoped=false;
+    if(frame.projectLinked===true)frame.scoped=true;
   }
   frame.quoting ||= frame.speech.reportedOnly || frame.speech.quotedAct;
   if(frame.speech.objectOpinion || frame.speech.neutralKin || frame.speech.kinRemark || frame.isSpeech || frame.quoting || frame.speech.mutualBanters || frame.speech.discussingNorm)codes.push('2.1');

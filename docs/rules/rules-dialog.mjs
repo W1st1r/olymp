@@ -1,6 +1,6 @@
 // Extract only attributions that can be linked to the user's account of an action.
 // A role label or an inferred actor here never establishes that the action happened.
-import {readFrame, surface} from './rules-language.mjs?v=d59c764da8fd';
+import {readFrame, surface, projectConnection} from './rules-language.mjs?v=4821ff98b1e8';
 const generic = 'Участник по описанию';
 const narrator = 'Рассказчик';
 const other = 'Другой игрок';
@@ -162,21 +162,23 @@ function segments(s,self) {
 // A place can answer a question without naming a speaker or repeating their act.
 // An utterance that reports a new act belongs to its own episode, even in the same chat.
 const channelPlace=/(?<![а-я])(?:чат[аеу]?|личк[аеу]|телеграм[а-я]*|telegram|дискорд[а-я]*|discord|канал[а-я]*|групп[а-я]*|площадк[а-я]*|сервер[а-я]*|minecraft|майнкрафт[а-я]*)(?![а-я])|личн[а-я]* (?:сообщени|переписк)|в игре|вне проекта|без связи с (?:проектом|olymp)|\/msg/u;
-function channelDetail(item) {
+function channelDetail(item,awaitingPlace) {
  const text=surface(item.part);
 
+ if(!item.kind && projectConnection(text)!==undefined)return true;
  if(!channelPlace.test(text))return false;
  if(!item.kind){
+   if(awaitingPlace && /чат|личк|переписк|сообщени|групп|телеграм|telegram|дискорд|discord|на (?:[а-я]+ ){0,2}сервере/u.test(text))return true;
    const reply=text.replace(/^(?:да|нет|поправка|уточняю)[,!.:\s—-]+/u,'');
-   return /^(?:это (?:было|произошло)|(?:разговор|переписка) (?:был|шла|проходил)|не (?:в|на) |в |во |на |через |вне |без связи|личн[а-я]* |общ[а-я]* |игров[а-я]* |официальн[а-я]* |неофициальн[а-я]* |телеграм|telegram|дискорд|discord|чат(?: [a-zа-я_]+)?[.!? ]*$|\/msg)/u.test(reply);
+   return /^(?:это (?:был[аио]?|произошл[аио]?|личн[а-я]* |частн[а-я]* |официальн[а-я]* )|(?:разговор|переписка) (?:был|шла|проходил)|не (?:в|на) |в |во |на |через |вне |без связи|личн[а-я]* |общ[а-я]* |игров[а-я]* |официальн[а-я]* |неофициальн[а-я]* |телеграм|telegram|дискорд|discord|чат(?: [a-zа-я_]+)?[.!? ]*$|\/msg)/u.test(reply);
  }
  return item.kind==='speech' && /(?:это|так)[ ]+(?:мне |ему |ей )?(?:написал|сказал)|(?:написал|сказал)[аи]? (?:мне |ему |ей )?(?:это|так)(?![а-я])/u.test(text)
    && !readFrame(item.part).isSpeech;
 }
 
-function atChannel(ep,location) {
+function atChannel(ep,location,projectLinked) {
  return {part:ep.action,actor:ep.actor,context:clean((ep.facts||ep.action)+' '+location),
-   venue:location,carry:ep.sources.slice(0,1).map(s=>s.number),correction:true};
+   venue:location,...(typeof projectLinked==='boolean'?{projectLinked}:{}),carry:ep.sources.slice(0,1).map(s=>s.number),correction:true};
 }
 
 export function splitDialogue({message,history=[]}) {
@@ -200,7 +202,7 @@ export function splitDialogue({message,history=[]}) {
  }
  const self=narratorName([...(history||[]).map(t=>t.message),current].join('. '));
  if(earlier.length && detail.test(current)) {
-   return earlier.map(ep=>({part:ep.action, actor:ep.actor, context:ep.facts||ep.action, venue:ep.venue, carry:ep.sources.slice(0,1).map(s=>s.number),detail:true}));
+   return earlier.map(ep=>({part:ep.action, actor:ep.actor, context:ep.facts||ep.action, venue:ep.venue, projectLinked:ep.projectLinked, carry:ep.sources.slice(0,1).map(s=>s.number),detail:true}));
  }
  const follows=earlier.length && (correction.test(current) || (
    previous.result.questions?.length && /^(?:в |на |около |без |после |до |за |три |два |пять |четыре |\d|хозяин |владелец |разрешил|разрешени|согласи|запрет|официальн)/iu.test(current)));
@@ -208,11 +210,19 @@ export function splitDialogue({message,history=[]}) {
  const conversation=earlier.filter(ep=>ep.sources[0]?.number.startsWith('2.'));
  return parts.flatMap(item=>{
    const context=clean(item.part+' '+(item.evidence||''));
-   const venueReply=conversation.length && channelDetail(item);
+   // A plain yes/no belongs only to a pending question about affiliation.
+   // Reuse the actual place the player already gave, together with this answer.
+   const affiliation=conversation.filter(ep=>ep.missing?.some(s=>/относилась к проекту|связана с обращением/u.test(s)));
+   const yesNo=surface(item.part).trim().match(/^(да|нет)(?:[,.! ]+(?:связан[а-я]*|относил[а-я]*|не связан[а-я]*|не относил[а-я]*))?[.! ]*$/u);
+   if(affiliation.length===1 && yesNo){
+     const ep=affiliation[0];
+     return atChannel(ep,[ep.venue,item.part].filter(Boolean).join(' '),yesNo[1]==='да');
+   }
+   const awaitingPlace=conversation.filter(ep=>ep.missing?.some(s=>/площадк|личн[а-я]* переписк|Minecraft OLYMP|связана с обращением/iu.test(s)));
+   const venueReply=conversation.length && channelDetail(item,awaitingPlace.length>0);
    if(venueReply){
      const matched=conversation.filter(ep=>item.actor!==generic && item.actor===ep.actor);
-     const pending=conversation.filter(ep=>ep.missing?.some(s=>/площадк|личн[а-я]* переписк|Minecraft OLYMP/iu.test(s)));
-     const targets=matched.length ? matched : pending.length ? pending : conversation;
+     const targets=matched.length ? matched : awaitingPlace.length ? awaitingPlace : conversation;
      if(targets.length===1 || /об[ае] (?:реплик|сообщени)|все (?:реплики|сообщения)/iu.test(item.part)){
        return targets.map(ep=>atChannel(ep,item.part));
      }
@@ -235,6 +245,6 @@ export function splitDialogue({message,history=[]}) {
    const explicitActor=quotedAuthor(item.part)||identify(item.part,self,null);
    const replacement=/именно\s+[А-ЯЁ]|автор(?:ом)?\s+(?:был|оказал)|(?:это |на самом деле )?(?:не )?[А-ЯЁ][а-яё]+\s+(?:написал|забрал|взял|унизил)/u.test(item.part);
    return {part:item.part,actor:replacement&&explicitActor!==generic?explicitActor:prior.actor,
-     context:clean((prior.facts||prior.action)+' '+context),venue:prior.venue,carry:[...new Set(relevant.flatMap(e=>e.sources.slice(0,1).map(s=>s.number)))], correction:true};
+     context:clean((prior.facts||prior.action)+' '+context),venue:prior.venue,projectLinked:prior.projectLinked,carry:[...new Set(relevant.flatMap(e=>e.sources.slice(0,1).map(s=>s.number)))], correction:true};
  });
 }

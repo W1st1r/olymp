@@ -39,7 +39,7 @@ export function prepareJob({message,history=[],corpus,evidence,semanticByPart=ne
  for(const [index,ep] of evidence.episodes.entries()) {
   // Known ordinary conduct and an empty description are handled without inventing a candidate.
   if(ep.status==='no_rule' || ep.reason==='incomplete')continue;
-  const frame=readFrame(ep.action,ep.facts||ep.action,ep.venue);
+  const frame=readFrame(ep.action,ep.facts||ep.action,ep.venue,ep.projectLinked);
   const ranked=searchRules(ep.action,corpus,{frame,semantic:semanticByPart.get(ep.action)});
   const primary=corpus.rules.find(r=>r.id===ep.sources[0]?.id);
   const candidates=new Map();
@@ -169,7 +169,7 @@ function withModelCandidate(ep,selected,kind,corpus) {
  const rule=corpus.rules.find(r=>r.id===selected.id);
  if(!rule||!rule.text.includes(selected.passage))throw new Error('invalid_response');
  const primary=ep.sources[0]?.id;
- const frame=readFrame(ep.action,ep.facts||ep.action,ep.venue);
+ const frame=readFrame(ep.action,ep.facts||ep.action,ep.venue,ep.projectLinked);
  if(rule.id===primary){
   const uncertain=kind===1&&frame.suspicion || kind===3&&frame.denied ||
     kind===2&&frame.quoting&&!ep.actor.startsWith('Автор цитаты')&&!frame.isSpeech;

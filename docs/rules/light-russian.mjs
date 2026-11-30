@@ -1,7 +1,7 @@
 // Read-only retrieval signals. No judgement, sanctions or source text is derived
 // from the static semantic similarities, including when a phrase ranks first.
-import morphology from './light-morph.mjs?v=d59c764da8fd';
-import data from './light-sem-data.mjs?v=d59c764da8fd';
+import morphology from './light-morph.mjs?v=4821ff98b1e8';
+import data from './light-sem-data.mjs?v=4821ff98b1e8';
 
 const endings=morphology.p.map(forms => new Set(forms.split('|')));
 const roots=new Map();

@@ -1,6 +1,6 @@
 // The approved examples are witnesses to complete sets of facts. Retrieval only
 // proposes a clause. A paraphrase must supply every material fact in its example.
-import {morphologyOf} from './light-russian.mjs?v=d59c764da8fd';
+import {morphologyOf} from './light-russian.mjs?v=4821ff98b1e8';
 
 const forms = [
   'участник игрок человек', 'команда администрация', 'сотрудник администратор модератор админ модер',

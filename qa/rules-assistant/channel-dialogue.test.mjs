@@ -102,3 +102,36 @@ test('uncertainty about the venue does not introduce a second speaker or message
   assert.equal(answer.result.episodes[0].status,'possible');
   assert.equal(answer.result.questions.length,1);
 });
+
+for (const clarification of [
+  'Это была личная переписка в Telegram. К OLYMP она не относилась.',
+  'Обычная переписка между друзьями в Telegram. Она никак не связана с проектом.',
+  'Никакого отношения к OLYMP наш разговор не имел.',
+  'Нет.',
+]) {
+  test('a direct answer about a previously specified private venue completes the conversation: '+clarification,()=>{
+    const history=conversation(initial,'Это было в общем игровом чате OLYMP.','А если он это написал в личку?',clarification);
+    const result=history.at(-1).result, [ep]=result.episodes;
+    assert.equal(ep.actor,history[0].result.episodes[0].actor);
+    assert.equal(ep.action,initial);
+    assert.equal(ep.sources[0].number,'2.1');
+    assert.ok(ep.sources.some(rule=>rule.number==='1.1'));
+    assert.match(ep.explanation,/матери/u);
+    assert.equal(ep.status,'allowed');
+    assert.deepEqual(result.sanctions,[]);
+    assert.deepEqual(result.questions,[]);
+    const more=analyzeLite({history,message:'Подробнее',corpus});
+    assert.equal(more.episodes[0].status,'allowed');
+  });
+}
+test('confirmed project affiliation differs from a private chat with unknown affiliation',()=>{
+  const prefix=[initial,'А если он это написал в личку?'];
+  const yes=conversation(...prefix,'Да.').at(-1).result;
+  assert.equal(yes.episodes[0].status,'violation');
+  const unknown=conversation(...prefix,'Я не знаю, связана ли моя личная переписка с проектом.').at(-1).result;
+  assert.equal(unknown.episodes[0].status,'possible');
+  assert.equal(unknown.questions.length,1);
+  assert.match(unknown.questions[0],/проекту/u);
+  const other=conversation(...prefix,'Личная переписка связана с другим проектом.').at(-1).result;
+  assert.notEqual(other.episodes[0].status,'violation');
+});

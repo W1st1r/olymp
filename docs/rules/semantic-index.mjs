@@ -1,6 +1,6 @@
 // Rank descriptions, not people or verdicts. Each clause has several independently
 // searchable passages. Numbers and sanctions are always supplied by the corpus.
-import {revision as encoderRevision} from './semantic-files.mjs?v=d59c764da8fd';
+import {revision as encoderRevision} from './semantic-files.mjs?v=4821ff98b1e8';
 
 export const dims = 384;
 export const indexFormat = 1;

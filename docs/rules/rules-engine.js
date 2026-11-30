@@ -1,11 +1,11 @@
 // Data-only, same-origin requests. Conversation and selected dates never form a URL.
-import {SEMANTIC_INFO,canUseSemantic,prepareSemantic,semanticReady,semanticCandidatesBatch,disposeSemantic} from './semantic-search.mjs?v=d59c764da8fd';
-import {splitDialogue} from './rules-dialog.mjs?v=d59c764da8fd';
+import {SEMANTIC_INFO,canUseSemantic,prepareSemantic,semanticReady,semanticCandidatesBatch,disposeSemantic} from './semantic-search.mjs?v=4821ff98b1e8';
+import {splitDialogue} from './rules-dialog.mjs?v=4821ff98b1e8';
 export {SEMANTIC_INFO,canUseSemantic,prepareSemantic,disposeSemantic};
-import {analyzeLite} from './rules-lite.mjs?v=d59c764da8fd';
-import {hydrateArchive, selectArchive} from './rules-archive.js?v=d59c764da8fd';
-import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=d59c764da8fd';
-import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=d59c764da8fd';
+import {analyzeLite} from './rules-lite.mjs?v=4821ff98b1e8';
+import {hydrateArchive, selectArchive} from './rules-archive.js?v=4821ff98b1e8';
+import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=4821ff98b1e8';
+import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=4821ff98b1e8';
 export {MODEL_INFO, GPU_MODEL_INFO, canUseModel, canUseGPUModel};
 let activeBackend=null, preparing=null;
 export function disposeModel() {
