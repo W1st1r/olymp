@@ -53,6 +53,9 @@ def run(args):
             expect(device.find_clause(card, "2.1")).to_be_visible()
             expect(card).to_contain_text("WebAssembly")
             expect(card).to_contain_text("24 ч")
+            questions = card.locator(".ra-question").all_text_contents()
+            assert questions and all(re.search(r"площадк|Minecraft OLYMP|в игре|Telegram|в чате", q, re.I)
+                                     for q in questions), questions
             assert "Что именно сделал участник" not in card.inner_text()
             assert not network.external and not errors
             network.assert_private()
@@ -63,7 +66,7 @@ def run(args):
                     "runtimePreparationFromDiskSeconds": ready, "ownerInferenceSeconds": elapsed,
                     "status": card.locator("[data-status]").evaluate_all("els=>els.map(e=>e.dataset.status)"),
                     "sources": card.locator("a.ra-source").evaluate_all("els=>[...new Set(els.map(e=>e.hash))]"),
-                    "noRepeatedQuestionsAboutAction": True, "externalRequests": 0}
+                    "clarifications": questions, "noRepeatedQuestionsAboutAction": True, "externalRequests": 0}
 
 
 if __name__ == "__main__":

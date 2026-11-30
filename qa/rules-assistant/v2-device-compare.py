@@ -78,6 +78,24 @@ if __name__ == "__main__":
                   "browser": "Chromium " + b.version, **capture(context, url, "desktop-before" if args.before and args.baseline_screenshot else None)}
         if args.before and "74535af10b06" not in result["bundle"]:
             raise RuntimeError("Public site is no longer the 1.0.1 baseline; existing capture remains valid")
+        if not args.before:
+            addressed, private, repeat = result["turns"][0]
+            assert "#rule-2-1" in addressed["anchors"] and "24 ч" in addressed["text"]
+            assert not re.search(r"Что именно сделал|Что именно сказали", addressed["text"], re.I)
+            assert "#rule-2-1" in private["anchors"] and re.search(r"личн.{0,20}(переписк|сообщен)", private["text"], re.I)
+            assert {"#section-1-11", "#section-1-12"} <= set(repeat["anchors"])
+            assert result["turns"][3][0]["status"] == ["allowed"]
+            assert result["turns"][4][0]["status"] == ["allowed"]
+            assert result["turns"][5][0]["status"] == ["insufficient"]
+            staff = result["turns"][6][0]
+            assert {"#rule-4-1", "#rule-7-2"} <= set(staff["anchors"])
+            assert not re.search(r"Какое основание.{0,30}указал", staff["text"], re.I)
+            siege = result["turns"][7][1]["text"]
+            assert re.search(r"противоположн|противобор|состав|разны.{0,9}клан", siege, re.I), siege
+            assert re.search(r"крепост", siege, re.I)
+            assert not re.search(r"Какой режим действовал", siege, re.I), siege
+            assert {"#rule-2-1", "#rule-2-5"} <= set(result["turns"][8][0]["anchors"])
+            assert len(result["turns"][-1][0]["status"]) == 4
         Path(args.out).write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
         print([(len(rows), rows[0]["status"], rows[0]["anchors"]) for rows in result["turns"]])
         context.close()

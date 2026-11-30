@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-30T20:04:53.829440+00:00",
+  "capturedAt": "2026-11-30T20:15:29.997891+00:00",
   "target": "built GitHub Pages site, served on loopback",
   "browsers": {
     "chromium": {
@@ -11,8 +11,8 @@
             "width": 1360,
             "height": 960
           },
-          "firstRoundTripMs": 677,
-          "followupMs": 508,
+          "firstRoundTripMs": 582,
+          "followupMs": 240,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -34,8 +34,8 @@
             "width": 390,
             "height": 844
           },
-          "firstRoundTripMs": 278,
-          "followupMs": 243,
+          "firstRoundTripMs": 255,
+          "followupMs": 133,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -74,19 +74,19 @@
       },
       "throttledChromium": {
         "slowdown": 4,
-        "ownerRoundTripMs": 4006,
-        "fourEpisodesRoundTripMs": 524
+        "ownerRoundTripMs": 2639,
+        "fourEpisodesRoundTripMs": 518
       },
       "liteEngineLatencyMs": {
-        "coldMs": 133.2,
-        "warmMs": 13.9,
+        "coldMs": 343.5,
+        "warmMs": 17.3,
         "longChars": 3369,
-        "longMs": 26.7,
+        "longMs": 42.7,
         "simultaneousMs": [
-          39.5,
-          35.2,
-          43,
-          57.1
+          66,
+          97,
+          139.5,
+          135.9
         ]
       }
     },
@@ -99,8 +99,8 @@
             "width": 390,
             "height": 844
           },
-          "firstRoundTripMs": 392,
-          "followupMs": 236,
+          "firstRoundTripMs": 1119,
+          "followupMs": 478,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -122,8 +122,8 @@
             "width": 820,
             "height": 1060
           },
-          "firstRoundTripMs": 603,
-          "followupMs": 124,
+          "firstRoundTripMs": 1206,
+          "followupMs": 236,
           "inconclusiveTextColor": "rgb(215, 203, 216)",
           "externalRequests": 0,
           "checks": [
@@ -143,15 +143,15 @@
       "failures": null,
       "throttledChromium": null,
       "liteEngineLatencyMs": {
-        "coldMs": 87,
-        "warmMs": 15,
+        "coldMs": 117,
+        "warmMs": 22,
         "longChars": 3369,
-        "longMs": 20,
+        "longMs": 32,
         "simultaneousMs": [
-          12,
-          24,
-          23,
-          33
+          16,
+          36,
+          40,
+          59
         ]
       }
     }

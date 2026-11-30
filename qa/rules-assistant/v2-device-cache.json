@@ -8,14 +8,17 @@
   },
   "source": "built page in new process with existing real CacheStorage; all external requests denied",
   "modelConsentDescription": "Qwen2.5-0.5B-Instruct · загрузка 541,7 МБ. Файлы модели загружаются с huggingface.co. Текст ситуации остаётся в браузере. Нажмите кнопку, если согласны загрузить эту модель.",
-  "runtimePreparationFromDiskSeconds": 23.57,
-  "ownerInferenceSeconds": 9.58,
+  "runtimePreparationFromDiskSeconds": 14.88,
+  "ownerInferenceSeconds": 10.76,
   "status": [
     "possible"
   ],
   "sources": [
     "#rule-2-1",
     "#section-1-1"
+  ],
+  "clarifications": [
+    "Это произошло в Minecraft OLYMP, официальной группе Telegram или в другом месте?"
   ],
   "noRepeatedQuestionsAboutAction": true,
   "externalRequests": 0
