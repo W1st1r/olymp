@@ -63,7 +63,7 @@ async def run(args):
         cases = fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) + fixtures("holdout", None)
     if args.final_suite or args.order:
         order=args.order.split(",") if args.order else ["required","reserve","holdout"]
-        if len(order)!=len(set(order)) or not all(s in ("required","dev","holdout","reserve","blind") for s in order):
+        if len(order)!=len(set(order)) or not all(s in ("required","dev","holdout","reserve","blind","audit") for s in order):
             raise ValueError("Invalid evaluation order")
         cases=[]
         for split in order:
@@ -99,6 +99,22 @@ async def run(args):
             queue.put_nowait(case)
     fatal=asyncio.Event()
     active = False
+    loaded_pages=[]
+    retired=set()
+    memory_events=[]
+    cgroup_memory=Path("/sys/fs/cgroup/memory.current")
+    async def watch_memory():
+        if not args.retire_at_gib or not cgroup_memory.exists():
+            return
+        while True:
+            await asyncio.sleep(.20)
+            if len(loaded_pages)>1 and len(loaded_pages)-len(retired)>1:
+                used=int(cgroup_memory.read_text())
+                if used>=args.retire_at_gib*1024**3:
+                    last=next(page for page in reversed(loaded_pages) if page not in retired)
+                    retired.add(last)
+                    memory_events.append({"time":time.time(),"usedBytes":used,"action":"retire one optional slot"})
+                    await last.close()
     unsafe_requests = []
     prep = []
     async with async_playwright() as pw:
@@ -136,6 +152,7 @@ async def run(args):
 
             async def prepare():
                 page = await ctx.new_page()
+                loaded_pages.append(page)
                 await page.goto(args.url)
                 # The exact worker graphs are consumed as served by the release, not mocked.
                 revision = await page.evaluate("""async () => {
@@ -160,17 +177,27 @@ async def run(args):
                 return page, revision
 
             # Sequential preparation shares the verified cache without downloading every weight twice.
-            slots = [await prepare() for _ in range(args.jobs)]
+            watch=asyncio.create_task(watch_memory())
+            slots=[]
+            for _ in range(args.jobs):
+                try:
+                    slot=await prepare()
+                except Exception:
+                    if loaded_pages[-1] in retired:
+                        break
+                    raise
+                slots.append(slot)
             active = True
+            finished=dict(resumed)
             async def worker(page, revision):
-                while not queue.empty() and not fatal.is_set():
+                while not queue.empty() and not fatal.is_set() and page not in retired:
                     try:
                         case = queue.get_nowait()
                     except asyncio.QueueEmpty:
                         return
                     history = []
                     for n,message in enumerate(case["messages"],1):
-                        old = resumed.get((case["id"],n))
+                        old = finished.get((case["id"],n))
                         if old:
                             if old.get("error"):
                                 break
@@ -191,11 +218,15 @@ async def run(args):
                             history.append({"message":message,"result":answer["result"],
                                             "sourceRevision":answer["sourceRevision"],"eventDate":answer["eventDate"]})
                         except Exception as error:
+                            if page in retired:
+                                queue.put_nowait(case)
+                                return
                             if page.is_closed() or "Target crashed" in str(error):
                                 fatal.set()
                             row.update({"error": type(error).__name__+": "+str(error).splitlines()[0][:120],
                                         "elapsedMs":round((time.monotonic()-stamp)*1000)})
                         rows.append(row)
+                        finished[(case["id"],n)]=row
                         jsonwrite(args.out, rows)
                         # Do not disclose closed questions or raw decisions during development.
                         if len(rows) % 10 == 0:
@@ -213,12 +244,15 @@ async def run(args):
                             if "error" in row:
                                 break
             await asyncio.gather(*(worker(page,revision) for page,revision in slots))
+            if not queue.empty() and not fatal.is_set():
+                await worker(*slots[0])
+            watch.cancel()
             final_assets = served_hashes(args.url)
             changed_assets = [name for name,value in initial_assets.items() if final_assets.get(name) != value]
             metadata = {"servedModuleHashes":initial_assets, "changedDuringMeasurement":changed_assets, "bundle":version_query[2:],
                         "chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),"resumedSuccesses":sum(bool(r.get("result")) for r in resumed.values()),
                         "resumedTimeouts":sum(bool(r.get("error")) for r in resumed.values()),
-                        "expectedTurns":sum(len(c["messages"]) for c in cases),"attempted":len(rows),"prep":prep,
+                        "expectedTurns":sum(len(c["messages"]) for c in cases),"attempted":len(rows),"prep":prep,"memoryEvents":memory_events,
                         "semanticRequested":args.embeddings,"blockedRequestsDuringAnalysis":unsafe_requests,
                         "errors":sum("error" in row for row in rows),
                         "captureSHA256":hashlib.sha256(args.out.read_bytes()).hexdigest()}
@@ -239,11 +273,12 @@ if __name__=="__main__":
     parser.add_argument("--resume",type=Path,help="Verified prior capture; retry only missing technical results")
     parser.add_argument("--resume-meta",type=Path,help="Metadata of the prior capture")
     parser.add_argument("--meta",required=True,type=Path)
+    parser.add_argument("--retire-at-gib",type=float,help="Retire an optional parallel slot if total cgroup memory reaches this many GiB")
     parser.add_argument("--jobs",type=int,default=1,choices=(1,2,3))
     parser.add_argument("--chromium",default="/usr/bin/chromium")
     parser.add_argument("--trust-test-proxy",action="store_true")
     parser.add_argument("--embeddings",action="store_true")
-    parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","blind","all"))
+    parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","blind","audit","all"))
     parser.add_argument("--ids",default="")
     parser.add_argument("--mandatory-and-holdout",action="store_true")
     parser.add_argument("--order",help="E.g. required,blind,reserve,holdout; only use sealed sets on frozen builds")

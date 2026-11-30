@@ -1,0 +1,147 @@
+{
+  "bundle": "5c207dcbf5ef",
+  "mode": "Standard local Qwen2.5-0.5B-Instruct, Chromium, one inference worker",
+  "status": "Candidate superseded, remaining cases moved to the next build. Only measured turns appear in the score.",
+  "captureSHA256": "0efc9ca381b4d158496a8d9db9c41a4667715f16888e32f75f9a59dd6255f49c",
+  "sets": {
+    "required": {
+      "expected": 10,
+      "measured": 10,
+      "modelAnswers": 10,
+      "unmeasured": 0,
+      "summary": {
+        "allTurns": {
+          "correct": 10,
+          "total": 10,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "primaryClauses": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "detection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 25,
+          "total": 25,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 0,
+        "insufficientForAKnownViolation": 0,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "medianMs": 10873,
+        "p95Ms": 19238,
+        "timedAnswers": 10,
+        "timedAttempts": 10,
+        "p95AttemptMs": 19238
+      }
+    },
+    "reserve": {
+      "expected": 48,
+      "measured": 44,
+      "modelAnswers": 44,
+      "unmeasured": 4,
+      "summary": {
+        "allTurns": {
+          "correct": 14,
+          "total": 44,
+          "pct": 31.82
+        },
+        "typicalAssessments": {
+          "correct": 12,
+          "total": 42,
+          "pct": 28.57
+        },
+        "unambiguousClauses": {
+          "correct": 28,
+          "total": 35,
+          "pct": 80
+        },
+        "primaryClauses": {
+          "tp": 36,
+          "fp": 11,
+          "fn": 8,
+          "precision": 76.6,
+          "recall": 81.82
+        },
+        "detection": {
+          "tp": 16,
+          "fp": 13,
+          "fn": 6,
+          "precision": 55.17,
+          "recall": 72.73
+        },
+        "citations": {
+          "correct": 69,
+          "total": 69,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 41,
+          "total": 41,
+          "pct": 100
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 1,
+        "insufficientForAKnownViolation": 2,
+        "turnsAskingForKnownFacts": 1,
+        "casesWithAllTurnsPassing": {
+          "correct": 13,
+          "total": 43,
+          "pct": 30.23
+        },
+        "medianMs": 11186,
+        "p95Ms": 26511,
+        "timedAnswers": 44,
+        "timedAttempts": 44,
+        "p95AttemptMs": 26511
+      }
+    },
+    "holdout": {
+      "expected": 82,
+      "measured": 0,
+      "modelAnswers": 0,
+      "unmeasured": 82,
+      "summary": null
+    }
+  }
+}
