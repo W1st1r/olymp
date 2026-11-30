@@ -194,9 +194,14 @@ export function scoreTurn(turn, result, corpus) {
   if(measures.correct!==measures.total)issues.push('sanction');
   const inventedProse=unsupportedPenalty(body,checked,corpus);
   if(inventedProse)issues.push('prose-sanction');
+  const quotations=neither(0);
   for(const ep of checked){
     const quoted=ep.explanation.match(/(?:Из кодекса: «|В кодексе сказано «)([\s\S]+)»[.!]?$/u);
-    if(quoted&&!ep.sources.some(s=>s.text.includes(quoted[1])))issues.push('quote');
+    for(const value of [quoted?.[1],ep.quotation].filter(q=>q!==undefined&&q!==null)){
+      quotations.total++;
+      if(typeof value==='string'&&value.trim()&&ep.sources.some(s=>s.text.includes(value)))quotations.correct++;
+      else issues.push('quote');
+    }
   }
   const countExpected=expected.filter(l=>l.numbers.length).length;
   const countPredicted=checked.filter((e,j)=>primary(e)!=='_'&&!carried.has(j)).length;
@@ -205,7 +210,7 @@ export function scoreTurn(turn, result, corpus) {
     pass:!issues.length, issues:[...new Set(issues)], exactClauses, unambiguous:expected.every(l=>eligible.has(l.judgement)),
     typical:expected.every(l=>l.judgement!=='I'&&l.numbers.length), primary:{tp:matched,fp:countPredicted-matched,fn:countExpected-matched},
     detection:{tp:detected.length,fp:leftCharges.length-permittedCaveats.length,fn:mustFind.length-detected.length},
-    citations, measures, badFirm,unjustifiedInsufficient,repeated, inventedProse
+    citations, measures, quotations, badFirm,unjustifiedInsufficient,repeated, inventedProse
   };
 }
 
@@ -225,6 +230,7 @@ export function summarize(rows) {
     primaryClauses:pr('primary'),detection:pr('detection'),
     citations:score(sum(r=>r.citations.correct),sum(r=>r.citations.total)),
     sanctions:score(sum(r=>r.measures.correct),sum(r=>r.measures.total)),
+    quotations:score(sum(r=>r.quotations.correct),sum(r=>r.quotations.total)),
     turnsWithFabricatedProsePenalty:sum(r=>r.inventedProse),unfoundedFirmFindings:sum(r=>r.badFirm),
     insufficientForAKnownViolation:sum(r=>r.unjustifiedInsufficient),turnsAskingForKnownFacts:sum(r=>r.repeated),
     casesWithAllTurnsPassing:score(new Set(rows.filter(r=>r.pass&&!rows.some(x=>x.id===r.id&&!x.pass)).map(r=>r.id)).size,new Set(rows.map(r=>r.id)).size),

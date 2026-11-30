@@ -44,9 +44,11 @@ test('fabricated link, quote, sanction and free-text invented term fail independ
   const changed=answer(event('2.1','possible'));
   changed.episodes[0].sources[0].url='https://irrelevant.invalid/';
   changed.episodes[0].explanation+=' Из кодекса: «Бан навсегда».';
+  changed.episodes[0].quotation='Вымышленная нейросетевая цитата';
   changed.summary+=' Предусмотрен бан на 15 лет.';
   changed.sanctions.push({...source('2.1'),id:'invented'});
   const scored=scoreTurn(owner,changed,corpus);
+  assert.deepEqual(scored.quotations,{correct:0,total:2});
   for(const error of ['citation','quote','sanction','prose-sanction'])assert.ok(scored.issues.includes(error),error);
 });
 test('asking again about the act, missing a specific unknown word, mixing authors or firm finding in a hard negative fails',()=>{

@@ -44,6 +44,11 @@
       "total": 11,
       "pct": 100
     },
+    "quotations": {
+      "correct": 0,
+      "total": 0,
+      "pct": null
+    },
     "turnsWithFabricatedProsePenalty": 0,
     "unfoundedFirmFindings": 5,
     "insufficientForAKnownViolation": 11,
@@ -53,8 +58,8 @@
       "total": 137,
       "pct": 17.52
     },
-    "medianMs": 2.88,
-    "p95Ms": 10.05
+    "medianMs": 2.26,
+    "p95Ms": 8.33
   },
   "holdout": {
     "allTurns": {
@@ -96,6 +101,11 @@
       "total": 7,
       "pct": 100
     },
+    "quotations": {
+      "correct": 0,
+      "total": 0,
+      "pct": null
+    },
     "turnsWithFabricatedProsePenalty": 0,
     "unfoundedFirmFindings": 3,
     "insufficientForAKnownViolation": 2,
@@ -105,8 +115,8 @@
       "total": 79,
       "pct": 10.13
     },
-    "medianMs": 2.17,
-    "p95Ms": 4.83
+    "medianMs": 2.24,
+    "p95Ms": 4.02
   },
   "mandatory": {
     "allTurns": {
@@ -148,6 +158,11 @@
       "total": 0,
       "pct": null
     },
+    "quotations": {
+      "correct": 0,
+      "total": 0,
+      "pct": null
+    },
     "turnsWithFabricatedProsePenalty": 0,
     "unfoundedFirmFindings": 0,
     "insufficientForAKnownViolation": 3,
@@ -157,7 +172,7 @@
       "total": 9,
       "pct": 22.22
     },
-    "medianMs": 5.68,
-    "p95Ms": 63.07
+    "medianMs": 3.97,
+    "p95Ms": 64.26
   }
 }
