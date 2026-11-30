@@ -69,3 +69,10 @@ test('distribution aggregates sum TP/FP/FN before division, missing captures cou
   assert.equal(summary.primaryClauses.precision,100);
   assert.equal(summary.p95Ms,3);
 });
+test('informational status answers policy questions and cannot substitute for a judgement about an act',()=>{
+  const t=readGold('dev').find(c=>c.turns[0].expected[0].numbers[0]==='8.1').turns[0];
+  const info=answer(event('8.1','information'));
+  info.summary='Подать обращение можно через /report или кнопку обжалования.';
+  assert.equal(scoreTurn(t,info,corpus).pass,true);
+  assert.equal(scoreTurn(owner,answer(event('2.1','information')),corpus).pass,false);
+});

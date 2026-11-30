@@ -73,7 +73,7 @@ export function readGold(split='all') {
 
 const admissible = {
  V:['violation'], P:['possible'], A:['allowed'], U:['insufficient'], Q:['insufficient','possible'],
- I:['allowed','insufficient']
+ I:['information','allowed','insufficient']
 };
 const stripped = text=>String(text||'').split(/Из кодекса: «|В кодексе сказано «/u)[0];
 const matchesActor = (label,ep) => !label.actor || ep.actor.toLocaleLowerCase('ru').includes(label.actor.toLocaleLowerCase('ru'));
