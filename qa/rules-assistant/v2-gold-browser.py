@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import time
@@ -51,8 +52,13 @@ async def run(args):
     cases = fixtures(args.split, args.ids)
     if args.mandatory_and_holdout:
         cases = fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) + fixtures("holdout", None)
-    if args.final_suite:
-        cases = fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) + fixtures("reserve",None) + fixtures("holdout",None)
+    if args.final_suite or args.order:
+        order=args.order.split(",") if args.order else ["required","reserve","holdout"]
+        if len(order)!=len(set(order)) or not all(s in ("required","dev","holdout","reserve","blind") for s in order):
+            raise ValueError("Invalid evaluation order")
+        cases=[]
+        for split in order:
+            cases.extend(fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) if split=="required" else fixtures(split,None))
     initial_assets = served_hashes(args.url)
     resumed = {}
     if args.resume:
@@ -94,7 +100,7 @@ async def run(args):
                 url = urlsplit(req.url)
                 if active and url.scheme in ("http","https") and (
                         url.netloc != base.netloc or req.method != "GET" or
-                        url.path not in canonical_paths or url.query or url.fragment):
+                        url.path not in canonical_paths or url.query and url.query != version_query or url.fragment):
                     # Only record the method/host; rejected URLs must not log a situation.
                     unsafe_requests.append([req.method,url.netloc])
                     await route.abort()
@@ -103,8 +109,15 @@ async def run(args):
 
             # Intermediate full timestamps and URL fragments are not diagnostics.
             root_path = base.path if base.path.endswith("/") else base.path + "/"
+            with urlopen(args.url,timeout=10) as response:
+                document=response.read().decode("utf8")
+            version_match=re.search(r'rules-assistant\.js\?v=([a-f0-9]{12})',document)
+            if not version_match:
+                raise ValueError("The site did not identify the expected versioned bundle")
+            version_query = "v=" + version_match.group(1)
             static_names = set(initial_assets) | {
-                "world-frames.mjs","procedure-frames.mjs","local-model-cache.mjs","semantic-files.mjs",
+                "world-frames.mjs","procedure-frames.mjs","local-model-cache.mjs","semantic-files.mjs","semantic-vocabulary.mjs",
+                "rules-morphology.mjs","rules-archive.js","gpu-model-files.mjs","gpu-model.mjs","gpu-model-worker.mjs",
                 "runtime/transformers.min.js","runtime/ort-wasm-simd-threaded.jsep.wasm",
                 "runtime/ort-wasm-simd-threaded.jsep.mjs", "ai/corpus.json"}
             canonical_paths = {root_path + name for name in static_names}
@@ -191,7 +204,7 @@ async def run(args):
             await asyncio.gather(*(worker(page,revision) for page,revision in slots))
             final_assets = served_hashes(args.url)
             changed_assets = [name for name,value in initial_assets.items() if final_assets.get(name) != value]
-            metadata = {"servedModuleHashes":initial_assets, "changedDuringMeasurement":changed_assets,
+            metadata = {"servedModuleHashes":initial_assets, "changedDuringMeasurement":changed_assets, "bundle":version_query[2:],
                         "chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),"resumedSuccesses":sum(bool(r.get("result")) for r in resumed.values()),
                         "resumedTimeouts":sum(bool(r.get("error")) for r in resumed.values()),
                         "expectedTurns":sum(len(c["messages"]) for c in cases),"attempted":len(rows),"prep":prep,
@@ -219,8 +232,9 @@ if __name__=="__main__":
     parser.add_argument("--chromium",default="/usr/bin/chromium")
     parser.add_argument("--trust-test-proxy",action="store_true")
     parser.add_argument("--embeddings",action="store_true")
-    parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","all"))
+    parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","blind","all"))
     parser.add_argument("--ids",default="")
     parser.add_argument("--mandatory-and-holdout",action="store_true")
+    parser.add_argument("--order",help="E.g. required,blind,reserve,holdout; only use sealed sets on frozen builds")
     parser.add_argument("--final-suite",action="store_true",help="Required, second blind reserve, then first holdout")
     asyncio.run(run(parser.parse_args()))

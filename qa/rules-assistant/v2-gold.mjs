@@ -45,8 +45,9 @@ const specialTags = new Set(['no-firm','scope!','tiers','concrete',...Object.key
 
 export function readGold(split='all') {
   if (split==='all') return [...readGold('dev'),...readGold('holdout'),...readGold('reserve')];
-  if (!['dev','holdout','reserve'].includes(split)) throw Error('Unknown split '+split);
-  const data = readFileSync(new URL('./v2-gold-'+split+'.txt',import.meta.url),'utf8');
+  if (!['dev','holdout','reserve','blind'].includes(split)) throw Error('Unknown split '+split);
+  const path=split==='blind'?'./v2-blind-final.txt':'./v2-gold-'+split+'.txt';
+  const data = readFileSync(new URL(path,import.meta.url),'utf8');
   const cases=[];
   let category;
   for (const line of data.split(/\r?\n/u).map(v=>v.trim())) {
@@ -64,7 +65,7 @@ export function readGold(split='all') {
     });
     const tags=conditions.split(/\s+/u).filter(Boolean);
     if(tags.some(t=>!specialTags.has(t))) throw Error('Unknown condition '+conditions);
-    if(!follows)cases.push({id:({dev:'D',holdout:'H',reserve:'R'}[split])+String(cases.length+1).padStart(3,'0'),split,category,turns:[]});
+    if(!follows)cases.push({id:({dev:'D',holdout:'H',reserve:'R',blind:'B'}[split])+String(cases.length+1).padStart(3,'0'),split,category,turns:[]});
     const item=cases.at(-1);
     item.turns.push({message,expected,tags,prior:item.turns.flatMap(t=>t.expected)});
   }
