@@ -8,7 +8,8 @@ import os
 from pathlib import Path
 import subprocess
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
+from urllib.request import urlopen
 
 from playwright.async_api import async_playwright
 
@@ -30,6 +31,19 @@ def fixtures(split, ids):
     return [{"id": item["id"], "messages": [turn["message"] for turn in item["turns"]]} for item in items]
 
 
+def served_hashes(url):
+    assets = ("rules-engine.js", "rules-lite.mjs", "rules-language.mjs", "rules-search.mjs",
+              "rules-social.mjs", "rules-world.mjs", "rules-dialog.mjs", "rules-followup.mjs",
+              "rules-qualification.mjs", "local-model.mjs", "local-model-files.mjs",
+              "local-model-worker.mjs", "local-model-prompt.mjs", "semantic-search.mjs",
+              "semantic-worker.mjs", "semantic-index.mjs", "ai/archive-manifest.json")
+    hashes = {}
+    for name in assets:
+        with urlopen(urljoin(url,name),timeout=10) as response:
+            hashes[name] = hashlib.sha256(response.read()).hexdigest()
+    return hashes
+
+
 async def run(args):
     base = urlsplit(args.url)
     if base.scheme not in ("http", "https") or base.hostname not in ("localhost", "127.0.0.1", "::1"):
@@ -40,6 +54,7 @@ async def run(args):
     queue = asyncio.Queue()
     for case in cases:
         queue.put_nowait(case)
+    initial_assets = served_hashes(args.url)
     rows = []
     active = False
     unsafe_requests = []
@@ -126,14 +141,17 @@ async def run(args):
                         if "error" in row:
                             break
             await asyncio.gather(*(worker(page,revision) for page,revision in slots))
-            metadata = {"chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),
+            final_assets = served_hashes(args.url)
+            changed_assets = [name for name,value in initial_assets.items() if final_assets.get(name) != value]
+            metadata = {"servedModuleHashes":initial_assets, "changedDuringMeasurement":changed_assets,
+                        "chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),
                         "expectedTurns":sum(len(c["messages"]) for c in cases),"attempted":len(rows),"prep":prep,
                         "semanticRequested":args.embeddings,"blockedRequestsDuringAnalysis":unsafe_requests,
                         "errors":sum("error" in row for row in rows),
                         "captureSHA256":hashlib.sha256(args.out.read_bytes()).hexdigest()}
             jsonwrite(args.meta,metadata)
             print(json.dumps(metadata,ensure_ascii=False))
-            if unsafe_requests or metadata["errors"]:
+            if unsafe_requests or metadata["errors"] or changed_assets:
                 raise SystemExit(2)
         finally:
             await ctx.close()
