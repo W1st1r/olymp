@@ -63,7 +63,7 @@ async def run(args):
         cases = fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) + fixtures("holdout", None)
     if args.final_suite or args.order:
         order=args.order.split(",") if args.order else ["required","reserve","holdout"]
-        if len(order)!=len(set(order)) or not all(s in ("required","dev","holdout","reserve","blind") for s in order):
+        if len(order)!=len(set(order)) or not all(s in ("required","dev","holdout","reserve","blind","audit") for s in order):
             raise ValueError("Invalid evaluation order")
         cases=[]
         for split in order:
@@ -278,7 +278,7 @@ if __name__=="__main__":
     parser.add_argument("--chromium",default="/usr/bin/chromium")
     parser.add_argument("--trust-test-proxy",action="store_true")
     parser.add_argument("--embeddings",action="store_true")
-    parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","blind","all"))
+    parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","blind","audit","all"))
     parser.add_argument("--ids",default="")
     parser.add_argument("--mandatory-and-holdout",action="store_true")
     parser.add_argument("--order",help="E.g. required,blind,reserve,holdout; only use sealed sets on frozen builds")
