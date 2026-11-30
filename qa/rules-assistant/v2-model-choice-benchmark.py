@@ -1,6 +1,6 @@
 """Offline-browser paired comparison. Fixtures are synthetic; no inference API.
-Mirror the five conversion files enumerated in v2-model-choice-report.json under
---models/onnx-community/<model>/... before running. Browser traffic is loopback.
+Use --download once or supply locally mirrored files under --models. The Python
+downloader checks every pinned file. Browser traffic is loopback.
 """
 import argparse
 import hashlib
@@ -11,7 +11,9 @@ import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from shutil import copyfileobj
 from urllib.parse import unquote, urlsplit
+from urllib.request import urlopen
 
 import psutil
 from playwright.sync_api import sync_playwright
@@ -19,18 +21,14 @@ from playwright.sync_api import sync_playwright
 QA = Path(__file__).resolve().parent
 SITE = QA.parent.parent / "docs" / "rules"
 CASES = QA / "v2-model-choice-cases.json"
-REVISIONS = {
-    "Qwen2.5-0.5B-Instruct": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
-    "Qwen2.5-1.5B-Instruct": "d54957e3af1be04546436e874a60fe386041b244",
-}
-FILES = ["config.json", "generation_config.json", "tokenizer_config.json",
-         "tokenizer.json", "onnx/model_int8.onnx"]
+PINS = json.loads((QA / "v2-model-choice-pins.json").read_bytes())
 
 INIT = """async name => {
   const {env,pipeline} = await import('/runtime/transformers.min.js');
   Object.assign(env,{allowRemoteModels:false,allowLocalModels:true,localModelPath:'/models/',
     useBrowserCache:false,useFSCache:false});
   Object.assign(env.backends.onnx.wasm,{numThreads:1,proxy:false,wasmPaths:location.origin+'/runtime/'});
+  window.choiceModelName=name;
   window.g = await pipeline('text-generation','onnx-community/'+name,{dtype:'int8',device:'wasm'});
 }"""
 INFER = r"""async ({story,ask,rules,answers}) => {
@@ -41,9 +39,12 @@ INFER = r"""async ({story,ask,rules,answers}) => {
    for(let i=0;i<logits.data.length;i++) if(!opts.includes(i)) logits.data[i]=-Infinity;
    return logits;
  };
- const inputTokens = g.tokenizer.apply_chat_template(prompts,{tokenize:true,add_generation_prompt:true,return_tensor:false}).length;
+ // Disable the optional Qwen3 thinking channel with its own published template.
+ const template={add_generation_prompt:true,enable_thinking:false};
+ const modelInput = choiceModelName.startsWith('Qwen3-') ? g.tokenizer.apply_chat_template(prompts,{...template,tokenize:false}) : prompts;
+ const inputTokens = g.tokenizer.apply_chat_template(prompts,{...template,tokenize:true,return_tensor:false}).length;
  const t=performance.now();
- const out=await g(prompts,{return_full_text:false,do_sample:false,max_new_tokens:1,logits_processor:[choose]});
+ const out=await g(modelInput,{add_special_tokens:false,return_full_text:false,do_sample:false,max_new_tokens:1,logits_processor:[choose]});
  const generated=out[0].generated_text;
  const value=typeof generated==='string'?generated:generated.at(-1).content;
  return {option:Number(value),inputTokens,seconds:(performance.now()-t)/1000};
@@ -67,12 +68,26 @@ class Static(SimpleHTTPRequestHandler):
         pass
 
 
-def model_assets(directory):
-    def digest(path):
-        with path.open("rb") as f:
-            return hashlib.file_digest(f, "sha256").hexdigest()
-    return {name: {"bytes": (directory / name).stat().st_size, "sha256": digest(directory / name)}
-            for name in FILES}
+def verify_assets(models, name, download):
+    pin = PINS[name]
+    base = f"https://huggingface.co/{pin['repository']}/resolve/{pin['revision']}/"
+    for key, expected in pin["files"].items():
+        path = models / pin["repository"] / key
+        if download and not path.is_file():
+            temporary = path.with_suffix(".part")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with urlopen(base + key, timeout=120) as response, temporary.open("wb") as dest:
+                copyfileobj(response, dest, 2**20)
+            with temporary.open("rb") as stored:
+                if hashlib.file_digest(stored, "sha256").hexdigest() != expected["sha256"]:
+                    temporary.unlink()
+                    raise ValueError("Checksum mismatch for " + key)
+            temporary.replace(path)
+        if path.stat().st_size != expected["bytes"]:
+            raise ValueError("Wrong byte count for " + key)
+        with path.open("rb") as stored:
+            if hashlib.file_digest(stored, "sha256").hexdigest() != expected["sha256"]:
+                raise ValueError("Checksum mismatch for " + key)
 
 
 def measure_tree(stop, samples):
@@ -95,7 +110,7 @@ def run(p, model, port, binary, cases, rules):
     monitor = threading.Thread(target=measure_tree, args=(stop, samples), daemon=True)
     monitor.start()
     rows = []
-    rec = {"browser": browser.version, "revision": REVISIONS[model], "rows": rows}
+    rec = {"browser": browser.version, "revision": PINS[model]["revision"], "rows": rows}
     try:
         page = browser.new_page()
         def same_origin(route):
@@ -144,7 +159,8 @@ if __name__ == "__main__":
     parser.add_argument("--models", type=Path, required=True)
     parser.add_argument("--chrome", default="/usr/bin/chromium")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--candidate", choices=REVISIONS, action="append")
+    parser.add_argument("--candidate", choices=PINS, action="append")
+    parser.add_argument("--download", action="store_true", help="Download missing verified weights to --models")
     args = parser.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Static, models=args.models.resolve()))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -158,12 +174,11 @@ if __name__ == "__main__":
             raise ValueError("Refusing to mix different question sets.")
         result["models"].update(previous["models"])
     try:
-        for model in args.candidate or REVISIONS:
-            assets = model_assets(args.models / "onnx-community" / model)
+        for model in args.candidate or PINS:
+            verify_assets(args.models, model, args.download)
             with sync_playwright() as p:
                 record = run(p, model, server.server_port, args.chrome, cases,
                              {rule["number"]:rule for rule in corpus["rules"]})
-            record["assets"] = assets
             result["models"][model] = record
             args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     finally:
