@@ -1,13 +1,15 @@
 // Lightweight, auditable interpretation. Retrieval alone never establishes an offence.
-import {normalize, searchRules} from './rules-search.mjs?v=240e9b074551';
-import {assessSocial} from './rules-social.mjs?v=240e9b074551';
-import {assessWorld} from './rules-world.mjs?v=240e9b074551';
-import {readFrame} from './rules-language.mjs?v=240e9b074551';
-import {qualifyWorldFrame} from './world-frames.mjs?v=240e9b074551';
-import {qualifyProcedureFrame} from './procedure-frames.mjs?v=240e9b074551';
-import {qualifyFrame} from './rules-qualification.mjs?v=240e9b074551';
-import {followupAnswer} from './rules-followup.mjs?v=240e9b074551';
-import {splitDialogue} from './rules-dialog.mjs?v=240e9b074551';
+import {groundedExample} from './rules-precedent.mjs?v=26acd2a61b33';
+import {normalize, searchRules} from './rules-search.mjs?v=26acd2a61b33';
+import {assessSocial} from './rules-social.mjs?v=26acd2a61b33';
+import {assessWorld} from './rules-world.mjs?v=26acd2a61b33';
+import {readFrame} from './rules-language.mjs?v=26acd2a61b33';
+import {qualifyWorldFrame} from './world-frames.mjs?v=26acd2a61b33';
+import {qualifyProcedureFrame} from './procedure-frames.mjs?v=26acd2a61b33';
+import {clauseRoles} from './clause-roles.mjs?v=26acd2a61b33';
+import {qualifyFrame} from './rules-qualification.mjs?v=26acd2a61b33';
+import {followupAnswer} from './rules-followup.mjs?v=26acd2a61b33';
+import {splitDialogue} from './rules-dialog.mjs?v=26acd2a61b33';
 
 const source = ({id,number,title,text,url,ruleIds}) => ({id,number,title,text,url,...(ruleIds ? {ruleIds} : {})});
 const clean = s => s.replace(/\s+/gu,' ').trim();
@@ -21,7 +23,9 @@ function explainRule(rule) {
 const generalRequest=/(?<![а-яё])объясни(?:те)?(?![а-яё])|каки[еехм] (?:сведения|меры|условия)|что (?:означает|такое)|сколько осталось|можно ли|может ли|разрешено ли|куда (?:подать|написать)|какой срок|хочу понять за что|предусмотрен|ступени есть|как подать|кто рассматривает/iu;
 export function decision(rule,part,full,actor,general,frame=readFrame(part,full)) {
  const info={number:rule.number,text:frame.text,context:frame.backdrop,actor,rule,question:part.includes('?'),general};
- return rule.reviewed===false ? null : qualifyFrame(rule.number,frame,actor)||qualifyProcedureFrame(rule.number,frame,actor)||qualifyWorldFrame(rule.number,frame,actor,rule)||assessSocial(info)||assessWorld(info);
+ if(rule.reviewed===false)return null;
+ const assessed=clauseRoles(frame).get(rule.number)||qualifyFrame(rule.number,frame,actor)||qualifyProcedureFrame(rule.number,frame,actor)||qualifyWorldFrame(rule.number,frame,actor,rule)||assessSocial(info)||assessWorld(info);
+ return groundedExample(rule,frame,actor,assessed)||assessed;
 }
 export function otherSources(rule,nums,corpus) {
  const ids=new Set([rule.id,...nums.map(n=>corpus.rules.find(r=>r.number===n||r.id===n)?.id)]);
@@ -76,11 +80,15 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
      const war=corpus.rules.find(r=>r.number==='9.14');
      if(war?.reviewed!==false && /осадный грабёж отключён/iu.test(war?.text||''))d={status:'possible',why:'Участие в осаде не даёт права грабить хранилища. Осадный грабёж отключён. Для выпавших вещей нужны условия боя и сведения о том, откуда именно их забрали.',related:['9.14'],sanctions:false};
     }
+    // Generic descriptions of a clause also cover messages it has nothing to
+    // do with. Only a grounded action can turn that retrieval hint into a charge.
+    const topical=entry.hits||entry.explicit||entry.framed||carry.includes(entry.rule.number);
+    if(!topical && ['possible','insufficient'].includes(d?.status) && !general && !detail)d=null;
     return {...entry,d,priority:entry.score+(d? (['violation','allowed'].includes(d.status)?37:d.status==='information'?12:3):0)+(carry.includes(entry.rule.number)?(siegeClarification?110:17):0)};
    }).sort((a,b)=>b.priority-a.priority);
    const explicit=hits.filter(x=>x.explicit);
    const selected=explicit.length?explicit.slice(0,3):hits.slice(0,1);
-   if(!selected.length||(!selected[0].d&&!selected[0].explicit&&!selected[0].hits&&selected[0].score<7)) {
+   if(!selected.length||(!selected[0].d&&!selected[0].explicit&&!selected[0].hits&&selected[0].denseRank===undefined&&!general&&!detail)) {
     const definite=ordinary;
     const vagueInput=part.split(/\s+/u).length<3 || vague;
     const unclearWord=part.match(/[«“"]([^»”"]{2,48})[»”"]/u)?.[1]||part.split(/\s+/u).slice(0,8).join(' ').slice(0,80);
@@ -113,7 +121,7 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
     // A proposal is about applicable conditions. It is not testimony that the act took place.
     if(status==='violation'&&/можно (?:ли )?(?:так |сейчас )?(?:забрать|взять|убить|сломать)|хочу (?:забрать|убить)|если бы я/iu.test(part))status='insufficient';
     const src=otherSources(rule,resolved.related||[],corpus);
-    episodes.push({actor,action:part,facts:context.slice(-4000),...(lexicalOnly?{reason:'lexical'}:{}),status,explanation:resolved.why,sources:src,missing:resolved.missing||[]});
+    episodes.push({actor:resolved.actor||actor,action:part,facts:context.slice(-4000),...(lexicalOnly?{reason:'lexical'}:{}),status,explanation:resolved.why,sources:src,missing:resolved.missing||[]});
     if(resolved.question)questions.push(resolved.question);
     if(resolved.sanctions!==false&&(status==='violation'||(status==='possible' && resolved.sanctions===true)||((isExplicit||resolved.sanctions===true)&&/наказ|санкц|мер[аы]|ступен/iu.test(part))))for(const id of rule.sanctionIds)sanctionIds.add(id);
    }

@@ -1,11 +1,11 @@
 // Data-only, same-origin requests. Conversation and selected dates never form a URL.
-import {SEMANTIC_INFO,canUseSemantic,prepareSemantic,semanticReady,semanticCandidatesBatch,disposeSemantic} from './semantic-search.mjs?v=240e9b074551';
-import {splitDialogue} from './rules-dialog.mjs?v=240e9b074551';
+import {SEMANTIC_INFO,canUseSemantic,prepareSemantic,semanticReady,semanticCandidatesBatch,disposeSemantic} from './semantic-search.mjs?v=26acd2a61b33';
+import {splitDialogue} from './rules-dialog.mjs?v=26acd2a61b33';
 export {SEMANTIC_INFO,canUseSemantic,prepareSemantic,disposeSemantic};
-import {analyzeLite} from './rules-lite.mjs?v=240e9b074551';
-import {hydrateArchive, selectArchive} from './rules-archive.js?v=240e9b074551';
-import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=240e9b074551';
-import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=240e9b074551';
+import {analyzeLite} from './rules-lite.mjs?v=26acd2a61b33';
+import {hydrateArchive, selectArchive} from './rules-archive.js?v=26acd2a61b33';
+import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=26acd2a61b33';
+import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=26acd2a61b33';
 export {MODEL_INFO, GPU_MODEL_INFO, canUseModel, canUseGPUModel};
 let activeBackend=null, preparing=null;
 export function disposeModel() {
@@ -135,15 +135,21 @@ export async function analyzeSituation({message,revision,history=[],eventDate,mo
   }catch(error){if(signal?.aborted)throw failure('cancelled');searchDelayed=true;}
  }
  const partial=analyzeLite({message:input,history:turns,corpus,note:selection.note,editionState:selection.state,eventDate:date,semanticByPart});
- let result=partial;
+ let result=partial, modelFailure;
  if(mode==='model'&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){
+  if(!activeBackend||activeBackend!==backend)throw failure('model_unavailable');
   try{
-   if(!activeBackend||activeBackend!==backend)throw failure('model_unavailable');
    result=await (backend==='webgpu'?generateGPU:generateLocal)({message:input,history:turns,corpus,evidence:partial,semanticByPart,signal});
+   validateResult(result,corpus);
+  }catch(error){
+   const code=error.code||error.message;
+   if(signal?.aborted||code==='cancelled')throw failure('cancelled');
+   modelFailure=['timeout','invalid_response'].includes(code)?code:'model_unavailable';
+   disposeModel();
+   result=partial;
   }
-  catch(error){throw failure(['timeout','cancelled','invalid_response'].includes(error.code||error.message)?(error.code||error.message):'model_unavailable');}
  }
  if(signal?.aborted)throw failure('cancelled');
  return {result:validateResult(result,corpus),revision,sourceRevision:corpus.revision,edition:corpus.edition,
-  semanticUsed:semanticByPart.size>0,searchDelayed,editionNote:(offline?'Связь с сайтом прервана. Разбор использует ранее загруженную редакцию. ':'')+(switched?'Разбор пересмотрен по другой редакции. ':'')+(selection.note||corpus.status),eventDate:date,modeUsed:result===partial?'lite':'model'};
+  modelFailure,semanticUsed:semanticByPart.size>0,searchDelayed,editionNote:(offline?'Связь с сайтом прервана. Разбор использует ранее загруженную редакцию. ':'')+(switched?'Разбор пересмотрен по другой редакции. ':'')+(selection.note||corpus.status),eventDate:date,modeUsed:result===partial?'lite':'model'};
 }

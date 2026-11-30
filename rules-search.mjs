@@ -1,5 +1,6 @@
 // Index the selected edition only. Evidence from one edition never enters another index.
 import {readFrame,surface} from './rules-language.mjs';
+import {lightBonus,lightCandidates} from './light-russian.mjs';
 import {socialTerms} from './rules-social.mjs';
 import {worldTerms} from './rules-world.mjs';
 
@@ -53,13 +54,14 @@ const concepts = [
  ['8.2',/(?:сведени|нужн|прилож|обратиться|обжалова).{0,25}(?:жалоб|обращен|апелляци)|нет номера дела/u],
  ['9.10',/на арене.{0,55}добровольно|добровольно.{0,25}арен/u]
 ];
-export function searchRules(text, corpus, {frame=readFrame(text),semantic=[]}={}) {
+export function searchRules(text, corpus, {frame=readFrame(text),semantic=[],ignoreLight=false}={}) {
  const lower=surface(text);
  const denseRanks=new Map(semantic.slice(0,12).map((row,i)=>[row.number,i]));
  // Background exclusions (e.g. “без угроз”) should not outweigh the reported act.
  const query=lower.replace(/(?:никаких |без )(?:реальных )?(?:угроз|осад|сделок|признаков читов|рекламы|подделок)(?: не было)?/gu,' ');
  const focus=[...query.matchAll(/(?:это |считается |это уже )([^?!.]{2,36})[?]/gu)].at(-1)?.[1] || '';
 
+ const lightSupport=new Map((ignoreLight?[]:lightCandidates(query,corpus.revision,40)).map((match,i)=>[match.number,lightBonus(match,i)]));
  const {index,freq}=getIndex(corpus);
  const overlay=/счетчик.{0,8}fps|миникарт|поверхност.{0,15}карт/.test(query);
  const words=tokens(query+' '+synonyms.filter(([p,term])=>p.test(query)&&!(overlay&&term.startsWith('читы'))).map(([,v])=>v).join(' '));
@@ -88,7 +90,7 @@ export function searchRules(text, corpus, {frame=readFrame(text),semantic=[]}={}
   const framed=frame.codes.includes(rule.number);
   const denseRank=denseRanks.get(rule.number);
   // Dense rank and structural intent support recall. Neither is a verdict.
-  const retrieval=(denseRank===undefined?0:12/(1+denseRank*0.35))+(framed?20:0)+(frame.procedure?.includes(rule.number)||frame.world?.includes(rule.number)?22:0);
+  const retrieval=(lightSupport.get(rule.number) || 0)+(denseRank===undefined?0:12/(1+denseRank*0.35))+(framed?20:0)+(frame.procedure?.includes(rule.number)||frame.world?.includes(rule.number)?22:0);
   return {rule,hits:hits+(topic||framed?1:0),denseRank,framed,explicit:explicit.has(rule.number),score:retrieval+lexical+fuzzy+topic+focusHit+(hits ? 9+Math.min(hits,4)*2 : 0)+(explicit.has(rule.number)?65:0)};
  }).sort((a,b)=>b.score-a.score || a.rule.number.localeCompare(b.rule.number,'ru',{numeric:true}));
 }

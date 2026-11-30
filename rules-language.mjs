@@ -1,4 +1,6 @@
+import {speechRoles} from './rules-utterance.mjs';
 import {worldTopics} from './world-frames.mjs';
+import {clauseRoles} from './clause-roles.mjs';
 import {procedureTopics} from './procedure-frames.mjs';
 // The surface text remains available for attribution and display. This normal form
 // is used only for analysis: usernames, quotations and evidence are never rewritten.
@@ -89,7 +91,11 @@ export function readFrame(part,context=part) {
   const rough=vulgar.test(text), teasing=joke.test(text);
   const unaddressed=/без (?:личного )?адресата|не (?:про|на) (?:игрок|людей)|никого не|ни ?к кому|ни к [а-я]+.{0,30}не обращ|никому (?:ничего |.{0,12}не адрес)|в пустоту|про себя|сам с собой/u.test(text);
   const criticism=complaint.test(text);
-  const theft=take.test(text) && goods.test(text);
+  const transfer=/(?:подар(?:ил|ен)|дар(?:ит|ят|ю)|поделил[а-я]*|раздал[аи]?|отда(?:л[аи]?|ю)|дал[аи]?|передал[аи]?)(?![а-я])/u.test(text) &&
+    /вещ|друг|меч|кирк|ресурс|брон|предмет|слит|алмаз|желез|шмот|лут/u.test(text);
+  const free=/(?:без (?:всяких |встречных )?условий|безвозмезд|безуслов|даром|бесплатн|ничего взамен не|ничего не.{0,20}взамен|денег не (?:взял|просил)|за так|подар[а-я]* (?:просто так|от души))/u.test(text);
+  const gift=transfer && free && !/чуж|украд|украл|вымог|обязательн|откат|ставк|пари|розыгрыш|условие.{0,16}перев|требова|заплатил|вернул деньги|если .{0,25}(?:заплат|отда)|(?:но|а потом) .{0,20}(?:потребова|выставил|запросил)|не (?:подар|подел|отдал|передал)/u.test(text);
+  const theft=take.test(text) && goods.test(text) && !gift;
   const threats=/угрожа|угрози|угроз[ауы]|пригроз|зашантаж|шантаж|(?:обеща|грозил|сказал|написал)[а-я]* .{0,36}(?:изобь|избить|убить|заруб|расправ|побью|покалеч)|(?:изобью|побью|изобьем) .{0,16}(?:тебя|вас)/u.test(text);
   const fight=/(?<![а-я])(?:убил|удари|атакова|напал|забил|победи|зареза|драл|подрал)/u.test(text);
   const suspicion=indirect.test(text);
@@ -98,6 +104,7 @@ export function readFrame(part,context=part) {
   topic(isSpeech||quoting || denied || rough || selfDirected || aboutObject || teasing || criticism,'2.1');
   topic(threats&&!/без (?:реальных )?угроз/u.test(text),'2.5');
   topic(theft,'4.1');
+  topic(gift,'4.6');
   topic(staff.test(text)&&theft,'7.2');
   topic(fight&&/баз|территор|мирн|зон|около дома|у дома/u.test(text),'5.4');
   topic(/(?:флуд|флудит|флудил|заспам|флудят|спамит|спамил)|(?:одно и то же|одинаков|копи[ию]).{0,45}(?:чат|сообщ)|(?:сообщ|чат).{0,45}(?:одно и то же|одинаков)/u.test(text),'2.2');
@@ -107,11 +114,17 @@ export function readFrame(part,context=part) {
   topic(/скам|обманул в сделке|кинули? (?:с |на )|заплатил.{0,32}(?:пропал|исчез|ничего|не отдал)/u.test(text),'4.5');
   topic(/апелляц|обжалова|куда пожаловаться/u.test(text),'8.1');
   topic(/(?<![а-я])осад|осажден|\/clan breach/u.test(text),'9.14');
-  const frame={original:part,text,backdrop,tokens,codes,isSpeech,word,statement,humiliation,recipient:targetsPerson,person:person.test(text),
+  const frame={original:part,gift,text,backdrop,tokens,codes,isSpeech,word,statement,humiliation,recipient:targetsPerson,person:person.test(text),
     family,quoting,denied,rough,selfDirected,aboutObject,teasing,mutual:mutual.test(text),unaddressed,criticism,
     scoped:venue.test(backdrop),outside:outside.test(backdrop),privateChat:/личк|личны[ехм] сообщени|директ/u.test(backdrop),
     suspicion,threats,theft,fight,staff:staff.test(text)};
-  frame.procedure=procedureTopics(frame);
+  frame.speech=speechRoles(frame);
+  frame.family=frame.speech.family;
+  frame.isSpeech=(frame.isSpeech||frame.speech.derogatory) && !frame.speech.objectOpinion;
+  frame.scoped ||= frame.speech.inScope;
+  frame.quoting ||= frame.speech.reportedOnly || frame.speech.quotedAct;
+  if(frame.speech.objectOpinion || frame.isSpeech || frame.quoting || frame.speech.mutualBanters || frame.speech.discussingNorm)codes.push('2.1');
+  frame.procedure=[...new Set([...procedureTopics(frame),...clauseRoles(frame).keys()])];
   frame.world=worldTopics(frame);
   frame.codes=[...new Set([...codes,...frame.procedure,...frame.world])];
   return frame;

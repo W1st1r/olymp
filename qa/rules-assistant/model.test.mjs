@@ -111,3 +111,17 @@ test('a corroborated denial changes a false model input verdict even on the same
  assert.ok(!result.summary.includes('первоначальное обвинение'));
  validateResult(result,corpus);
 });
+test('unresolved speech can select any reviewed chapter while each decoder input stays bounded',async()=>{
+ const {discover}=await import('../../local-model-prompt.mjs');
+ const {job}=fixture('insufficient','На сервере некто употребил незнакомое выражение о матери.',[],'');
+ const widths=[];
+ const output=await discover(job,async(prompt,codes,count)=>{
+  widths.push(codes.length);
+  assert.equal(count,1);
+  const label=widths.length===1?rule('2.1').section:'Оскорбление';
+  const line=prompt[0].content.split('\n').find(line=>line.slice(3)===label);
+  return line.slice(0,2);
+ });
+ assert.ok(widths.every(n=>n<=30));
+ assert.deepEqual(output,[{index:0,id:rule('2.1').id}]);
+});

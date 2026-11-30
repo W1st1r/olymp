@@ -36,7 +36,7 @@
   const modeLabel = (value, backend) => value === 'model'
     ? 'Умный разбор · ' + (backend === 'webgpu' ? 'WebGPU' : 'WebAssembly') : 'Быстрый разбор';
   function engine() {
-    if (!enginePromise) enginePromise = import('./rules-engine.js?v=240e9b074551').catch(() => {
+    if (!enginePromise) enginePromise = import('./rules-engine.js?v=26acd2a61b33').catch(() => {
       enginePromise = null;
       throw new Error('rules_unavailable');
     });
@@ -257,6 +257,7 @@
     }
     answer.append(node('p',modeLabel(turn.mode,turn.backend)+(response.semanticUsed?' · Смысловой поиск':'')+
       ' · Редакция '+response.edition+'. '+(response.editionNote||''),'ra-attribution'));
+    if(response.modelFailure)answer.append(node('p',errors[response.modelFailure]+' Ниже можно снова выбрать модель. Этот ответ подготовлен в быстром режиме.','ra-attribution'));
     if(response.searchDelayed)answer.append(node('p','Смысловой поиск временно недоступен. Использован поиск по тексту и обстоятельствам.','ra-attribution'));
     const actions = node('div', undefined, 'ra-result-actions');
     actions.append(button('Уточнить ситуацию', focusComposer), button('Скопировать разбор', () => copy(copyText(turn))),
@@ -446,6 +447,7 @@
       try { article = renderTurn(turn, history.length + 1); }
       catch { throw new Error('invalid_response'); }
       history.push(turn);
+      if(payload.modelFailure){selectMode('lite');get('download-status').textContent=errors[payload.modelFailure];}
       get('turns').append(article);
       message.value = '';
       message.placeholder = 'Добавьте обстоятельство или задайте уточняющий вопрос';

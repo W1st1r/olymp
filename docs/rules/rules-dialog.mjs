@@ -1,6 +1,6 @@
 // Extract only attributions that can be linked to the user's account of an action.
 // A role label or an inferred actor here never establishes that the action happened.
-import {readFrame, surface} from './rules-language.mjs?v=240e9b074551';
+import {readFrame, surface} from './rules-language.mjs?v=26acd2a61b33';
 const generic = 'Участник по описанию';
 const narrator = 'Рассказчик';
 const other = 'Другой игрок';
@@ -51,6 +51,10 @@ function quotedAuthor(s) {
 function identify(s, self, lastActor) {
  const author=quotedAuthor(s);
  if(author)return author;
+ const relay=/(?:цитир|пересл|привожу|жалобу)/iu.test(s);
+ if(relay && /^(?:я |хочу |для |в (?:моей )?жалобе)/iu.test(s) && readFrame(s).speech.quotedAct)return 'Автор цитаты';
+ const kin=s.match(/(?:^|[.!?]\s*)(?:[Мм]оя|[Мм]ой) (мама|мать|папа|отец|сестра|брат|дед|бабушка)\s+(?:(?:мне|в игре|лично|спокойно)\s+){0,3}(?:назва|обозва|оскорби|сказа|пишет)/u);
+ if(kin)return kin[1][0].toUpperCase()+kin[1].slice(1)+' рассказчика';
  const received=s.match(/(?:получил[аи]?|пришл[ои]) от ([А-ЯЁ][а-яё]{1,23}) (?:три|четыре|пять|\d)/u);
  if(received)return 'Отправитель ('+received[1]+')';
  const masked=maskQuotes(s);
@@ -108,6 +112,11 @@ function segments(s,self) {
      if(clauseIndex && previous && !/^(?:(?:затем|после|сразу|в ответ|лично)\s+)*(?:я|мы)(?=\s)/iu.test(part) && [generic,narrator].includes(actor)) actor=previous.actor;
      const denied=/(?<!\p{L})не\s+(?:оскорблял|обзывал|унижал|крал|брал|ударял|атаковал)/iu.test(part);
      const observation=evidence.test(part);
+     // A demonstrative report ("это написал ...") assigns an author to the
+     // preceding words. It does not introduce a second independently sent post.
+     if(previous && /^это (?:мне |нам |ему |ей )?(?:прислал|сказал|написал|отправил|произнес)[аи]?\s+(?:мне |нам |ему |ей )?(?:игрок|участник|модератор|сотрудник)(?![а-яё])/iu.test(part)) {
+       previous.part=clean(previous.part+' '+part);continue;
+     }
      if(previous && denied && observation && actor!==previous.actor){
        previous.evidence=clean((previous.evidence||'')+' '+part);
        continue;

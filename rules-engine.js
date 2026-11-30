@@ -135,15 +135,21 @@ export async function analyzeSituation({message,revision,history=[],eventDate,mo
   }catch(error){if(signal?.aborted)throw failure('cancelled');searchDelayed=true;}
  }
  const partial=analyzeLite({message:input,history:turns,corpus,note:selection.note,editionState:selection.state,eventDate:date,semanticByPart});
- let result=partial;
+ let result=partial, modelFailure;
  if(mode==='model'&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){
+  if(!activeBackend||activeBackend!==backend)throw failure('model_unavailable');
   try{
-   if(!activeBackend||activeBackend!==backend)throw failure('model_unavailable');
    result=await (backend==='webgpu'?generateGPU:generateLocal)({message:input,history:turns,corpus,evidence:partial,semanticByPart,signal});
+   validateResult(result,corpus);
+  }catch(error){
+   const code=error.code||error.message;
+   if(signal?.aborted||code==='cancelled')throw failure('cancelled');
+   modelFailure=['timeout','invalid_response'].includes(code)?code:'model_unavailable';
+   disposeModel();
+   result=partial;
   }
-  catch(error){throw failure(['timeout','cancelled','invalid_response'].includes(error.code||error.message)?(error.code||error.message):'model_unavailable');}
  }
  if(signal?.aborted)throw failure('cancelled');
  return {result:validateResult(result,corpus),revision,sourceRevision:corpus.revision,edition:corpus.edition,
-  semanticUsed:semanticByPart.size>0,searchDelayed,editionNote:(offline?'Связь с сайтом прервана. Разбор использует ранее загруженную редакцию. ':'')+(switched?'Разбор пересмотрен по другой редакции. ':'')+(selection.note||corpus.status),eventDate:date,modeUsed:result===partial?'lite':'model'};
+  modelFailure,semanticUsed:semanticByPart.size>0,searchDelayed,editionNote:(offline?'Связь с сайтом прервана. Разбор использует ранее загруженную редакцию. ':'')+(switched?'Разбор пересмотрен по другой редакции. ':'')+(selection.note||corpus.status),eventDate:date,modeUsed:result===partial?'lite':'model'};
 }

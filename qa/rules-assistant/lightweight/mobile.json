@@ -1,0 +1,38 @@
+{
+  "chromium": {
+    "version": "154.0.8037.57",
+    "host": "Linux",
+    "requestsAfterOpening": 3,
+    "external": 0,
+    "moduleMs": 82.90000000223517,
+    "firstMs": 49.79999999701977,
+    "medianMs": 0.6999999992549419,
+    "p95Ms": 1.3999999985098839,
+    "rows": 46,
+    "sampleLemmas": [
+      "по",
+      "рынок",
+      "таскать",
+      "сундук"
+    ],
+    "firstCandidate": "2.1"
+  },
+  "webkit": {
+    "version": "26.5",
+    "host": "Linux",
+    "requestsAfterOpening": 3,
+    "external": 0,
+    "moduleMs": 48,
+    "firstMs": 20,
+    "medianMs": 1,
+    "p95Ms": 2,
+    "rows": 46,
+    "sampleLemmas": [
+      "по",
+      "рынок",
+      "таскать",
+      "сундук"
+    ],
+    "firstCandidate": "2.1"
+  }
+}

@@ -1,5 +1,5 @@
-import {discoveryPrompt,selectionPrompt,parseDiscoveries} from './local-model-prompt.mjs?v=240e9b074551';
-import {GPU_MODEL_INFO, GPU_FILES, MODEL_URL, LIB_URL} from './gpu-model-files.mjs?v=240e9b074551';
+import {discover,selectionPrompt} from './local-model-prompt.mjs?v=26acd2a61b33';
+import {GPU_MODEL_INFO, GPU_FILES, MODEL_URL, LIB_URL} from './gpu-model-files.mjs?v=26acd2a61b33';
 let engine;
 const storage = globalThis.caches;
 const network = globalThis.fetch.bind(globalThis);
@@ -87,23 +87,23 @@ export function decodeSpec(entries) {
 }
 async function infer(job) {
   if (!engine) throw fail('not_ready');
-  const unknown=job.entries.filter(e=>e.open);
   async function complete(messages,grammar,max_tokens) {
     const result=await engine.chat.completions.create({messages,temperature:0,max_tokens,
       response_format:{type:'grammar',grammar:'root ::= '+grammar}});
     return String(result.choices[0]?.message?.content||'').trim();
   }
-  let discoveries=[];
-  if(unknown.length) {
-    const codes=Array.from({length:job.catalog.length+1},(_,i)=>'"'+String(i).padStart(3,'0')+'"').join(' | ');
-    const grammar=unknown.map(()=>'('+codes+')').join(' ');
-    discoveries=parseDiscoveries(job,unknown,await complete(discoveryPrompt(job,unknown),grammar,3*unknown.length+1));
+  const discoveries=await discover(job,(prompt,codes,count)=>{
+    const alternatives='('+codes.map(c=>'"'+c+'"').join(' | ')+')';
+    return complete(prompt,Array(count).fill(alternatives).join(' '),2*count+1);
+  });
+  const entries=job.entries.filter(e=>e.options.length),selections=[];
+  for(let i=0;i<entries.length;i+=2){
+    const chunk=entries.slice(i,i+2);
+    const digits=await complete(selectionPrompt(job,chunk),decodeSpec(chunk),2*chunk.length+1);
+    if (!/^\d+$/u.test(digits) || digits.length!==2*chunk.length) throw fail('invalid_response');
+    chunk.forEach((e,j)=>selections.push({index:e.index,choice:Number(digits[j*2])-1,kind:Number(digits[j*2+1])-1}));
   }
-  const entries=job.entries.filter(e=>e.options.length);
-  if(!entries.length)return {discoveries,selections:[]};
-  const digits=await complete(selectionPrompt(job,entries),decodeSpec(entries),2*entries.length+1);
-  if (!/^\d+$/u.test(digits) || digits.length!==2*entries.length) throw fail('invalid_response');
-  return {discoveries,selections:entries.map((e,i)=>({index:e.index,choice:Number(digits[2*i])-1,kind:Number(digits[2*i+1])-1}))};
+  return {discoveries,selections};
 }
 self.onmessage = async ({data}) => {
   const {id,type,job} = data;
