@@ -243,7 +243,9 @@
     if (!info) return;
     const size = info.sizeLabel || new Intl.NumberFormat('ru', {maximumFractionDigits: 1}).format(info.bytes / 1e6) + ' МБ';
     get('model-info').textContent = info.name + ' · загрузка ' + size + '. Файлы модели загружаются с ' +
-      info.host + '. Текст ситуации остаётся в браузере. Нажмите кнопку, если согласны загрузить эту модель.';
+      info.host + '. Текст ситуации остаётся в браузере. ' +
+      (chosenBackend() === 'webgpu' ? 'WebGPU доступен для предварительной проверки на вашем адаптере. ' : '') +
+      'Нажмите кнопку, если согласны загрузить эту модель.';
   }
   async function checkModel() {
     if (probe !== null) return;

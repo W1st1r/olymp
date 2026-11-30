@@ -4,3 +4,4 @@ docs/rules/runtime/*.mjs -text -diff
 docs/rules/runtime/*.wasm -text -diff
 docs/rules/runtime/licenses/* -text -diff
 docs/rules/gpu-runtime/web-llm-*.mjs -text -diff
+docs/rules/gpu-runtime/licenses/* -text -diff

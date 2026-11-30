@@ -1,0 +1,20 @@
+{
+  "dateUTC": "2026-11-30T15:06:41+00:00",
+  "chromium": "154.0.8037.57",
+  "swiftshader": true,
+  "softwareDiagnostic": true,
+  "appInferenceLimitSec": 90,
+  "diagnosticLimitSec": 300,
+  "mirror": true,
+  "device": {
+    "supported": true,
+    "adapter": "",
+    "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff"
+  },
+  "preparationMs": 78425,
+  "downloadCount": 12,
+  "status": "inference_failed",
+  "error": "Page.evaluate: Target page, context or browser has been closed",
+  "inferenceMs": 297987,
+  "withinAppLimit": false
+}

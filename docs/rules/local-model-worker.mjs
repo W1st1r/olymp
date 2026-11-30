@@ -1,5 +1,5 @@
-import { base, files, modelId, revision, MODEL_INFO } from './local-model-files.mjs?v=210d9b930983';
-import { generateAnswer } from './local-model-prompt.mjs?v=210d9b930983';
+import { base, files, modelId, revision, MODEL_INFO } from './local-model-files.mjs?v=d306dbc19cb9';
+import { generateAnswer } from './local-model-prompt.mjs?v=d306dbc19cb9';
 
 let generator;
 

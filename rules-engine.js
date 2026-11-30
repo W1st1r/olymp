@@ -30,6 +30,7 @@ export async function prepareModel(options={}) {
 const failure = code => Object.assign(new Error(code),{code});
 const assets = new URL('./',import.meta.url);
 const revisions = new Map();
+let lastManifest;
 const knownStates = new Set(['violation','possible','insufficient','allowed','no_rule']);
 const months = 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' ');
 export function dateInText(value) {
@@ -46,7 +47,11 @@ async function readStatic(path,signal) {
   const response=await fetch(new URL(path,assets),{signal,cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'});
   if(!response.ok)throw failure('rules_unavailable');
   return await response.json();
- } catch {throw failure(signal?.aborted?'cancelled':'rules_unavailable');}
+ } catch(cause) {
+  const err=failure(signal?.aborted?'cancelled':'rules_unavailable');
+  err.offline=cause instanceof TypeError;
+  throw err;
+ }
 }
 export function validateResult(result,corpus,permittedSanctions) {
  const rules=new Map(corpus.rules.map(v=>[v.id,v])), sanctions=new Map(corpus.sanctions.map(v=>[v.id,v]));
@@ -72,7 +77,12 @@ export async function analyzeSituation({message,revision,history=[],eventDate,mo
  if(typeof message!=='string'||!message.trim()||message.length>4000||!Array.isArray(history)||!['lite','model'].includes(mode))throw failure('invalid_request');
  if(history.length>=12)throw failure('dialog_limit');
  if(signal?.aborted)throw failure('cancelled');
- const manifest=await readStatic('ai/archive-manifest.json',signal);
+ let manifest,offline=false;
+ try{manifest=await readStatic('ai/archive-manifest.json',signal);}
+ catch(err){
+  if(err.code!=='rules_unavailable'||!err.offline||lastManifest?.current.revision!==revision||!revisions.has(revision))throw err;
+  manifest=lastManifest;offline=true;
+ }
  if(!manifest.current?.revision)throw failure('rules_unavailable');
  if(manifest.current.revision!==revision)throw failure('revision_changed');
  if(!revisions.has(revision)){
@@ -81,6 +91,7 @@ export async function analyzeSituation({message,revision,history=[],eventDate,mo
   if(!fresh.rules?.length||!fresh.sanctions?.length)throw failure('rules_unavailable');
   revisions.clear();revisions.set(revision,fresh);
  }
+ lastManifest=manifest;
  const previous=history.at(-1);
  const date=eventDate||dateInText(message)||previous?.eventDate||'';
  let selection;
@@ -121,5 +132,5 @@ export async function analyzeSituation({message,revision,history=[],eventDate,mo
  }
  if(signal?.aborted)throw failure('cancelled');
  return {result:validateResult(result,corpus,new Set(partial.sanctions.map(s=>s.id))),revision,sourceRevision:corpus.revision,edition:corpus.edition,
-  editionNote:(switched?'Разбор пересмотрен по другой редакции. ':'')+(selection.note||corpus.status),eventDate:date,modeUsed:result===partial?'lite':'model'};
+  editionNote:(offline?'Связь с сайтом прервана. Разбор использует ранее загруженную редакцию. ':'')+(switched?'Разбор пересмотрен по другой редакции. ':'')+(selection.note||corpus.status),eventDate:date,modeUsed:result===partial?'lite':'model'};
 }

@@ -75,3 +75,18 @@ test('a date-only correction reassesses the previous story using only citations 
  assert.ok(ep.sources.every(s=>s.url.includes('/archive/')));
  assert.match(past.editionNote,/пересмотрен/u);
 });
+
+test('losing the connection preserves a verified open edition; a new or changed edition still requires the site',async t=>{
+ let offline=false;
+ t.mock.method(globalThis,'fetch',async url=>{
+  if(offline)throw new TypeError('connection lost');
+  const path=new URL(url).pathname.slice(new URL('../../',import.meta.url).pathname.length);
+  return Response.json(JSON.parse(await readFile(new URL('../../docs/rules/'+path,import.meta.url))));
+ });
+ const online=await analyzeSituation(query);
+ offline=true;
+ const local=await analyzeSituation(query);
+ assert.deepEqual(local.result,online.result);
+ assert.match(local.editionNote,/ранее загруженную/u);
+ await assert.rejects(analyzeSituation({...query,revision:'other'}),code('rules_unavailable'));
+});

@@ -1,4 +1,4 @@
-import {GPU_MODEL_INFO, GPU_FILES, MODEL_URL, LIB_URL} from './gpu-model-files.mjs?v=210d9b930983';
+import {GPU_MODEL_INFO, GPU_FILES, MODEL_URL, LIB_URL} from './gpu-model-files.mjs?v=d306dbc19cb9';
 let engine;
 const storage = globalThis.caches;
 const network = globalThis.fetch.bind(globalThis);
