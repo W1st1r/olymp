@@ -1,0 +1,69 @@
+{
+  "selection": "In frozen first-look audit, independently select up to two previously unselected cases per V,P,Q,U,A,I sorted by ascending SHA256(caseId + grade + turn). Nine captured responses qualified. No examples were passed to the model developer.",
+  "reviewer": "Separate automated QA assistant, distinct from author of this audit set and from the evaluated Qwen. No independent human moderator review.",
+  "observations": [
+    {
+      "id": "A011",
+      "turn": 1,
+      "sampledFor": "V",
+      "assessment": "missed-action",
+      "note": "Прямое описание двух экземпляров и намеренного повторения получило ответ о нераспознанном действии."
+    },
+    {
+      "id": "A005",
+      "turn": 1,
+      "sampledFor": "V",
+      "assessment": "supported",
+      "note": "Для потока повторяющихся сообщений верно указаны основание и статус."
+    },
+    {
+      "id": "A022",
+      "turn": 1,
+      "sampledFor": "P",
+      "assessment": "irrelevant-allowed",
+      "note": "Разбор боя без определённой зоны ответил об отсутствии оскорбления по постороннему пункту."
+    },
+    {
+      "id": "A036",
+      "turn": 1,
+      "sampledFor": "P",
+      "assessment": "right-rule-wrong-actor",
+      "note": "Пункт о близких и уточнение площадки верны. Притяжательное местоимение попало в поле участника."
+    },
+    {
+      "id": "A007",
+      "turn": 1,
+      "sampledFor": "Q",
+      "assessment": "missing-possible-ground",
+      "note": "Неопределённость угрозы распознана, но применимый пункт и различие между игровой и реальной угрозой пропущены."
+    },
+    {
+      "id": "A009",
+      "turn": 1,
+      "sampledFor": "U",
+      "assessment": "supported",
+      "note": "Результат боя корректно отделён от признаков запрещённой программы."
+    },
+    {
+      "id": "A010",
+      "turn": 1,
+      "sampledFor": "A",
+      "assessment": "supported",
+      "note": "Разрешённый интерфейс корректно отделён от раскрытия скрытой информации."
+    },
+    {
+      "id": "A026",
+      "turn": 1,
+      "sampledFor": "A",
+      "assessment": "reasks-siege-phase",
+      "note": "Пункт об осаде найден. При описанной продолжающейся осаде помощник повторно спрашивает, активна ли фаза."
+    },
+    {
+      "id": "A032",
+      "turn": 1,
+      "sampledFor": "I",
+      "assessment": "supported",
+      "note": "Ответ об апелляции верно объясняет действие уже назначенной меры."
+    }
+  ]
+}

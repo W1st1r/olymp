@@ -1,0 +1,380 @@
+{
+  "candidate": "28de89c32ffa47da70db2d8acd348fde96182548",
+  "bundle": "9bb0666213f5",
+  "caseSelection": "Three prespecified mandatory stories, four utterances. Optional MiniLM+Qwen compared with the first standard Qwen results on the same users and history. Two ambiguous stories were also repeated in standard mode, generating three fresh answers.",
+  "method": "Separate one-tab Chromium runs after the standard two-tab test. Times include inference and validation, not setup. Latency between modes includes the change in concurrent load. Small comparison only.",
+  "runs": {
+    "combined": {
+      "ran": true,
+      "turns": [
+        {
+          "id": "D001",
+          "turn": 1,
+          "model": "local",
+          "computedEmbedding": true,
+          "modelFailure": null,
+          "embeddingUnavailable": false,
+          "elapsedMs": 13182,
+          "standardElapsedMs": 14292,
+          "sameActionAssessmentsAsFirstStandard": true,
+          "sameClarificationsAsFirstStandard": true
+        },
+        {
+          "id": "D006",
+          "turn": 1,
+          "model": "local",
+          "computedEmbedding": true,
+          "modelFailure": null,
+          "embeddingUnavailable": false,
+          "elapsedMs": 11428,
+          "standardElapsedMs": 12499,
+          "sameActionAssessmentsAsFirstStandard": true,
+          "sameClarificationsAsFirstStandard": true
+        },
+        {
+          "id": "D008",
+          "turn": 1,
+          "model": "local",
+          "computedEmbedding": true,
+          "modelFailure": null,
+          "embeddingUnavailable": false,
+          "elapsedMs": 22080,
+          "standardElapsedMs": 22659,
+          "sameActionAssessmentsAsFirstStandard": true,
+          "sameClarificationsAsFirstStandard": true
+        },
+        {
+          "id": "D008",
+          "turn": 2,
+          "model": "local",
+          "computedEmbedding": true,
+          "modelFailure": null,
+          "embeddingUnavailable": false,
+          "elapsedMs": 21540,
+          "standardElapsedMs": 23037,
+          "sameActionAssessmentsAsFirstStandard": true,
+          "sameClarificationsAsFirstStandard": true
+        }
+      ],
+      "measuredSummary": {
+        "allTurns": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 1,
+          "total": 1,
+          "pct": 100
+        },
+        "primaryClauses": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "detection": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 13,
+          "total": 13,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 1,
+          "total": 1,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 0,
+        "insufficientForAKnownViolation": 0,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "medianMs": 13182,
+        "p95Ms": 22080,
+        "timedAnswers": 4,
+        "timedAttempts": 4,
+        "p95AttemptMs": 22080
+      },
+      "referenceStandardSameTurns": {
+        "allTurns": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 1,
+          "total": 1,
+          "pct": 100
+        },
+        "primaryClauses": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "detection": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 13,
+          "total": 13,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 1,
+          "total": 1,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 0,
+        "insufficientForAKnownViolation": 0,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "medianMs": 14292,
+        "p95Ms": 23037,
+        "timedAnswers": 4,
+        "timedAttempts": 4,
+        "p95AttemptMs": 23037
+      },
+      "browserVersion": "154.0.8037.57",
+      "modelOrEncoder": [
+        {
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "model": {
+            "name": "Qwen2.5-0.5B-Instruct",
+            "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+            "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+            "embed": "Multilingual MiniLM-L12-v2",
+            "embedRevision": "2c4055b12046f11709e9df2c122e59ffbdc2f900"
+          },
+          "ms": 26487
+        }
+      ],
+      "privacyFilterDuringInference": [],
+      "loadedCodeChanged": [],
+      "errors": 0,
+      "originalCaptureSHA256": "40342ab0ab4285157685fea1a5a71d76c5129b253198ddf74407f4be6bca6009",
+      "captureFile": "v2-gold-qualification-combined-captures.json.gz"
+    },
+    "repeat": {
+      "ran": true,
+      "turns": [
+        {
+          "id": "D006",
+          "turn": 1,
+          "model": "local",
+          "computedEmbedding": false,
+          "modelFailure": null,
+          "embeddingUnavailable": false,
+          "elapsedMs": 13583,
+          "standardElapsedMs": 12499,
+          "sameActionAssessmentsAsFirstStandard": true,
+          "sameClarificationsAsFirstStandard": true
+        },
+        {
+          "id": "D008",
+          "turn": 1,
+          "model": "local",
+          "computedEmbedding": false,
+          "modelFailure": null,
+          "embeddingUnavailable": false,
+          "elapsedMs": 22832,
+          "standardElapsedMs": 22659,
+          "sameActionAssessmentsAsFirstStandard": true,
+          "sameClarificationsAsFirstStandard": true
+        },
+        {
+          "id": "D008",
+          "turn": 2,
+          "model": "local",
+          "computedEmbedding": false,
+          "modelFailure": null,
+          "embeddingUnavailable": false,
+          "elapsedMs": 24588,
+          "standardElapsedMs": 23037,
+          "sameActionAssessmentsAsFirstStandard": true,
+          "sameClarificationsAsFirstStandard": true
+        }
+      ],
+      "measuredSummary": {
+        "allTurns": {
+          "correct": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "primaryClauses": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "detection": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "citations": {
+          "correct": 11,
+          "total": 11,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "quotations": {
+          "correct": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 0,
+        "insufficientForAKnownViolation": 0,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "medianMs": 22832,
+        "p95Ms": 24588,
+        "timedAnswers": 3,
+        "timedAttempts": 3,
+        "p95AttemptMs": 24588
+      },
+      "referenceStandardSameTurns": {
+        "allTurns": {
+          "correct": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "primaryClauses": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "detection": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "citations": {
+          "correct": 11,
+          "total": 11,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "quotations": {
+          "correct": 3,
+          "total": 3,
+          "pct": 100
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 0,
+        "insufficientForAKnownViolation": 0,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 2,
+          "total": 2,
+          "pct": 100
+        },
+        "medianMs": 22659,
+        "p95Ms": 23037,
+        "timedAnswers": 3,
+        "timedAttempts": 3,
+        "p95AttemptMs": 23037
+      },
+      "browserVersion": "154.0.8037.57",
+      "modelOrEncoder": [
+        {
+          "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+          "model": {
+            "name": "Qwen2.5-0.5B-Instruct",
+            "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+            "revision": "22942cb7d7ba4cc81bb4673549ca4d4614469b5e",
+            "embed": null,
+            "embedRevision": null
+          },
+          "ms": 5359
+        }
+      ],
+      "privacyFilterDuringInference": [],
+      "loadedCodeChanged": [],
+      "errors": 0,
+      "originalCaptureSHA256": "1cacb735c4957691d157ba46c408475250bcd7dfe9ce9366477da09eeb93c1df",
+      "captureFile": "v2-gold-qualification-repeat-captures.json.gz"
+    }
+  }
+}
