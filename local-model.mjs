@@ -2,7 +2,7 @@ import { MODEL_INFO } from './local-model-files.mjs';
 import { applyAnswer, prepareJob } from './local-model-prompt.mjs';
 
 export { MODEL_INFO };
-let worker, pending, ready = false;
+let worker, pending, readyInfo;
 let sequence = 0;
 const error = code => Object.assign(new Error(code), {code});
 
@@ -13,14 +13,14 @@ const simdProbe = Uint8Array.from([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0
 export function canUseModel() {
   if (globalThis.navigator?.deviceMemory && navigator.deviceMemory <= 2) return false;
   return !!(globalThis.isSecureContext && typeof Worker === 'function' && globalThis.crypto?.subtle &&
-    typeof WebAssembly !== 'undefined' && WebAssembly.validate(simdProbe) && 'caches' in globalThis && typeof ReadableStream !== 'undefined');
+    typeof WebAssembly !== 'undefined' && WebAssembly.validate(simdProbe) && typeof ReadableStream !== 'undefined');
 }
 
 export function disposeLocal() {
   if (pending) pending.finish(error('cancelled'));
   worker?.terminate();
   worker = null;
-  ready = false;
+  readyInfo = null;
 }
 
 export async function clearLocalCache() {
@@ -68,14 +68,14 @@ function task(type,job,{onProgress,signal}={}) {
 export async function prepareLocal({consent=false,onProgress,signal}={}) {
   if (!consent) throw error('consent_required');
   if (!canUseModel()) throw error('unsupported');
-  if (ready) return MODEL_INFO;
-  await task('prepare',null,{onProgress,signal});
-  ready = true;
-  return MODEL_INFO;
+  if (readyInfo) return readyInfo;
+  const result = await task('prepare',null,{onProgress,signal});
+  readyInfo = result.sessionOnly ? Object.freeze({...MODEL_INFO,sessionOnly:true}) : MODEL_INFO;
+  return readyInfo;
 }
 
 export async function generateLocal({message,history,corpus,evidence,signal,onProgress}) {
-  if (!ready) throw error('not_ready');
+  if (!readyInfo) throw error('not_ready');
   const job = prepareJob({message,history,corpus,evidence});
   // Return the same object so the interface identifies a rules-only result.
   if (!job.entries.length) return evidence;

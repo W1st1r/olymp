@@ -1,6 +1,6 @@
 // Index the selected edition only. Evidence from one edition never enters another index.
-import {socialTerms} from './rules-social.mjs?v=d306dbc19cb9';
-import {worldTerms} from './rules-world.mjs?v=d306dbc19cb9';
+import {socialTerms} from './rules-social.mjs?v=74535af10b06';
+import {worldTerms} from './rules-world.mjs?v=74535af10b06';
 
 export const normalize = value => value.normalize('NFKC').toLocaleLowerCase('ru').replaceAll('ё', 'е');
 const stop = new Set(('а бы был была было были в во вот вы где да даже для до его ее ей или им их как какая какой мне меня ли мой мы на нам наш не ни но о об он она они от по под при про сам с со так там то того тоже только тут ты у уже что чтобы это этот я игрок игрока игроки правило правила пункт есть если это можно нарушение нарушил ситуация').split(' '));

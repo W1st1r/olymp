@@ -1,25 +1,23 @@
-import { base, files, modelId, revision, MODEL_INFO } from './local-model-files.mjs';
+import { base, files, modelId, revision } from './local-model-files.mjs';
+import { openModelCache } from './local-model-cache.mjs';
 import { generateAnswer } from './local-model-prompt.mjs';
 
 let generator;
+let sessionOnly = false;
 
 function progress(id, phase, loaded, total) { self.postMessage({id, phase, loaded, total}); }
 
-async function obtainAssets(id) {
-  const cache = await caches.open(MODEL_INFO.cacheKey);
+async function obtainAssets(id,cache) {
   const total = files.reduce((n,row) => n + row[1],0);
   let loaded = 0;
   for (const [name,size,expected] of files) {
     const url = base + name;
     const cached = await cache.match(url);
-    if (cached?.headers.get('X-OLYMP-SHA256') === expected &&
-        cached.headers.get('Content-Length') === String(size)) {
+    if (cached) {
       loaded += size;
       progress(id, 'loading', loaded, total);
       continue;
     }
-    const estimate = await navigator.storage?.estimate?.();
-    if (estimate?.quota && estimate.quota - estimate.usage < size) throw new Error('storage');
     const response = await fetch(url, {credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store'});
     if (!response.ok || !response.body) throw new Error('download');
     const data = new Uint8Array(size);
@@ -43,17 +41,12 @@ async function obtainAssets(id) {
     progress(id, 'verifying', loaded + size, total);
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',data));
     if (Array.from(digest, x => x.toString(16).padStart(2,'0')).join('') !== expected) throw new Error('integrity');
-    const headers = {'Content-Length':String(size),'X-OLYMP-SHA256':expected,'Content-Type':'application/octet-stream'};
-    await cache.put(url, new Response(data, {headers}));
+    await cache.putVerified(url,data,expected);
     loaded += size;
   }
-  return cache;
 }
 
-async function prepare(id) {
-  if (generator) return;
-  const cache = await obtainAssets(id);
-  progress(id,'starting',0,0);
+async function startGenerator(cache) {
   const { env, pipeline } = await import('./runtime/transformers.min.js');
   Object.assign(env, {allowLocalModels:false, allowRemoteModels:true, useCustomCache:true,
     useBrowserCache:false, useFSCache:false});
@@ -88,13 +81,28 @@ async function prepare(id) {
   }
 }
 
+async function prepare(id) {
+  if (!generator) {
+    const cache = await openModelCache();
+    try {
+      await obtainAssets(id,cache);
+      progress(id,'starting',0,0);
+      await startGenerator(cache);
+      sessionOnly = cache.sessionOnly;
+    } finally {
+      cache.releaseStaging();
+    }
+  }
+  return {sessionOnly};
+}
+
 let busy = false;
 self.onmessage = async ({data}) => {
   const {id, task} = data;
   if (busy) { self.postMessage({id,error:'busy'}); return; }
   busy = true;
   try {
-    if (task === 'prepare') { await prepare(id); self.postMessage({id,ok:true}); }
+    if (task === 'prepare') { self.postMessage({id,ok:true,result:await prepare(id)}); }
     else if (task === 'generate' && generator) {
       const result = await generateAnswer(generator,data.job);
       self.postMessage({id,ok:true,result});

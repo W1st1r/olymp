@@ -298,7 +298,7 @@
     feedback.textContent = 'Загружаем локальную модель…';
     try {
       const api = await engine();
-      await api.prepareModel({backend,consent:true,signal:controller.signal, onProgress:progress => {
+      const prepared = await api.prepareModel({backend,consent:true,signal:controller.signal, onProgress:progress => {
         if (download !== controller || controller.signal.aborted) return;
         if (Number.isFinite(progress?.loaded) && progress.total > 0) {
           const mb = n => new Intl.NumberFormat('ru',{maximumFractionDigits:1}).format(n / 1e6);
@@ -309,7 +309,9 @@
       }});
       if (!controller.signal.aborted) {
         selectMode('model', backend);
-        feedback.textContent = 'Модель готова. Следующий разбор будет выполнен на этом устройстве.';
+        feedback.textContent = prepared?.sessionOnly
+          ? 'Модель готова для этой вкладки. Браузер ограничил кеш: при новом входе файлы могут потребовать повторной загрузки.'
+          : 'Модель готова. Следующий разбор будет выполнен на этом устройстве.';
       }
     } catch {
       feedback.textContent = controller.signal.aborted
