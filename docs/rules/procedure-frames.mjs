@@ -1,4 +1,4 @@
-import {procedureSlots,administrativeSlots} from './procedure-slots.mjs?v=fe91946eefff';
+import {procedureSlots,administrativeSlots} from './procedure-slots.mjs?v=9bb0666213f5';
 // Recognize roles, requested benefits, message recipients and time windows before
 // evaluating an edition-reviewed clause. Topic retrieval never establishes guilt.
 const allowed = (why, related=[])=>({status:'allowed',why,related,sanctions:false});

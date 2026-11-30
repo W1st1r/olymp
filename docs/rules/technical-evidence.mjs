@@ -35,7 +35,7 @@ function mentions(items,pattern,{noun=false}={}){
   const before=item.text.slice(0,m.index), after=item.text.slice(m.index+m[0].length);
   const context=before.split(/[,;:]|\s+(?:но|зато|а затем)\s+/u).at(-1);
   const denied=/(?:^|\s)(?:не (?:стал[аи]? |пытал[а-я]* |собирал[а-я]* |смог[аи]? |успел[аи]? )?|никогда не |ни разу не )$/u.test(context) ||
-   /(?:^|\s)не [а-я-]+(?:\s+(?:их|его|ее))?\s+(?:или|либо|и|ни)\s+$/u.test(context) ||
+   pattern===action && /(?:^|\s)не [а-я-]+(?:\s+(?:их|его|ее))?\s+(?:или|либо|ни)\s+$/u.test(context) ||
    noun && (/(?:^|\s)(?:без|никак[а-я]*|нет|ни)(?:\s+[а-я-]+){0,3}\s+$/u.test(context) ||
    /не (?:использ[а-я]*|включ[а-я]*|примен[а-я]*|был[а-я]*|запуска[а-я]*|устанавлива[а-я]*)(?:\s+[а-я-]+){0,3}\s+$/u.test(context) ||
    /^[а-я-]*\s+(?:у (?:меня|него|нее) )?(?:никогда |вообще )?(?:нет|не (?:было|включ[а-я]*|использ[а-я]*|работал|примен[а-я]*|запуска[а-я]*))/u.test(after));
@@ -117,6 +117,11 @@ function duplicateFacts(text,items,assessment) {
   return allowed('Из рассказа следует, что об ошибочном происхождении участник узнал уже после совершённого действия. Сознательное использование копий в тот момент по описанию не установлено.');
  if(positiveKnowledge.some(k=>uses.some(a=>!sameParty(a,k)))&&!spent)
   return unclear('Знание одного участника нельзя переносить на другого. Сам факт дальнейшей передачи не доказывает, что получатель или продавец знал об ошибке.','Знал ли о происхождении именно тот, кто использовал или передал копию?');
+ // A disclosed explanation establishes the order, even if the speaker
+ // does not say which detail was disclosed. Only ask for that missing fact.
+ const priorExplanation=uses.some(a=>/(?:после (?:того,? как|предупреждения|объяснения)|затем|потом)[^.!?;]{0,75}(?:объяснил|разъяснил|предупредил|рассказал)|после (?:предупреждения|объяснения)/u.test(text.slice(0,a.index)));
+ if(priorExplanation && !spent)
+  return unclear('До действия участник уже получил объяснение. Для оценки по пункту 3.4 важен его предмет.','В объяснении говорилось, что предмет появился из-за ошибки?');
  if(uses.length && !spent && (assessment?.status!=='allowed'||positiveKnowledge.length||uncertainty.test(text)))
   return unclear('Действие с копиями уже описано. Для пункта 3.4 важно, знал ли именно этот участник об ошибочном происхождении в тот момент.','Когда участник узнал о происхождении копий — до этого действия или после него?');
  if(stoppedWork && !uses.length && accident && (!reported||!privateReport.test(text)))

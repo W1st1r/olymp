@@ -1,17 +1,17 @@
 // Lightweight, auditable interpretation. Retrieval alone never establishes an offence.
-import {verifyMaterialFacts} from './material-facts.mjs?v=fe91946eefff';
-import {verifyTechnicalFacts} from './technical-evidence.mjs?v=fe91946eefff';
-import {groundedExample} from './rules-precedent.mjs?v=fe91946eefff';
-import {normalize, searchRules} from './rules-search.mjs?v=fe91946eefff';
-import {assessSocial} from './rules-social.mjs?v=fe91946eefff';
-import {assessWorld} from './rules-world.mjs?v=fe91946eefff';
-import {readFrame} from './rules-language.mjs?v=fe91946eefff';
-import {qualifyWorldFrame} from './world-frames.mjs?v=fe91946eefff';
-import {qualifyProcedureFrame} from './procedure-frames.mjs?v=fe91946eefff';
-import {clauseRoles} from './clause-roles.mjs?v=fe91946eefff';
-import {qualifyFrame} from './rules-qualification.mjs?v=fe91946eefff';
-import {followupAnswer} from './rules-followup.mjs?v=fe91946eefff';
-import {splitDialogue} from './rules-dialog.mjs?v=fe91946eefff';
+import {verifyMaterialFacts} from './material-facts.mjs?v=9bb0666213f5';
+import {verifyTechnicalFacts} from './technical-evidence.mjs?v=9bb0666213f5';
+import {groundedExample} from './rules-precedent.mjs?v=9bb0666213f5';
+import {normalize, searchRules} from './rules-search.mjs?v=9bb0666213f5';
+import {assessSocial} from './rules-social.mjs?v=9bb0666213f5';
+import {assessWorld} from './rules-world.mjs?v=9bb0666213f5';
+import {readFrame} from './rules-language.mjs?v=9bb0666213f5';
+import {qualifyWorldFrame} from './world-frames.mjs?v=9bb0666213f5';
+import {qualifyProcedureFrame} from './procedure-frames.mjs?v=9bb0666213f5';
+import {clauseRoles} from './clause-roles.mjs?v=9bb0666213f5';
+import {qualifyFrame} from './rules-qualification.mjs?v=9bb0666213f5';
+import {followupAnswer} from './rules-followup.mjs?v=9bb0666213f5';
+import {splitDialogue} from './rules-dialog.mjs?v=9bb0666213f5';
 
 const source = ({id,number,title,text,url,ruleIds}) => ({id,number,title,text,url,...(ruleIds ? {ruleIds} : {})});
 const clean = s => s.replace(/\s+/gu,' ').trim();

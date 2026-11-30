@@ -1,7 +1,7 @@
-import {speechRoles} from './rules-utterance.mjs?v=fe91946eefff';
-import {worldTopics} from './world-frames.mjs?v=fe91946eefff';
-import {clauseRoles} from './clause-roles.mjs?v=fe91946eefff';
-import {procedureTopics} from './procedure-frames.mjs?v=fe91946eefff';
+import {speechRoles} from './rules-utterance.mjs?v=9bb0666213f5';
+import {worldTopics} from './world-frames.mjs?v=9bb0666213f5';
+import {clauseRoles} from './clause-roles.mjs?v=9bb0666213f5';
+import {procedureTopics} from './procedure-frames.mjs?v=9bb0666213f5';
 // The surface text remains available for attribution and display. This normal form
 // is used only for analysis: usernames, quotations and evidence are never rewritten.
 const letters = {a:'а',b:'в',c:'с',e:'е',h:'н',k:'к',m:'м',o:'о',p:'р',t:'т',x:'х',y:'у',0:'о',3:'з',4:'ч','@':'а'};

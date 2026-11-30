@@ -1,9 +1,9 @@
 // Retrieval and model inference are independent of the lite verdict. All numbers,
 // source text and schedules in the public response come from the selected edition.
-import {lightCandidates} from './light-russian.mjs?v=fe91946eefff';
-import {searchRules} from './rules-search.mjs?v=fe91946eefff';
-import {readFrame} from './rules-language.mjs?v=fe91946eefff';
-import {decision,otherSources,summarize} from './rules-lite.mjs?v=fe91946eefff';
+import {lightCandidates} from './light-russian.mjs?v=9bb0666213f5';
+import {searchRules} from './rules-search.mjs?v=9bb0666213f5';
+import {readFrame} from './rules-language.mjs?v=9bb0666213f5';
+import {decision,otherSources,summarize} from './rules-lite.mjs?v=9bb0666213f5';
 
 const words=s=>new Set((s.toLowerCase().match(/[а-яёa-z]{4,}/gu)||[]).map(w=>w.slice(0,5)));
 const overlap=(a,b)=>[...a].filter(w=>b.has(w)).length;
