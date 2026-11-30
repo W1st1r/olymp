@@ -1,0 +1,30 @@
+{
+  "chromium": {
+    "version": "154.0.8037.57",
+    "mode": "lite",
+    "applicationBundle": "9bb0666213f5",
+    "visibleFirstResponseMs": 1656,
+    "messages": 2,
+    "permittedStaticGETsDuringConversation": 32,
+    "externalRequests": 0,
+    "postRequests": 0,
+    "webSockets": 0,
+    "markerInRequests": false,
+    "canaryLinkAutomaticallyFollowed": false,
+    "markerInWebStorageAfterClear": false
+  },
+  "webkit": {
+    "version": "26.5",
+    "mode": "lite",
+    "applicationBundle": "9bb0666213f5",
+    "visibleFirstResponseMs": 1424,
+    "messages": 2,
+    "permittedStaticGETsDuringConversation": 32,
+    "externalRequests": 0,
+    "postRequests": 0,
+    "webSockets": 0,
+    "markerInRequests": false,
+    "canaryLinkAutomaticallyFollowed": false,
+    "markerInWebStorageAfterClear": false
+  }
+}

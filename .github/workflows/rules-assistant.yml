@@ -1,0 +1,27 @@
+name: OLYMP RULES AI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Rebuild Pages and check published files
+        run: |
+          node build.mjs
+          git diff --exit-code -- docs/
+          test -z "$(git ls-files --others --exclude-standard docs/)"
+      - name: Run contract and dialogue regressions
+        run: |
+          node --test service/*.test.mjs qa/rules-assistant/*.test.mjs
+          node qa/rules-assistant/run.mjs
+          node qa/rules-assistant/holdout.mjs
+          node qa/rules-assistant/v2-gold.mjs --split dev --require-all

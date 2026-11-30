@@ -1,0 +1,58 @@
+{
+  "corpus": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff",
+  "iterations": "All first turns in v2-gold-dev with at least one expected rule, no development acceptance grades or held-out data",
+  "lexicalAndFrames": {
+    "rank1": 133,
+    "top8": 136,
+    "queries": 136,
+    "mrrAt8": 0.989,
+    "foundEpisodes": 144,
+    "requiredEpisodes": 144
+  },
+  "encoders": {
+    "Xenova/multilingual-e5-small": {
+      "denseOnly": {
+        "rank1": 69,
+        "top8": 118,
+        "queries": 136,
+        "mrrAt8": 0.6305,
+        "foundEpisodes": 124,
+        "requiredEpisodes": 144
+      },
+      "hybrid": {
+        "rank1": 134,
+        "top8": 136,
+        "queries": 136,
+        "mrrAt8": 0.9926,
+        "foundEpisodes": 144,
+        "requiredEpisodes": 144
+      },
+      "measuredBrowser": "chromium",
+      "medianSeconds": 0.041,
+      "maximumSeconds": 0.513,
+      "externalRequestsDuringInference": 0
+    },
+    "Xenova/paraphrase-multilingual-MiniLM-L12-v2": {
+      "denseOnly": {
+        "rank1": 71,
+        "top8": 123,
+        "queries": 136,
+        "mrrAt8": 0.6636,
+        "foundEpisodes": 127,
+        "requiredEpisodes": 144
+      },
+      "hybrid": {
+        "rank1": 133,
+        "top8": 136,
+        "queries": 136,
+        "mrrAt8": 0.989,
+        "foundEpisodes": 144,
+        "requiredEpisodes": 144
+      },
+      "measuredBrowser": "chromium",
+      "medianSeconds": 0.041,
+      "maximumSeconds": 0.438,
+      "externalRequestsDuringInference": 0
+    }
+  }
+}

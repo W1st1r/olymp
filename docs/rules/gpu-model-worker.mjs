@@ -1,4 +1,5 @@
-import {GPU_MODEL_INFO, GPU_FILES, MODEL_URL, LIB_URL} from './gpu-model-files.mjs?v=74535af10b06';
+import {discover,selectionPrompt} from './local-model-prompt.mjs?v=9bb0666213f5';
+import {GPU_MODEL_INFO, GPU_FILES, MODEL_URL, LIB_URL} from './gpu-model-files.mjs?v=9bb0666213f5';
 let engine;
 const storage = globalThis.caches;
 const network = globalThis.fetch.bind(globalThis);
@@ -82,26 +83,27 @@ async function initialize(id) {
 
 // EBNF from finite published candidates constrains the decoder. Validate its answer again before rendering.
 export function decodeSpec(entries) {
-  return entries.map(entry => '[1-'+entry.options.length+'] [0-3]').join(' ');
+  return entries.map(entry => '[1-'+entry.options.length+'] [1-4]').join(' ');
 }
 async function infer(job) {
   if (!engine) throw fail('not_ready');
-  // Keep auxiliary reasoning local to evidence selection; the existing pointed questions
-  // remain attached to the same participants. Short prompts reduce GPU prefill cost.
-  const system = 'Выбери выдержку для каждого эпизода. Две цифры: номер выдержки, затем 0 факт / 1 догадка / 2 цитата / 3 отрицание.';
-  const payload = job.entries.map(e=>e.actor+' — '+e.action+'\n'+e.options.map((o,i)=>(i+1)+'. '+o.passage.slice(0,140)).join('\n')).join('\n\n');
-  const context = [...job.previous.slice(-1).map(t=>t.slice(0,180)),
-    ...(job.entries.some(e=>job.message.includes(e.action)) ? [] : [job.message.slice(0,360)])];
-  const grammar = 'root ::= '+decodeSpec(job.entries);
-  const completion = await engine.chat.completions.create({
-    messages:[{role:'system',content:system},{role:'user',content:[...context,payload].join('\n\n')}],
-    temperature:0, max_tokens:2*job.entries.length+1,
-    response_format:{type:'grammar',grammar}
+  async function complete(messages,grammar,max_tokens) {
+    const result=await engine.chat.completions.create({messages,temperature:0,max_tokens,
+      response_format:{type:'grammar',grammar:'root ::= '+grammar}});
+    return String(result.choices[0]?.message?.content||'').trim();
+  }
+  const discoveries=await discover(job,(prompt,codes,count)=>{
+    const alternatives='('+codes.map(c=>'"'+c+'"').join(' | ')+')';
+    return complete(prompt,Array(count).fill(alternatives).join(' '),2*count+1);
   });
-  const digits = String(completion.choices[0]?.message?.content||'').trim();
-  if (!/^\d+$/.test(digits) || digits.length!==2*job.entries.length) throw fail('invalid_response');
-  const selections = job.entries.map((e,i)=>({index:e.index,choice:Number(digits[2*i])-1,kind:Number(digits[2*i+1])}));
-  return {selections,question:''};
+  const entries=job.entries.filter(e=>e.options.length),selections=[];
+  for(let i=0;i<entries.length;i+=2){
+    const chunk=entries.slice(i,i+2);
+    const digits=await complete(selectionPrompt(job,chunk),decodeSpec(chunk),2*chunk.length+1);
+    if (!/^\d+$/u.test(digits) || digits.length!==2*chunk.length) throw fail('invalid_response');
+    chunk.forEach((e,j)=>selections.push({index:e.index,choice:Number(digits[j*2])-1,kind:Number(digits[j*2+1])-1}));
+  }
+  return {discoveries,selections};
 }
 self.onmessage = async ({data}) => {
   const {id,type,job} = data;

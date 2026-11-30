@@ -1,0 +1,189 @@
+{
+  "capturedAt": "2026-11-30T20:58:49.781992+00:00",
+  "target": "built GitHub Pages site, served on loopback",
+  "browsers": {
+    "chromium": {
+      "version": "154.0.8037.57",
+      "inferenceFailureInjection": [
+        {
+          "injectedWorkerResult": "unavailable",
+          "fallbackDisplayed": true,
+          "firstResponseMs": 574,
+          "turnsAfterFollowup": 2,
+          "externalRequests": 0,
+          "realModelInference": false
+        },
+        {
+          "injectedWorkerResult": "invalid_response",
+          "fallbackDisplayed": true,
+          "firstResponseMs": 437,
+          "turnsAfterFollowup": 2,
+          "externalRequests": 0,
+          "realModelInference": false
+        }
+      ],
+      "chat": [
+        {
+          "size": "desktop",
+          "viewportCSS": {
+            "width": 1360,
+            "height": 960
+          },
+          "firstRoundTripMs": 422,
+          "followupMs": 133,
+          "inconclusiveTextColor": "rgb(215, 203, 216)",
+          "externalRequests": 0,
+          "checks": [
+            "opt-in and disclosed size",
+            "owner example + linked three-step schedule",
+            "active edition state",
+            "clause navigation and return",
+            "copy control and editable draft",
+            "scope clarification",
+            "neutral uncertainty",
+            "four separately grounded actions",
+            "history reset",
+            "layout and focus"
+          ]
+        },
+        {
+          "size": "phone",
+          "viewportCSS": {
+            "width": 390,
+            "height": 844
+          },
+          "firstRoundTripMs": 219,
+          "followupMs": 200,
+          "inconclusiveTextColor": "rgb(215, 203, 216)",
+          "externalRequests": 0,
+          "checks": [
+            "opt-in and disclosed size",
+            "owner example + linked three-step schedule",
+            "active edition state",
+            "clause navigation and return",
+            "copy control and editable draft",
+            "scope clarification",
+            "neutral uncertainty",
+            "four separately grounded actions",
+            "history reset",
+            "layout and focus"
+          ]
+        }
+      ],
+      "failures": {
+        "checks": [
+          "missing clause corpus -> error",
+          "single retry success",
+          "slow model request after consent",
+          "cancel and reset worker",
+          "broken download -> retryable error",
+          "simulated worker allocation error",
+          "working lite after failure",
+          "simulated 1 GB device -> disabled model and working lite"
+        ],
+        "networkFailureInjections": [
+          "503 on corpus.json",
+          "pause static model GET",
+          "abort model GET"
+        ],
+        "simulatedMemorySignalGB": 1,
+        "workerAllocationFailureSimulated": true,
+        "modelRequestsAfterExplicitConsent": 2
+      },
+      "throttledChromium": {
+        "slowdown": 4,
+        "ownerRoundTripMs": 2200,
+        "fourEpisodesRoundTripMs": 391
+      },
+      "liteEngineLatencyMs": {
+        "coldMs": 146,
+        "warmMs": 12.5,
+        "longChars": 3369,
+        "longMs": 30.5,
+        "simultaneousMs": [
+          80.8,
+          55.3,
+          30.4,
+          76.7
+        ]
+      }
+    },
+    "webkit": {
+      "version": "26.5",
+      "inferenceFailureInjection": [
+        {
+          "injectedWorkerResult": "timeout",
+          "fallbackDisplayed": true,
+          "firstResponseMs": 427,
+          "turnsAfterFollowup": 2,
+          "externalRequests": 0,
+          "realModelInference": false
+        }
+      ],
+      "chat": [
+        {
+          "size": "phone",
+          "viewportCSS": {
+            "width": 390,
+            "height": 844
+          },
+          "firstRoundTripMs": 325,
+          "followupMs": 199,
+          "inconclusiveTextColor": "rgb(215, 203, 216)",
+          "externalRequests": 0,
+          "checks": [
+            "opt-in and disclosed size",
+            "owner example + linked three-step schedule",
+            "active edition state",
+            "clause navigation and return",
+            "copy control and editable draft",
+            "scope clarification",
+            "neutral uncertainty",
+            "four separately grounded actions",
+            "history reset",
+            "layout and focus"
+          ]
+        },
+        {
+          "size": "tablet",
+          "viewportCSS": {
+            "width": 820,
+            "height": 1060
+          },
+          "firstRoundTripMs": 334,
+          "followupMs": 300,
+          "inconclusiveTextColor": "rgb(215, 203, 216)",
+          "externalRequests": 0,
+          "checks": [
+            "opt-in and disclosed size",
+            "owner example + linked three-step schedule",
+            "active edition state",
+            "clause navigation and return",
+            "copy control and editable draft",
+            "scope clarification",
+            "neutral uncertainty",
+            "four separately grounded actions",
+            "history reset",
+            "layout and focus"
+          ]
+        }
+      ],
+      "failures": null,
+      "throttledChromium": null,
+      "liteEngineLatencyMs": {
+        "coldMs": 83,
+        "warmMs": 15,
+        "longChars": 3369,
+        "longMs": 42,
+        "simultaneousMs": [
+          12,
+          41,
+          48,
+          84
+        ]
+      }
+    }
+  },
+  "devices": "emulated viewports; no physical iPhone or iPad",
+  "bundle": "9bb0666213f5"
+}

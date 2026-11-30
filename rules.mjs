@@ -26,13 +26,18 @@ function assistantPanel(config) {
    <span class="ra-star" aria-hidden="true">✦</span><span class="ra-entry-copy"><strong>Описать ситуацию</strong><small>Расскажите, что произошло. Поможем разобраться по правилам OLYMP.</small></span><span class="ra-chevron" aria-hidden="true"></span>
   </button>
   <div class="ra-panel" id="ra-panel" hidden>
-   <div class="ra-heading"><div><p class="ra-name">OLYMP RULES AI</p><h2>Разбор ситуации</h2></div><button type="button" class="ra-link" id="ra-new" hidden>Новая ситуация</button></div>
+   <div class="ra-heading"><div><p class="ra-name">OLYMP RULES AI 2.0 · Предварительная версия</p><h2>Разбор ситуации</h2></div><button type="button" class="ra-link" id="ra-new" hidden>Новая ситуация</button></div>
    <details class="ra-mode" id="ra-modes"><summary>Режим разбора · <strong id="ra-mode">Быстрый разбор</strong></summary>
-    <p>Быстрый разбор находит пункты и проверяет условия. Локальная модель дополнительно анализирует свободный текст на вашем устройстве.</p>
+    <p>Для быстрого разбора сайт загружает словарь и поисковые данные (1,9 МБ до сжатия). Умный разбор использует локальную модель для выбора статей и цитат. На 209 контрольных репликах оба режима одинаково часто находили нужные статьи.</p>
     <div id="ra-device-choice" hidden><label for="ra-backend">Вариант локальной модели</label><select id="ra-backend" aria-describedby="ra-model-info"><option value="wasm">WebAssembly · Transformers.js</option><option value="webgpu">WebGPU · WebLLM</option></select></div>
-    <p id="ra-model-info" aria-live="polite"></p><button type="button" class="ra-secondary" id="ra-download" disabled>Загрузить и включить модель</button>
+    <p id="ra-model-info" aria-live="polite"></p><button type="button" class="ra-secondary" id="ra-download" disabled>Включить умный разбор</button>
     <button type="button" class="ra-secondary" id="ra-stop-download" hidden>Отменить загрузку</button><button type="button" class="ra-secondary" id="ra-lite" hidden>Перейти на быстрый разбор</button>
-    <p id="ra-download-status" role="status"></p></details>
+    <p id="ra-download-status" role="status"></p>
+    <details class="ra-semantic"><summary>Смысловой поиск по кодексу</summary>
+     <p id="ra-search-info">Дополнительная локальная модель ищет похожие по смыслу пункты для обоих режимов.</p>
+     <button type="button" class="ra-secondary" id="ra-search-toggle" disabled>Загрузить смысловой поиск</button>
+     <button type="button" class="ra-link" id="ra-search-cancel" hidden>Отменить загрузку поиска</button>
+     <p id="ra-search-status" role="status"></p></details></details>
    <div id="ra-turns"></div>
    <div class="ra-compose">
     <form id="ra-form">

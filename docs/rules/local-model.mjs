@@ -1,5 +1,5 @@
-import { MODEL_INFO } from './local-model-files.mjs?v=74535af10b06';
-import { applyAnswer, prepareJob } from './local-model-prompt.mjs?v=74535af10b06';
+import { MODEL_INFO } from './local-model-files.mjs?v=9bb0666213f5';
+import { applyAnswer, prepareJob } from './local-model-prompt.mjs?v=9bb0666213f5';
 
 export { MODEL_INFO };
 let worker, pending, readyInfo;
@@ -32,7 +32,7 @@ function task(type,job,{onProgress,signal}={}) {
   if (signal?.aborted) return Promise.reject(error('cancelled'));
   if (pending) return Promise.reject(error('busy'));
   if (!worker) {
-    worker = new Worker(new URL('./local-model-worker.mjs?v=74535af10b06',import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./local-model-worker.mjs?v=9bb0666213f5',import.meta.url), {type:'module'});
     worker.onerror = () => {
       pending?.finish(error('unavailable'));
       disposeLocal();
@@ -74,9 +74,9 @@ export async function prepareLocal({consent=false,onProgress,signal}={}) {
   return readyInfo;
 }
 
-export async function generateLocal({message,history,corpus,evidence,signal,onProgress}) {
+export async function generateLocal({message,history,corpus,evidence,semanticByPart,signal,onProgress}) {
   if (!readyInfo) throw error('not_ready');
-  const job = prepareJob({message,history,corpus,evidence});
+  const job = prepareJob({message,history,corpus,evidence,semanticByPart});
   // Return the same object so the interface identifies a rules-only result.
   if (!job.entries.length) return evidence;
   const answer = await task('generate',job,{onProgress,signal});

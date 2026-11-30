@@ -1,0 +1,62 @@
+{
+  "engineCommit": "dbd1902",
+  "engine": "Transformers.js/WASM Qwen2.5-0.5B-Instruct INT8",
+  "context": "two concurrent Chromium workers, verified successful required utterances",
+  "summary": {
+    "allTurns": {
+      "correct": 10,
+      "total": 10,
+      "pct": 100
+    },
+    "typicalAssessments": {
+      "correct": 9,
+      "total": 9,
+      "pct": 100
+    },
+    "unambiguousClauses": {
+      "correct": 4,
+      "total": 4,
+      "pct": 100
+    },
+    "primaryClauses": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "precision": 100,
+      "recall": 100
+    },
+    "detection": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 100,
+      "recall": 100
+    },
+    "citations": {
+      "correct": 25,
+      "total": 25,
+      "pct": 100
+    },
+    "sanctions": {
+      "correct": 4,
+      "total": 4,
+      "pct": 100
+    },
+    "quotations": {
+      "correct": 12,
+      "total": 12,
+      "pct": 100
+    },
+    "turnsWithFabricatedProsePenalty": 0,
+    "unfoundedFirmFindings": 0,
+    "insufficientForAKnownViolation": 0,
+    "turnsAskingForKnownFacts": 0,
+    "casesWithAllTurnsPassing": {
+      "correct": 9,
+      "total": 9,
+      "pct": 100
+    },
+    "medianMs": 8429,
+    "p95Ms": 11138
+  }
+}

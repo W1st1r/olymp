@@ -1,0 +1,185 @@
+{
+  "strategy": "One-slot evaluation of required plus third blind groups, stopped intentionally between cohorts so the remaining disjoint sets could share one cache safely.",
+  "bundle": "26acd2a61b33",
+  "sourceCommit": "e978f790ad93066d12e5b45216c52e1559b8085b",
+  "servedModuleHashes": {
+    "ai/archive-manifest.json": "f95b60c40407a7cef7d636449d2e0bc08dd6af89977118669e5e6e7c46a2f480",
+    "semantic-index.mjs": "bb76d08398426985f674268c32d3eff6abf5549b253bab3e7813760f7b1651d9",
+    "semantic-files.mjs": "2de5f46cd8ddd4fcc70c9cefe2714f600231cc6aee9a847b4aa605798a363120",
+    "semantic-worker.mjs": "a42f28608f84315f71c471829b94a21157bb902137662421f42a43555208bb14",
+    "local-model-cache.mjs": "60f32864db345ff3f02019c9b69854b3fe523b0a4536e6388c2aea1a4d50fc9f",
+    "local-model-files.mjs": "5f90c4ae5423faafc8cef0ae02dba08ef1b61d3223c7b91d4fad2c39a3b41814",
+    "semantic-search.mjs": "7fd8ebc247c19d0234784c19e3034472fb487e7168601889a66d4b77343c7620",
+    "local-model.mjs": "4d7cd3d7d9664dc97c0324a762d7e647c2e66da74352a762cb5d8fdbb6ffdd82",
+    "local-model-worker.mjs": "962f86b7a2354100d3df6d25042fb4e61b78e7daa78b788c7bf92e3ed632a09c",
+    "local-model-prompt.mjs": "c50f118421d98d9c359536b8f9c17fc858033296e735d4aa59a4a952826f1732",
+    "rules-lite.mjs": "0c1a8ff068d172df2c0608fadb39ea4f7b1c18e703afbd26afc3099502f9eaa3",
+    "rules-dialog.mjs": "b790f2b4002c6ae4b696857e3cc78de47731e9a4a0f47380fca4caef8a69b3c0",
+    "rules-language.mjs": "23768cee6b08c3a74501d1ba4f3bbb1617dce3e8bd2e37cc51583ec433f29687",
+    "procedure-frames.mjs": "a167134a97d93d80a71d8dc52b6eabd19970613a13f22775c42a5b7a3a553104",
+    "procedure-slots.mjs": "5d92b679d98396f2683f6e955a11062a246fb0b36796fd0cd720223f5480a6bf",
+    "clause-roles.mjs": "8097e57b49f42549ac75a8651199947eb7e5162ec62b8b2bc86597ca9817c72e",
+    "light-russian.mjs": "63972382a5f57162a507a7797483d20d7ed2293398d029286bd9a7e74183154a",
+    "light-sem-data.mjs": "46f24a92710e511a58104e413732465ae8a609a06c27cda48fcb3f5fae2ddec0",
+    "light-morph.mjs": "dd05b340f6c7aea5f74096cbaa480f1eb7520280404240e9afefccd0fce7fbba",
+    "world-frames.mjs": "e1fff1fe4ea6bb8a6ab399c9483680698bec68dd360f39dc48c0fa54a69e09f4",
+    "rules-utterance.mjs": "e6174e937097db0c400d8ef99586eedac269ad5350a19861364a86d4cba3c323",
+    "rules-followup.mjs": "6d9169e1ce5b7ecd6c7995ecdfed9d34212cde8393dbadd27a504e093272f91a",
+    "rules-qualification.mjs": "782307d2a4cd0281be953821694df4c333388665b82f729745366c99cef51a98",
+    "rules-world.mjs": "f0321915f64636181f47846902cf8e2f262f53aa229573a3c56dfbc1cc0ac28c",
+    "rules-social.mjs": "edf1e6890b1181b6740f94ef1847304b778a7da136827eeaf9e7dcd050814b1f",
+    "rules-search.mjs": "a29a7e95d929979bdf799d0bb44cca00c0a9e834596b3640f093d5b68922601e",
+    "rules-precedent.mjs": "b4da1b35e9e63ae553eeeab80bff3f112134307a902a8257708f254223eb794b",
+    "rules-engine.js": "a3828a341935062cd16b72c79ce0ca52fc0903602159642013be2cce998a59f7",
+    "gpu-model.mjs": "ea6839fbad9dd3c406aa29248928d2122b26c8440eb25cc6ad6bea8bec6c35f3",
+    "gpu-model-worker.mjs": "892d0be4c36962b01dac655f0ec54b263b4a4f2882db9521c75897e2032f88a7",
+    "gpu-model-files.mjs": "42c78c3414aee68ab8c246b01dec017cfc2c6c8bcc7bbec1fd0616a98b7dd87e",
+    "rules-archive.js": "b036e8739319a62b2cb8b9e91dc91121cba6c8e310a29a7ccab8ec5f82a3bd86"
+  },
+  "moduleDigestVerifiedUTC": 1796071799.0873337,
+  "changedDuringControlledInterval": false,
+  "turns": 52,
+  "errors": 0,
+  "observedModelFailures": 0,
+  "requestPolicy": "All requests during inference were restricted to exact loopback static GET destinations. Blocked request counter was not exported before the controlled cohort boundary.",
+  "captureSHA256": "7eb2d0c1cbe4390daa9810f656fd4f222343c8623c0af1f141c513baeb69a264",
+  "chromium": "Chromium 154.0.8037.57 built on Debian GNU/Linux 13 (trixie)",
+  "sampling": {
+    "periodSec": 5,
+    "samples": 150,
+    "maxProcessTreePssBytes": 3772856320,
+    "maxProcessTreeRssBytes": 4664705024,
+    "maxSharedCgroupBytes": 12166643712,
+    "excludesInitialDownload": true
+  },
+  "sets": {
+    "required": {
+      "cases": 9,
+      "turns": 10,
+      "summary": {
+        "allTurns": {
+          "correct": 10,
+          "total": 10,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "primaryClauses": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "detection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 25,
+          "total": 25,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 0,
+        "insufficientForAKnownViolation": 0,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "medianMs": 13147,
+        "p95Ms": 24039,
+        "timedAnswers": 10,
+        "timedAttempts": 10,
+        "p95AttemptMs": 24039
+      }
+    },
+    "blind": {
+      "cases": 40,
+      "turns": 42,
+      "summary": {
+        "allTurns": {
+          "correct": 17,
+          "total": 42,
+          "pct": 40.48
+        },
+        "typicalAssessments": {
+          "correct": 15,
+          "total": 38,
+          "pct": 39.47
+        },
+        "unambiguousClauses": {
+          "correct": 30,
+          "total": 37,
+          "pct": 81.08
+        },
+        "primaryClauses": {
+          "tp": 34,
+          "fp": 3,
+          "fn": 9,
+          "precision": 91.89,
+          "recall": 79.07
+        },
+        "detection": {
+          "tp": 16,
+          "fp": 9,
+          "fn": 5,
+          "precision": 64,
+          "recall": 76.19
+        },
+        "citations": {
+          "correct": 48,
+          "total": 48,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 12,
+          "total": 12,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 34,
+          "total": 34,
+          "pct": 100
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 1,
+        "insufficientForAKnownViolation": 3,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 15,
+          "total": 40,
+          "pct": 37.5
+        },
+        "medianMs": 13666,
+        "p95Ms": 26634,
+        "timedAnswers": 42,
+        "timedAttempts": 42,
+        "p95AttemptMs": 26634
+      }
+    }
+  }
+}

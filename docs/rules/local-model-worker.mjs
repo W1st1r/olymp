@@ -1,50 +1,11 @@
-import { base, files, modelId, revision } from './local-model-files.mjs?v=74535af10b06';
-import { openModelCache } from './local-model-cache.mjs?v=74535af10b06';
-import { generateAnswer } from './local-model-prompt.mjs?v=74535af10b06';
+import { base, files, modelId, revision } from './local-model-files.mjs?v=9bb0666213f5';
+import { openModelCache, stageModelAssets } from './local-model-cache.mjs?v=9bb0666213f5';
+import { generateAnswer } from './local-model-prompt.mjs?v=9bb0666213f5';
 
 let generator;
 let sessionOnly = false;
 
 function progress(id, phase, loaded, total) { self.postMessage({id, phase, loaded, total}); }
-
-async function obtainAssets(id,cache) {
-  const total = files.reduce((n,row) => n + row[1],0);
-  let loaded = 0;
-  for (const [name,size,expected] of files) {
-    const url = base + name;
-    const cached = await cache.match(url);
-    if (cached) {
-      loaded += size;
-      progress(id, 'loading', loaded, total);
-      continue;
-    }
-    const response = await fetch(url, {credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store'});
-    if (!response.ok || !response.body) throw new Error('download');
-    const data = new Uint8Array(size);
-    let offset = 0;
-    let previous = 0;
-    const reader = response.body.getReader();
-    try {
-      for (;;) {
-        const part = await reader.read();
-        if (part.done) break;
-        if (offset + part.value.length > size) { await reader.cancel(); throw new Error('integrity'); }
-        data.set(part.value,offset);
-        offset += part.value.length;
-        if (offset - previous >= 1048576) {
-          progress(id, 'loading', loaded + offset,total);
-          previous = offset;
-        }
-      }
-    } finally { reader.releaseLock(); }
-    if (offset !== size) throw new Error('integrity');
-    progress(id, 'verifying', loaded + size, total);
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',data));
-    if (Array.from(digest, x => x.toString(16).padStart(2,'0')).join('') !== expected) throw new Error('integrity');
-    await cache.putVerified(url,data,expected);
-    loaded += size;
-  }
-}
 
 async function startGenerator(cache) {
   const { env, pipeline } = await import('./runtime/transformers.min.js');
@@ -85,7 +46,7 @@ async function prepare(id) {
   if (!generator) {
     const cache = await openModelCache();
     try {
-      await obtainAssets(id,cache);
+      await stageModelAssets(cache, {base, files}, (phase, loaded, total) => progress(id, phase, loaded, total));
       progress(id,'starting',0,0);
       await startGenerator(cache);
       sessionOnly = cache.sessionOnly;

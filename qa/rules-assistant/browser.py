@@ -77,6 +77,14 @@ class Network:
             return route.fulfill(status=503, content_type="text/plain", body="offline")
         route.continue_()
 
+    def wait_for_pending(self, page):
+        # A slow mobile CPU can still be importing the engine when the cancel control appears.
+        for _ in range(100):
+            if self.pending:
+                return
+            page.wait_for_timeout(50)
+        raise AssertionError(f"Expected request did not reach the controlled delay: {self.paths}")
+
     def verify(self):
         assert not self.errors, self.errors
         assert not self.blocked, self.blocked
@@ -107,7 +115,7 @@ def basic_desktop(browser, url, screenshots):
     examples.nth(2).click()
     expect(field).to_have_value("Какие сведения нужны для жалобы?")
     expect(page.locator(".ra-turn")).to_have_count(0)
-    modes = page.locator("#ra-modes summary")
+    modes = page.locator("#ra-modes > summary")
     modes.click()
     expect(page.locator("#ra-model-info")).to_contain_text("загруз", timeout=10000)
     expect(page.locator("#ra-download")).to_be_visible()
@@ -121,8 +129,8 @@ def basic_desktop(browser, url, screenshots):
     expect(first).to_be_visible(timeout=10000)
     expect(first.locator('.ra-source[href$="#rule-2-1"]').first).to_be_visible()
     expect(first.locator(".ra-summary")).not_to_be_empty()
-    expect(first.get_by_role("heading", name="Возможные последствия")).to_be_visible()
-    expect(first.locator(".ra-quote").last).to_contain_text("Мут 24 ч")
+    expect(first.locator(".ra-tiers summary")).to_have_text("Возможные последствия")
+    expect(first.locator(".ra-tiers li").last).to_contain_text("Мут 24 ч")
     clean_layout(page)
     first.get_by_role("button", name="Скопировать разбор").click()
     copied = page.evaluate("navigator.clipboard.readText()")
@@ -158,7 +166,7 @@ def basic_desktop(browser, url, screenshots):
     followup_status = second.locator("[data-status]").evaluate_all("items => items.map(el=>el.dataset.status)")
     cited = second.locator("a.ra-source").evaluate_all("items => items.map(el=>el.hash)")
     assert "#rule-2-1" in cited and "allowed" in followup_status, (cited, followup_status)
-    assert second.locator(".ra-summary").inner_text() != first.locator(".ra-summary").inner_text()
+    assert second.locator(".ra-summary").first.inner_text() != first.locator(".ra-summary").first.inner_text()
     storage = page.evaluate("JSON.stringify([localStorage,sessionStorage])")
     assert SITUATION not in storage and FOLLOWUP not in storage
     another = ctx.new_page()
@@ -256,8 +264,7 @@ def cancellation(browser, url):
     submit.click()
     cancel = page.locator("#ra-cancel")
     expect(cancel).to_be_visible()
-    page.wait_for_timeout(100)
-    assert net.pending, net.paths
+    net.wait_for_pending(page)
     cancel.click()
     expect(submit).to_be_enabled()
     net.mode = "online"
@@ -280,7 +287,7 @@ def model_choice(browser, url, screenshots):
     net = Network(page, url, mode="pending-worker")
     page.goto(url + "/olymp/rules/", wait_until="domcontentloaded")
     page.locator("#ra-open").click()
-    page.locator("#ra-modes summary").click()
+    page.locator("#ra-modes > summary").click()
     enable = page.locator("#ra-download")
     expect(enable).to_be_enabled()
     if screenshots:
@@ -290,8 +297,7 @@ def model_choice(browser, url, screenshots):
     enable.click()
     cancel = page.locator("#ra-stop-download")
     expect(cancel).to_be_visible()
-    page.wait_for_timeout(150)
-    assert net.pending, net.paths
+    net.wait_for_pending(page)
     cancel.click()
     expect(enable).to_be_enabled()
     expect(page.locator("#ra-mode")).to_have_text("Быстрый разбор")
@@ -307,7 +313,7 @@ def model_choice(browser, url, screenshots):
     net = Network(page, url)
     page.goto(url + "/olymp/rules/", wait_until="domcontentloaded")
     page.locator("#ra-open").click()
-    page.locator("#ra-modes summary").click()
+    page.locator("#ra-modes > summary").click()
     expect(page.locator("#ra-download-status")).to_contain_text(re.compile("быстры",re.I))
     expect(page.locator("#ra-download")).to_be_disabled()
     page.locator("#ra-message").fill(SITUATION)

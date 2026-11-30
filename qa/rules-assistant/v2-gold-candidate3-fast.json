@@ -1,0 +1,513 @@
+{
+  "releaseCandidate": "e978f790ad93066d12e5b45216c52e1559b8085b",
+  "assetBundle": "26acd2a61b33",
+  "edition": "1.1",
+  "cutoff": "Before scoring this build on the by-then unseen third blind set. The first two held-out sets previously gave developers only aggregate diagnostic classes.",
+  "cases": 302,
+  "turns": 316,
+  "independentCases": 165,
+  "independentTurns": 172,
+  "independent": {
+    "allTurns": {
+      "correct": 70,
+      "total": 172,
+      "pct": 40.7
+    },
+    "typicalAssessments": {
+      "correct": 60,
+      "total": 158,
+      "pct": 37.97
+    },
+    "unambiguousClauses": {
+      "correct": 103,
+      "total": 135,
+      "pct": 76.3
+    },
+    "primaryClauses": {
+      "tp": 136,
+      "fp": 16,
+      "fn": 42,
+      "precision": 89.47,
+      "recall": 76.4
+    },
+    "detection": {
+      "tp": 66,
+      "fp": 30,
+      "fn": 23,
+      "precision": 68.75,
+      "recall": 74.16
+    },
+    "citations": {
+      "correct": 220,
+      "total": 220,
+      "pct": 100
+    },
+    "sanctions": {
+      "correct": 45,
+      "total": 45,
+      "pct": 100
+    },
+    "quotations": {
+      "correct": 0,
+      "total": 0,
+      "pct": null
+    },
+    "turnsWithFabricatedProsePenalty": 0,
+    "unfoundedFirmFindings": 3,
+    "insufficientForAKnownViolation": 13,
+    "turnsAskingForKnownFacts": 1,
+    "casesWithAllTurnsPassing": {
+      "correct": 63,
+      "total": 165,
+      "pct": 38.18
+    },
+    "medianMs": 5.86,
+    "p95Ms": 21.35,
+    "timedAnswers": 172,
+    "timedAttempts": 172,
+    "p95AttemptMs": 21.35
+  },
+  "previousReleaseOnSameIndependentSet": {
+    "allTurns": {
+      "correct": 26,
+      "total": 172,
+      "pct": 15.12
+    },
+    "typicalAssessments": {
+      "correct": 19,
+      "total": 158,
+      "pct": 12.03
+    },
+    "unambiguousClauses": {
+      "correct": 77,
+      "total": 135,
+      "pct": 57.04
+    },
+    "primaryClauses": {
+      "tp": 101,
+      "fp": 75,
+      "fn": 77,
+      "precision": 57.39,
+      "recall": 56.74
+    },
+    "detection": {
+      "tp": 51,
+      "fp": 56,
+      "fn": 38,
+      "precision": 47.66,
+      "recall": 57.3
+    },
+    "citations": {
+      "correct": 220,
+      "total": 220,
+      "pct": 100
+    },
+    "sanctions": {
+      "correct": 15,
+      "total": 15,
+      "pct": 100
+    },
+    "quotations": {
+      "correct": 0,
+      "total": 0,
+      "pct": null
+    },
+    "turnsWithFabricatedProsePenalty": 0,
+    "unfoundedFirmFindings": 5,
+    "insufficientForAKnownViolation": 2,
+    "turnsAskingForKnownFacts": 4,
+    "casesWithAllTurnsPassing": {
+      "correct": 21,
+      "total": 165,
+      "pct": 12.73
+    },
+    "medianMs": 2.5,
+    "p95Ms": 5.99,
+    "timedAnswers": 172,
+    "timedAttempts": 172,
+    "p95AttemptMs": 5.99
+  },
+  "all": {
+    "allTurns": {
+      "correct": 214,
+      "total": 316,
+      "pct": 67.72
+    },
+    "typicalAssessments": {
+      "correct": 187,
+      "total": 285,
+      "pct": 65.61
+    },
+    "unambiguousClauses": {
+      "correct": 205,
+      "total": 237,
+      "pct": 86.5
+    },
+    "primaryClauses": {
+      "tp": 287,
+      "fp": 16,
+      "fn": 42,
+      "precision": 94.72,
+      "recall": 87.23
+    },
+    "detection": {
+      "tp": 137,
+      "fp": 30,
+      "fn": 23,
+      "precision": 82.04,
+      "recall": 85.63
+    },
+    "citations": {
+      "correct": 443,
+      "total": 443,
+      "pct": 100
+    },
+    "sanctions": {
+      "correct": 117,
+      "total": 117,
+      "pct": 100
+    },
+    "quotations": {
+      "correct": 0,
+      "total": 0,
+      "pct": null
+    },
+    "turnsWithFabricatedProsePenalty": 0,
+    "unfoundedFirmFindings": 3,
+    "insufficientForAKnownViolation": 13,
+    "turnsAskingForKnownFacts": 1,
+    "casesWithAllTurnsPassing": {
+      "correct": 200,
+      "total": 302,
+      "pct": 66.23
+    },
+    "medianMs": 5.26,
+    "p95Ms": 21.3,
+    "timedAnswers": 316,
+    "timedAttempts": 316,
+    "p95AttemptMs": 21.3
+  },
+  "sets": {
+    "dev": {
+      "cases": 137,
+      "turns": 144,
+      "allTurns": {
+        "correct": 144,
+        "total": 144,
+        "pct": 100
+      },
+      "typicalAssessments": {
+        "correct": 127,
+        "total": 127,
+        "pct": 100
+      },
+      "unambiguousClauses": {
+        "correct": 102,
+        "total": 102,
+        "pct": 100
+      },
+      "primaryClauses": {
+        "tp": 151,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100
+      },
+      "detection": {
+        "tp": 71,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100
+      },
+      "citations": {
+        "correct": 223,
+        "total": 223,
+        "pct": 100
+      },
+      "sanctions": {
+        "correct": 72,
+        "total": 72,
+        "pct": 100
+      },
+      "quotations": {
+        "correct": 0,
+        "total": 0,
+        "pct": null
+      },
+      "turnsWithFabricatedProsePenalty": 0,
+      "unfoundedFirmFindings": 0,
+      "insufficientForAKnownViolation": 0,
+      "turnsAskingForKnownFacts": 0,
+      "casesWithAllTurnsPassing": {
+        "correct": 137,
+        "total": 137,
+        "pct": 100
+      },
+      "medianMs": 4.57,
+      "p95Ms": 20.92,
+      "timedAnswers": 144,
+      "timedAttempts": 144,
+      "p95AttemptMs": 20.92
+    },
+    "holdout": {
+      "cases": 79,
+      "turns": 82,
+      "allTurns": {
+        "correct": 34,
+        "total": 82,
+        "pct": 41.46
+      },
+      "typicalAssessments": {
+        "correct": 29,
+        "total": 75,
+        "pct": 38.67
+      },
+      "unambiguousClauses": {
+        "correct": 44,
+        "total": 61,
+        "pct": 72.13
+      },
+      "primaryClauses": {
+        "tp": 61,
+        "fp": 10,
+        "fn": 24,
+        "precision": 85.92,
+        "recall": 71.76
+      },
+      "detection": {
+        "tp": 31,
+        "fp": 12,
+        "fn": 12,
+        "precision": 72.09,
+        "recall": 72.09
+      },
+      "citations": {
+        "correct": 102,
+        "total": 102,
+        "pct": 100
+      },
+      "sanctions": {
+        "correct": 19,
+        "total": 19,
+        "pct": 100
+      },
+      "quotations": {
+        "correct": 0,
+        "total": 0,
+        "pct": null
+      },
+      "turnsWithFabricatedProsePenalty": 0,
+      "unfoundedFirmFindings": 1,
+      "insufficientForAKnownViolation": 5,
+      "turnsAskingForKnownFacts": 0,
+      "casesWithAllTurnsPassing": {
+        "correct": 31,
+        "total": 79,
+        "pct": 39.24
+      },
+      "medianMs": 5.59,
+      "p95Ms": 21.17,
+      "timedAnswers": 82,
+      "timedAttempts": 82,
+      "p95AttemptMs": 21.17
+    },
+    "reserve": {
+      "cases": 46,
+      "turns": 48,
+      "allTurns": {
+        "correct": 18,
+        "total": 48,
+        "pct": 37.5
+      },
+      "typicalAssessments": {
+        "correct": 15,
+        "total": 45,
+        "pct": 33.33
+      },
+      "unambiguousClauses": {
+        "correct": 29,
+        "total": 37,
+        "pct": 78.38
+      },
+      "primaryClauses": {
+        "tp": 41,
+        "fp": 3,
+        "fn": 9,
+        "precision": 93.18,
+        "recall": 82
+      },
+      "detection": {
+        "tp": 19,
+        "fp": 9,
+        "fn": 6,
+        "precision": 67.86,
+        "recall": 76
+      },
+      "citations": {
+        "correct": 70,
+        "total": 70,
+        "pct": 100
+      },
+      "sanctions": {
+        "correct": 13,
+        "total": 13,
+        "pct": 100
+      },
+      "quotations": {
+        "correct": 0,
+        "total": 0,
+        "pct": null
+      },
+      "turnsWithFabricatedProsePenalty": 0,
+      "unfoundedFirmFindings": 1,
+      "insufficientForAKnownViolation": 5,
+      "turnsAskingForKnownFacts": 1,
+      "casesWithAllTurnsPassing": {
+        "correct": 16,
+        "total": 46,
+        "pct": 34.78
+      },
+      "medianMs": 5.53,
+      "p95Ms": 19.57,
+      "timedAnswers": 48,
+      "timedAttempts": 48,
+      "p95AttemptMs": 19.57
+    },
+    "blind": {
+      "cases": 40,
+      "turns": 42,
+      "allTurns": {
+        "correct": 18,
+        "total": 42,
+        "pct": 42.86
+      },
+      "typicalAssessments": {
+        "correct": 16,
+        "total": 38,
+        "pct": 42.11
+      },
+      "unambiguousClauses": {
+        "correct": 30,
+        "total": 37,
+        "pct": 81.08
+      },
+      "primaryClauses": {
+        "tp": 34,
+        "fp": 3,
+        "fn": 9,
+        "precision": 91.89,
+        "recall": 79.07
+      },
+      "detection": {
+        "tp": 16,
+        "fp": 9,
+        "fn": 5,
+        "precision": 64,
+        "recall": 76.19
+      },
+      "citations": {
+        "correct": 48,
+        "total": 48,
+        "pct": 100
+      },
+      "sanctions": {
+        "correct": 13,
+        "total": 13,
+        "pct": 100
+      },
+      "quotations": {
+        "correct": 0,
+        "total": 0,
+        "pct": null
+      },
+      "turnsWithFabricatedProsePenalty": 0,
+      "unfoundedFirmFindings": 1,
+      "insufficientForAKnownViolation": 3,
+      "turnsAskingForKnownFacts": 0,
+      "casesWithAllTurnsPassing": {
+        "correct": 16,
+        "total": 40,
+        "pct": 40
+      },
+      "medianMs": 6.69,
+      "p95Ms": 80.85,
+      "timedAnswers": 42,
+      "timedAttempts": 42,
+      "p95AttemptMs": 80.85
+    },
+    "required": {
+      "cases": 9,
+      "turns": 10,
+      "allTurns": {
+        "correct": 10,
+        "total": 10,
+        "pct": 100
+      },
+      "typicalAssessments": {
+        "correct": 9,
+        "total": 9,
+        "pct": 100
+      },
+      "unambiguousClauses": {
+        "correct": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "primaryClauses": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100
+      },
+      "detection": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 100,
+        "recall": 100
+      },
+      "citations": {
+        "correct": 25,
+        "total": 25,
+        "pct": 100
+      },
+      "sanctions": {
+        "correct": 4,
+        "total": 4,
+        "pct": 100
+      },
+      "quotations": {
+        "correct": 0,
+        "total": 0,
+        "pct": null
+      },
+      "turnsWithFabricatedProsePenalty": 0,
+      "unfoundedFirmFindings": 0,
+      "insufficientForAKnownViolation": 0,
+      "turnsAskingForKnownFacts": 0,
+      "casesWithAllTurnsPassing": {
+        "correct": 9,
+        "total": 9,
+        "pct": 100
+      },
+      "medianMs": 8.51,
+      "p95Ms": 105.8,
+      "timedAnswers": 10,
+      "timedAttempts": 10,
+      "p95AttemptMs": 105.8
+    }
+  },
+  "comparison": {
+    "earlierCandidate": "5c207dcbf5ef",
+    "servedModuleReplay": {
+      "earlierModules": 15,
+      "currentModules": 17,
+      "holdoutChangedVisibleTurns": 14,
+      "reserveChangedVisibleTurns": 9,
+      "sourceVsServedDivergencesOn130Turns": 0
+    }
+  },
+  "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff"
+}

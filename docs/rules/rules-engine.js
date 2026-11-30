@@ -1,8 +1,11 @@
 // Data-only, same-origin requests. Conversation and selected dates never form a URL.
-import {analyzeLite} from './rules-lite.mjs?v=74535af10b06';
-import {hydrateArchive, selectArchive} from './rules-archive.js?v=74535af10b06';
-import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=74535af10b06';
-import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=74535af10b06';
+import {SEMANTIC_INFO,canUseSemantic,prepareSemantic,semanticReady,semanticCandidatesBatch,disposeSemantic} from './semantic-search.mjs?v=9bb0666213f5';
+import {splitDialogue} from './rules-dialog.mjs?v=9bb0666213f5';
+export {SEMANTIC_INFO,canUseSemantic,prepareSemantic,disposeSemantic};
+import {analyzeLite} from './rules-lite.mjs?v=9bb0666213f5';
+import {hydrateArchive, selectArchive} from './rules-archive.js?v=9bb0666213f5';
+import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=9bb0666213f5';
+import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=9bb0666213f5';
 export {MODEL_INFO, GPU_MODEL_INFO, canUseModel, canUseGPUModel};
 let activeBackend=null, preparing=null;
 export function disposeModel() {
@@ -31,7 +34,7 @@ const failure = code => Object.assign(new Error(code),{code});
 const assets = new URL('./',import.meta.url);
 const revisions = new Map();
 let lastManifest;
-const knownStates = new Set(['violation','possible','insufficient','allowed','no_rule']);
+const knownStates = new Set(['violation','possible','insufficient','allowed','no_rule','information']);
 const months = 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' ');
 export function dateInText(value) {
  const iso=value.match(/(?:^|[^\d])(20\d\d-[01]\d-[0-3]\d(?:T\d\d:\d\d(?::\d\d)?(?:Z|[+-]\d\d:\d\d))?)(?!\d)/u);
@@ -64,12 +67,13 @@ export function validateResult(result,corpus,permittedSanctions) {
  for(const ep of result.episodes){
   if(!knownStates.has(ep.status)||!usable(ep.actor,170)||!usable(ep.action,4500)||!usable(ep.explanation,3000)||
      !list(ep.missing,12)||!Array.isArray(ep.sources)||(!ep.sources.length&&['violation','allowed','possible'].includes(ep.status)))throw failure('invalid_response');
+  if(ep.quotation && (!ep.sources[0] || !ep.sources[0].text.includes(ep.quotation)))throw failure('invalid_response');
   for(const src of ep.sources) {
    const r=rules.get(src.id);if(!match(src,r))throw failure('invalid_response');
-   if(['violation','possible','insufficient'].includes(ep.status))r.sanctionIds.forEach(id=>cited.add(id));
+   if(['violation','possible','insufficient','information'].includes(ep.status))r.sanctionIds.forEach(id=>cited.add(id));
   }
  }
- for(const s of result.sanctions)if(!cited.has(s.id)||(permittedSanctions&&!permittedSanctions.has(s.id))||!match(s,sanctions.get(s.id)))throw failure('invalid_response');
+ for(const s of result.sanctions)if(!cited.has(s.id)||(permittedSanctions&&!permittedSanctions.has(s.id))||!match(s,sanctions.get(s.id))||JSON.stringify(s.ruleIds)!==JSON.stringify(sanctions.get(s.id)?.ruleIds))throw failure('invalid_response');
  return result;
 }
 
@@ -121,16 +125,31 @@ export async function analyzeSituation({message,revision,history=[],eventDate,mo
   const dateOnly=/^(?:(?:это|тогда|событие|случай|бой|уточняю|произошло|произошел|произошёл|было|был|дат[ау]|время|состоялся|случилось|мы играли|по москве|в|года?|мск|utc|января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)|[\d\s.,:+/tZ–—-])+$/iu;
   if(dateOnly.test(message.trim())) input=turns.pop().message;
  }
- const partial=analyzeLite({message:input,history:turns,corpus,note:selection.note,editionState:selection.state,eventDate:date});
- let result=partial;
+ const semanticByPart=new Map();
+ let searchDelayed=false;
+ if(semanticReady() && !['unavailable','ambiguous'].includes(selection.state)) {
+  const parts=[...new Set(splitDialogue({message:input,history:turns}).map(ep=>ep.part))].slice(0,8);
+  if(parts.length)try{
+   const lists=await semanticCandidatesBatch({messages:parts,corpus,signal});
+   parts.forEach((part,i)=>semanticByPart.set(part,lists[i]));
+  }catch(error){if(signal?.aborted)throw failure('cancelled');searchDelayed=true;}
+ }
+ const partial=analyzeLite({message:input,history:turns,corpus,note:selection.note,editionState:selection.state,eventDate:date,semanticByPart});
+ let result=partial, modelFailure;
  if(mode==='model'&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){
+  if(!activeBackend||activeBackend!==backend)throw failure('model_unavailable');
   try{
-   if(!activeBackend||activeBackend!==backend)throw failure('model_unavailable');
-   result=await (backend==='webgpu'?generateGPU:generateLocal)({message:input,history:turns,corpus,evidence:partial,signal});
+   result=await (backend==='webgpu'?generateGPU:generateLocal)({message:input,history:turns,corpus,evidence:partial,semanticByPart,signal});
+   validateResult(result,corpus);
+  }catch(error){
+   const code=error.code||error.message;
+   if(signal?.aborted||code==='cancelled')throw failure('cancelled');
+   modelFailure=['timeout','invalid_response'].includes(code)?code:'model_unavailable';
+   disposeModel();
+   result=partial;
   }
-  catch(error){throw failure(['timeout','cancelled','invalid_response'].includes(error.code||error.message)?(error.code||error.message):'model_unavailable');}
  }
  if(signal?.aborted)throw failure('cancelled');
- return {result:validateResult(result,corpus,new Set(partial.sanctions.map(s=>s.id))),revision,sourceRevision:corpus.revision,edition:corpus.edition,
-  editionNote:(offline?'Связь с сайтом прервана. Разбор использует ранее загруженную редакцию. ':'')+(switched?'Разбор пересмотрен по другой редакции. ':'')+(selection.note||corpus.status),eventDate:date,modeUsed:result===partial?'lite':'model'};
+ return {result:validateResult(result,corpus),revision,sourceRevision:corpus.revision,edition:corpus.edition,
+  modelFailure,semanticUsed:semanticByPart.size>0,searchDelayed,editionNote:(offline?'Связь с сайтом прервана. Разбор использует ранее загруженную редакцию. ':'')+(switched?'Разбор пересмотрен по другой редакции. ':'')+(selection.note||corpus.status),eventDate:date,modeUsed:result===partial?'lite':'model'};
 }
