@@ -1,0 +1,1106 @@
+{
+  "baselineCommit": "5bd0a2196b9d46d8b91fb2d0068f0a3d6ad667bd",
+  "candidateCommit": "e41507b00050f02b0b659e41def369abe45807b3",
+  "baselineBundle": "9bb0666213f5",
+  "candidateBundle": "d59c764da8fd",
+  "rc1ReferenceSHA256": "21631528b4c2e40697301b7c31d03a4846fb4a2e6a99a978b16e8f78bb2e5a3f",
+  "rawCaptureSHA256": "6c5814a4f810ccff6473ece06721f5073b51f2d2611650c4f579c1b5fbd2abf1",
+  "qualification": "RC2 fast was re-evaluated on every frozen test. The smart aggregate combines separately marked, historically observed RC1 answers with new actual RC2 answers. It is not a fresh 219-answer inference run.",
+  "equivalence": {
+    "referenceSHA256": "21631528b4c2e40697301b7c31d03a4846fb4a2e6a99a978b16e8f78bb2e5a3f",
+    "baseline": "9bb0666213f5",
+    "candidate": "d59c764da8fd",
+    "turns": 219,
+    "cases": 210,
+    "allFastTurns": 353,
+    "allFastChanged": 4,
+    "extraFastChanges": [
+      {
+        "id": "D127",
+        "turn": 2
+      }
+    ],
+    "changedDependencies": [],
+    "changedTurns": 3,
+    "changedCases": 3,
+    "byCriterion": {
+      "fast": 3,
+      "onRealHistory": 3,
+      "job": 3,
+      "promptTraces": 3,
+      "candidateReturns": 3,
+      "sampledFullMerger": 3,
+      "historyOK": 0
+    },
+    "changes": [
+      {
+        "id": "A036",
+        "turn": 2,
+        "different": [
+          "fast",
+          "onRealHistory",
+          "job",
+          "promptTraces",
+          "candidateReturns",
+          "sampledFullMerger"
+        ]
+      },
+      {
+        "id": "B001",
+        "turn": 2,
+        "different": [
+          "fast",
+          "onRealHistory",
+          "job",
+          "promptTraces",
+          "candidateReturns",
+          "sampledFullMerger"
+        ]
+      },
+      {
+        "id": "H073",
+        "turn": 2,
+        "different": [
+          "fast",
+          "onRealHistory",
+          "job",
+          "promptTraces",
+          "candidateReturns",
+          "sampledFullMerger"
+        ]
+      }
+    ],
+    "fullRealRerun": false,
+    "attributedToRC1Only": 213,
+    "freshTurnsIncludingPublic": 10,
+    "baselineReachablePrompts": 685,
+    "candidateReachablePrompts": 685,
+    "baselineCandidateOutcomes": 8130,
+    "candidateCandidateOutcomes": 8130
+  },
+  "modeSampleOrigin": {
+    "historicalRC1Only": 213,
+    "freshTurnsFromOriginalCohort": 6,
+    "additionalFresh": 4
+  },
+  "allFast": {
+    "published": {
+      "all": {
+        "allTurns": {
+          "correct": 233,
+          "total": 353,
+          "pct": 66.01
+        },
+        "typicalAssessments": {
+          "correct": 205,
+          "total": 321,
+          "pct": 63.86
+        },
+        "unambiguousClauses": {
+          "correct": 231,
+          "total": 271,
+          "pct": 85.24
+        },
+        "detection": {
+          "tp": 158,
+          "fp": 34,
+          "fn": 27,
+          "precision": 82.29,
+          "recall": 85.41
+        },
+        "citations": {
+          "correct": 494,
+          "total": 494,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 128,
+          "total": 128,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      },
+      "mandatory": {
+        "allTurns": {
+          "correct": 10,
+          "total": 10,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "detection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 25,
+          "total": 25,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 0
+      },
+      "firstExternalAudit": {
+        "allTurns": {
+          "correct": 14,
+          "total": 37,
+          "pct": 37.84
+        },
+        "typicalAssessments": {
+          "correct": 13,
+          "total": 36,
+          "pct": 36.11
+        },
+        "unambiguousClauses": {
+          "correct": 24,
+          "total": 34,
+          "pct": 70.59
+        },
+        "detection": {
+          "tp": 19,
+          "fp": 6,
+          "fn": 6,
+          "precision": 76,
+          "recall": 76
+        },
+        "citations": {
+          "correct": 49,
+          "total": 49,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 12,
+          "total": 12,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 1
+      },
+      "allControl": {
+        "allTurns": {
+          "correct": 89,
+          "total": 209,
+          "pct": 42.58
+        },
+        "typicalAssessments": {
+          "correct": 78,
+          "total": 194,
+          "pct": 40.21
+        },
+        "unambiguousClauses": {
+          "correct": 129,
+          "total": 169,
+          "pct": 76.33
+        },
+        "detection": {
+          "tp": 87,
+          "fp": 34,
+          "fn": 27,
+          "precision": 71.9,
+          "recall": 76.32
+        },
+        "citations": {
+          "correct": 271,
+          "total": 271,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 56,
+          "total": 56,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      },
+      "fullModeSample": {
+        "allTurns": {
+          "correct": 99,
+          "total": 219,
+          "pct": 45.21
+        },
+        "typicalAssessments": {
+          "correct": 87,
+          "total": 203,
+          "pct": 42.86
+        },
+        "unambiguousClauses": {
+          "correct": 133,
+          "total": 173,
+          "pct": 76.88
+        },
+        "detection": {
+          "tp": 91,
+          "fp": 34,
+          "fn": 27,
+          "precision": 72.8,
+          "recall": 77.12
+        },
+        "citations": {
+          "correct": 296,
+          "total": 296,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 60,
+          "total": 60,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      }
+    },
+    "candidate": {
+      "all": {
+        "allTurns": {
+          "correct": 234,
+          "total": 353,
+          "pct": 66.29
+        },
+        "typicalAssessments": {
+          "correct": 206,
+          "total": 321,
+          "pct": 64.17
+        },
+        "unambiguousClauses": {
+          "correct": 231,
+          "total": 271,
+          "pct": 85.24
+        },
+        "detection": {
+          "tp": 158,
+          "fp": 34,
+          "fn": 27,
+          "precision": 82.29,
+          "recall": 85.41
+        },
+        "citations": {
+          "correct": 493,
+          "total": 493,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 129,
+          "total": 129,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      },
+      "mandatory": {
+        "allTurns": {
+          "correct": 10,
+          "total": 10,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "detection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 25,
+          "total": 25,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 0
+      },
+      "firstExternalAudit": {
+        "allTurns": {
+          "correct": 14,
+          "total": 37,
+          "pct": 37.84
+        },
+        "typicalAssessments": {
+          "correct": 13,
+          "total": 36,
+          "pct": 36.11
+        },
+        "unambiguousClauses": {
+          "correct": 24,
+          "total": 34,
+          "pct": 70.59
+        },
+        "detection": {
+          "tp": 19,
+          "fp": 6,
+          "fn": 6,
+          "precision": 76,
+          "recall": 76
+        },
+        "citations": {
+          "correct": 49,
+          "total": 49,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 12,
+          "total": 12,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 1
+      },
+      "allControl": {
+        "allTurns": {
+          "correct": 90,
+          "total": 209,
+          "pct": 43.06
+        },
+        "typicalAssessments": {
+          "correct": 79,
+          "total": 194,
+          "pct": 40.72
+        },
+        "unambiguousClauses": {
+          "correct": 129,
+          "total": 169,
+          "pct": 76.33
+        },
+        "detection": {
+          "tp": 87,
+          "fp": 34,
+          "fn": 27,
+          "precision": 71.9,
+          "recall": 76.32
+        },
+        "citations": {
+          "correct": 271,
+          "total": 271,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 57,
+          "total": 57,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      },
+      "fullModeSample": {
+        "allTurns": {
+          "correct": 100,
+          "total": 219,
+          "pct": 45.66
+        },
+        "typicalAssessments": {
+          "correct": 88,
+          "total": 203,
+          "pct": 43.35
+        },
+        "unambiguousClauses": {
+          "correct": 133,
+          "total": 173,
+          "pct": 76.88
+        },
+        "detection": {
+          "tp": 91,
+          "fp": 34,
+          "fn": 27,
+          "precision": 72.8,
+          "recall": 77.12
+        },
+        "citations": {
+          "correct": 296,
+          "total": 296,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "sanctions": {
+          "correct": 61,
+          "total": 61,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      }
+    }
+  },
+  "smartCombinedWithHistoricalEvidence": {
+    "previousPublished": {
+      "mandatory": {
+        "allTurns": {
+          "correct": 10,
+          "total": 10,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "detection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 25,
+          "total": 25,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 0
+      },
+      "firstExternalAudit": {
+        "allTurns": {
+          "correct": 14,
+          "total": 37,
+          "pct": 37.84
+        },
+        "typicalAssessments": {
+          "correct": 13,
+          "total": 36,
+          "pct": 36.11
+        },
+        "unambiguousClauses": {
+          "correct": 24,
+          "total": 34,
+          "pct": 70.59
+        },
+        "detection": {
+          "tp": 19,
+          "fp": 6,
+          "fn": 6,
+          "precision": 76,
+          "recall": 76
+        },
+        "citations": {
+          "correct": 49,
+          "total": 49,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 32,
+          "total": 32,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 12,
+          "total": 12,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 1
+      },
+      "allControl": {
+        "allTurns": {
+          "correct": 88,
+          "total": 209,
+          "pct": 42.11
+        },
+        "typicalAssessments": {
+          "correct": 77,
+          "total": 194,
+          "pct": 39.69
+        },
+        "unambiguousClauses": {
+          "correct": 129,
+          "total": 169,
+          "pct": 76.33
+        },
+        "detection": {
+          "tp": 87,
+          "fp": 34,
+          "fn": 27,
+          "precision": 71.9,
+          "recall": 76.32
+        },
+        "citations": {
+          "correct": 271,
+          "total": 271,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 169,
+          "total": 169,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 55,
+          "total": 55,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      },
+      "fullModeSample": {
+        "allTurns": {
+          "correct": 98,
+          "total": 219,
+          "pct": 44.75
+        },
+        "typicalAssessments": {
+          "correct": 86,
+          "total": 203,
+          "pct": 42.36
+        },
+        "unambiguousClauses": {
+          "correct": 133,
+          "total": 173,
+          "pct": 76.88
+        },
+        "detection": {
+          "tp": 91,
+          "fp": 34,
+          "fn": 27,
+          "precision": 72.8,
+          "recall": 77.12
+        },
+        "citations": {
+          "correct": 296,
+          "total": 296,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 178,
+          "total": 178,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 59,
+          "total": 59,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      }
+    },
+    "candidateStrict": {
+      "mandatory": {
+        "allTurns": {
+          "correct": 10,
+          "total": 10,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "detection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 25,
+          "total": 25,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 0
+      },
+      "firstExternalAudit": {
+        "allTurns": {
+          "correct": 14,
+          "total": 37,
+          "pct": 37.84
+        },
+        "typicalAssessments": {
+          "correct": 13,
+          "total": 36,
+          "pct": 36.11
+        },
+        "unambiguousClauses": {
+          "correct": 24,
+          "total": 34,
+          "pct": 70.59
+        },
+        "detection": {
+          "tp": 19,
+          "fp": 6,
+          "fn": 6,
+          "precision": 76,
+          "recall": 76
+        },
+        "citations": {
+          "correct": 49,
+          "total": 49,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 32,
+          "total": 32,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 12,
+          "total": 12,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 1
+      },
+      "allControl": {
+        "allTurns": {
+          "correct": 89,
+          "total": 209,
+          "pct": 42.58
+        },
+        "typicalAssessments": {
+          "correct": 78,
+          "total": 194,
+          "pct": 40.21
+        },
+        "unambiguousClauses": {
+          "correct": 129,
+          "total": 169,
+          "pct": 76.33
+        },
+        "detection": {
+          "tp": 87,
+          "fp": 34,
+          "fn": 27,
+          "precision": 71.9,
+          "recall": 76.32
+        },
+        "citations": {
+          "correct": 271,
+          "total": 271,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 169,
+          "total": 169,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 56,
+          "total": 56,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      },
+      "fullModeSample": {
+        "allTurns": {
+          "correct": 99,
+          "total": 219,
+          "pct": 45.21
+        },
+        "typicalAssessments": {
+          "correct": 87,
+          "total": 203,
+          "pct": 42.86
+        },
+        "unambiguousClauses": {
+          "correct": 133,
+          "total": 173,
+          "pct": 76.88
+        },
+        "detection": {
+          "tp": 91,
+          "fp": 34,
+          "fn": 27,
+          "precision": 72.8,
+          "recall": 77.12
+        },
+        "citations": {
+          "correct": 296,
+          "total": 296,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 178,
+          "total": 178,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 60,
+          "total": 60,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      }
+    },
+    "candidateIncludingAnyFallback": {
+      "mandatory": {
+        "allTurns": {
+          "correct": 10,
+          "total": 10,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "detection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 25,
+          "total": 25,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 0
+      },
+      "firstExternalAudit": {
+        "allTurns": {
+          "correct": 14,
+          "total": 37,
+          "pct": 37.84
+        },
+        "typicalAssessments": {
+          "correct": 13,
+          "total": 36,
+          "pct": 36.11
+        },
+        "unambiguousClauses": {
+          "correct": 24,
+          "total": 34,
+          "pct": 70.59
+        },
+        "detection": {
+          "tp": 19,
+          "fp": 6,
+          "fn": 6,
+          "precision": 76,
+          "recall": 76
+        },
+        "citations": {
+          "correct": 49,
+          "total": 49,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 32,
+          "total": 32,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 12,
+          "total": 12,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 1
+      },
+      "allControl": {
+        "allTurns": {
+          "correct": 89,
+          "total": 209,
+          "pct": 42.58
+        },
+        "typicalAssessments": {
+          "correct": 78,
+          "total": 194,
+          "pct": 40.21
+        },
+        "unambiguousClauses": {
+          "correct": 129,
+          "total": 169,
+          "pct": 76.33
+        },
+        "detection": {
+          "tp": 87,
+          "fp": 34,
+          "fn": 27,
+          "precision": 71.9,
+          "recall": 76.32
+        },
+        "citations": {
+          "correct": 271,
+          "total": 271,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 169,
+          "total": 169,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 56,
+          "total": 56,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      },
+      "fullModeSample": {
+        "allTurns": {
+          "correct": 99,
+          "total": 219,
+          "pct": 45.21
+        },
+        "typicalAssessments": {
+          "correct": 87,
+          "total": 203,
+          "pct": 42.86
+        },
+        "unambiguousClauses": {
+          "correct": 133,
+          "total": 173,
+          "pct": 76.88
+        },
+        "detection": {
+          "tp": 91,
+          "fp": 34,
+          "fn": 27,
+          "precision": 72.8,
+          "recall": 77.12
+        },
+        "citations": {
+          "correct": 296,
+          "total": 296,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 178,
+          "total": 178,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 60,
+          "total": 60,
+          "pct": 100
+        },
+        "unfoundedFirmFindings": 0,
+        "turnsAskingForKnownFacts": 2
+      }
+    }
+  },
+  "freshActualChecks": {
+    "turns": 10,
+    "cases": 5,
+    "modes": {
+      "local": 10
+    },
+    "goldOnly": {
+      "allTurns": {
+        "correct": 6,
+        "total": 8,
+        "pct": 75
+      },
+      "typicalAssessments": {
+        "correct": 6,
+        "total": 8,
+        "pct": 75
+      },
+      "unambiguousClauses": {
+        "correct": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "detection": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 2,
+        "precision": 100,
+        "recall": 71.43
+      },
+      "citations": {
+        "correct": 12,
+        "total": 12,
+        "pct": 100
+      },
+      "quotations": {
+        "correct": 7,
+        "total": 7,
+        "pct": 100
+      },
+      "sanctions": {
+        "correct": 6,
+        "total": 6,
+        "pct": 100
+      },
+      "unfoundedFirmFindings": 0,
+      "turnsAskingForKnownFacts": 0
+    },
+    "medianInferenceMs": 14216,
+    "p95InferenceMs": 15976,
+    "timingScope": "Only newly observed RC2 inferences on this laboratory Chromium",
+    "blockedRequestsDuringAnalysis": [],
+    "changedDuringMeasurement": [],
+    "memoryEvents": []
+  },
+  "publicSiteDialog": {
+    "prompts": [
+      "Чел мою мать шлюхой назвал",
+      "Это было в общем игровом чате OLYMP."
+    ],
+    "previousPublishedQuick": {
+      "pass": false,
+      "sameRuleAndSingleEpisode": true,
+      "sameActor": true,
+      "conductRetained": false,
+      "scopedDecision": false,
+      "noRepeatedFactQuestion": false,
+      "status": "possible",
+      "actor": "Другой игрок",
+      "questions": [
+        "Что именно сказали и к кому обращались?"
+      ],
+      "conclusion": "С учётом уточнения «Это было в общем игровом чате OLYMP.». Важны адресат, смысл реплики и согласие участников на шутку.",
+      "article": "2.1"
+    },
+    "currentQuick": {
+      "pass": true,
+      "sameRuleAndSingleEpisode": true,
+      "sameActor": true,
+      "conductRetained": true,
+      "scopedDecision": true,
+      "noRepeatedFactQuestion": true,
+      "status": "violation",
+      "actor": "Другой игрок",
+      "questions": [],
+      "conclusion": "С учётом уточнения «Это было в общем игровом чате OLYMP.». По описанию игрок оскорбил вашу мать. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.",
+      "article": "2.1",
+      "venue": "Это было в общем игровом чате OLYMP."
+    },
+    "currentModel": {
+      "pass": true,
+      "sameRuleAndSingleEpisode": true,
+      "sameActor": true,
+      "conductRetained": true,
+      "scopedDecision": true,
+      "noRepeatedFactQuestion": true,
+      "status": "violation",
+      "actor": "Другой игрок",
+      "questions": [],
+      "conclusion": "С учётом уточнения «Это было в общем игровом чате OLYMP.». По описанию игрок оскорбил вашу мать. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.",
+      "article": "2.1",
+      "venue": "Это было в общем игровом чате OLYMP."
+    },
+    "currentActualInferences": 2
+  }
+}

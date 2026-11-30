@@ -68,6 +68,16 @@ async def run(args):
         cases=[]
         for split in order:
             cases.extend(fixtures("dev", ",".join("D%03d" % i for i in range(1, 10))) if split=="required" else fixtures(split,None))
+    if args.cases:
+        if args.order or args.ids or args.final_suite or args.mandatory_and_holdout:
+            raise ValueError("Use either an explicit conversation file or a named suite")
+        cases=json.loads(args.cases.read_text())
+        if not isinstance(cases,list) or not cases or any(
+                not isinstance(case,dict) or not isinstance(case.get("id"),str) or
+                not isinstance(case.get("messages"),list) or not 1<=len(case["messages"])<=12 or
+                any(not isinstance(m,str) or not m.strip() or len(m)>4000 for m in case["messages"])
+                for case in cases) or len({c["id"] for c in cases})!=len(cases):
+            raise ValueError("Invalid evaluation conversation file")
     initial_assets = served_hashes(args.url)
     resumed = {}
     if args.resume:
@@ -280,6 +290,7 @@ if __name__=="__main__":
     parser.add_argument("--embeddings",action="store_true")
     parser.add_argument("--split",default="holdout",choices=("dev","holdout","reserve","blind","audit","all"))
     parser.add_argument("--ids",default="")
+    parser.add_argument("--cases",type=Path,help="Explicit JSON list of conversation ids and their ordered messages")
     parser.add_argument("--mandatory-and-holdout",action="store_true")
     parser.add_argument("--order",help="E.g. required,blind,reserve,holdout; only use sealed sets on frozen builds")
     parser.add_argument("--final-suite",action="store_true",help="Required, second blind reserve, then first holdout")
