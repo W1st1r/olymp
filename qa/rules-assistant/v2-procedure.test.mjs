@@ -15,6 +15,7 @@ test('flood keeps counts, recipient, public channel and timing together',()=>{
   assert.notEqual(read('2.2','Три одинаковых сообщения за 30 секунд были распределены по двум разным чатам.')?.status,'violation');
   assert.equal(read('2.2','В общем чате за 10 секунд игрок отправил шесть отдельных стикеров.').status,'violation');
   assert.notEqual(read('2.2','В общем чате за 11 секунд игрок отправил шесть отдельных стикеров.')?.status,'violation');
+  assert.notEqual(read('2.2','За десять секунд в общем чате в одном сообщении отметил шесть разных игроков. Это флуд?')?.status,'violation');
   assert.equal(read('2.2','В общем чате за 30 секунд трижды без причины пинговал одного новичка.').status,'violation');
   assert.notEqual(read('2.2','В общем чате за 30 секунд трижды пинговал разных новичков.')?.status,'violation');
 });
