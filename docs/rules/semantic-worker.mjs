@@ -1,6 +1,6 @@
-import {SEMANTIC_INFO as assets, modelId, revision, base} from './semantic-files.mjs?v=9bb0666213f5';
-import {openModelCache, stageModelAssets} from './local-model-cache.mjs?v=9bb0666213f5';
-import {dims} from './semantic-index.mjs?v=9bb0666213f5';
+import {SEMANTIC_INFO as assets, modelId, revision, base} from './semantic-files.mjs?v=d59c764da8fd';
+import {openModelCache, stageModelAssets} from './local-model-cache.mjs?v=d59c764da8fd';
+import {dims} from './semantic-index.mjs?v=d59c764da8fd';
 
 let encoder, sessionOnly, busy = false;
 

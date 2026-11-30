@@ -1,11 +1,11 @@
 // Data-only, same-origin requests. Conversation and selected dates never form a URL.
-import {SEMANTIC_INFO,canUseSemantic,prepareSemantic,semanticReady,semanticCandidatesBatch,disposeSemantic} from './semantic-search.mjs?v=9bb0666213f5';
-import {splitDialogue} from './rules-dialog.mjs?v=9bb0666213f5';
+import {SEMANTIC_INFO,canUseSemantic,prepareSemantic,semanticReady,semanticCandidatesBatch,disposeSemantic} from './semantic-search.mjs?v=d59c764da8fd';
+import {splitDialogue} from './rules-dialog.mjs?v=d59c764da8fd';
 export {SEMANTIC_INFO,canUseSemantic,prepareSemantic,disposeSemantic};
-import {analyzeLite} from './rules-lite.mjs?v=9bb0666213f5';
-import {hydrateArchive, selectArchive} from './rules-archive.js?v=9bb0666213f5';
-import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=9bb0666213f5';
-import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=9bb0666213f5';
+import {analyzeLite} from './rules-lite.mjs?v=d59c764da8fd';
+import {hydrateArchive, selectArchive} from './rules-archive.js?v=d59c764da8fd';
+import {MODEL_INFO, canUseModel, prepareLocal, generateLocal, disposeLocal} from './local-model.mjs?v=d59c764da8fd';
+import {GPU_MODEL_INFO,canUseGPUModel,prepareGPU,generateGPU,disposeGPU} from './gpu-model.mjs?v=d59c764da8fd';
 export {MODEL_INFO, GPU_MODEL_INFO, canUseModel, canUseGPUModel};
 let activeBackend=null, preparing=null;
 export function disposeModel() {
@@ -136,7 +136,7 @@ export async function analyzeSituation({message,revision,history=[],eventDate,mo
  }
  const partial=analyzeLite({message:input,history:turns,corpus,note:selection.note,editionState:selection.state,eventDate:date,semanticByPart});
  let result=partial, modelFailure;
- if(mode==='model'&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){
+ if(mode==='model'&&!partial.pendingChannel&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){
   if(!activeBackend||activeBackend!==backend)throw failure('model_unavailable');
   try{
    result=await (backend==='webgpu'?generateGPU:generateLocal)({message:input,history:turns,corpus,evidence:partial,semanticByPart,signal});

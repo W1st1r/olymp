@@ -1,6 +1,6 @@
-import { base, files, modelId, revision } from './local-model-files.mjs?v=9bb0666213f5';
-import { openModelCache, stageModelAssets } from './local-model-cache.mjs?v=9bb0666213f5';
-import { generateAnswer } from './local-model-prompt.mjs?v=9bb0666213f5';
+import { base, files, modelId, revision } from './local-model-files.mjs?v=d59c764da8fd';
+import { openModelCache, stageModelAssets } from './local-model-cache.mjs?v=d59c764da8fd';
+import { generateAnswer } from './local-model-prompt.mjs?v=d59c764da8fd';
 
 let generator;
 let sessionOnly = false;

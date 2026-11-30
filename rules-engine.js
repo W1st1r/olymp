@@ -136,7 +136,7 @@ export async function analyzeSituation({message,revision,history=[],eventDate,mo
  }
  const partial=analyzeLite({message:input,history:turns,corpus,note:selection.note,editionState:selection.state,eventDate:date,semanticByPart});
  let result=partial, modelFailure;
- if(mode==='model'&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){
+ if(mode==='model'&&!partial.pendingChannel&&partial.episodes.length&&!['unavailable','ambiguous'].includes(selection.state)){
   if(!activeBackend||activeBackend!==backend)throw failure('model_unavailable');
   try{
    result=await (backend==='webgpu'?generateGPU:generateLocal)({message:input,history:turns,corpus,evidence:partial,semanticByPart,signal});

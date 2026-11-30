@@ -26,7 +26,7 @@ function qualifySpeech(f,actor) {
   if(f.teasing && f.mutual && !stop && !f.family)
     return allowed('Добровольная дружеская шутка между согласившимися участниками входит в исключения пункта 2.1.');
   if(f.teasing && stop && !f.word)return null;
-  if(f.outside && !f.scoped && /вне проекта|без связи|не связ/u.test(f.backdrop))
+  if(f.outside && !f.scoped && /вне проекта|без связи|не связ/u.test(f.scopeText ?? f.backdrop))
     return allowed('Указан личный конфликт вне проекта без связи с OLYMP. Кодекс ограничивает свою область действия.', ['1.1']);
   if(f.isSpeech) {
     if(f.suspicion)return possible('Если реплика унижала '+(f.family?'близких участника':'участника')+', к ней применим пункт 2.1. Пересказ или догадка сами по себе не устанавливают автора.','Вы видели исходную реплику или знаете о ней со слов другого участника?',['1.18']);
@@ -38,6 +38,7 @@ function qualifySpeech(f,actor) {
       description='По описанию игрок оскорбил '+who+'. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.';
     }
     if(f.scoped)return determined(description);
+    if(f.otherVenue)return possible(description,'Была ли эта ситуация связана с обращением или сделкой по проекту OLYMP?',['1.1'],true);
     const question=f.privateChat?'Личная переписка была в Minecraft OLYMP или относилась к проекту?':'Это произошло в Minecraft OLYMP, официальной группе Telegram или в другом месте?';
     if(f.teasing&&!f.family)return possible('Это может быть личным оскорблением. Для исключения о дружеской шутке важно согласие того, к кому обратились.','Участники согласились на такой подкол и учитывалась ли просьба прекратить?');
     return possible(description,question,['1.1'],true);

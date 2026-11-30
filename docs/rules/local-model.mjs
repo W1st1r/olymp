@@ -1,5 +1,5 @@
-import { MODEL_INFO } from './local-model-files.mjs?v=9bb0666213f5';
-import { applyAnswer, prepareJob } from './local-model-prompt.mjs?v=9bb0666213f5';
+import { MODEL_INFO } from './local-model-files.mjs?v=d59c764da8fd';
+import { applyAnswer, prepareJob } from './local-model-prompt.mjs?v=d59c764da8fd';
 
 export { MODEL_INFO };
 let worker, pending, readyInfo;
@@ -32,7 +32,7 @@ function task(type,job,{onProgress,signal}={}) {
   if (signal?.aborted) return Promise.reject(error('cancelled'));
   if (pending) return Promise.reject(error('busy'));
   if (!worker) {
-    worker = new Worker(new URL('./local-model-worker.mjs?v=9bb0666213f5',import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./local-model-worker.mjs?v=d59c764da8fd',import.meta.url), {type:'module'});
     worker.onerror = () => {
       pending?.finish(error('unavailable'));
       disposeLocal();

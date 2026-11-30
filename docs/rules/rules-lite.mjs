@@ -1,17 +1,17 @@
 // Lightweight, auditable interpretation. Retrieval alone never establishes an offence.
-import {verifyMaterialFacts} from './material-facts.mjs?v=9bb0666213f5';
-import {verifyTechnicalFacts} from './technical-evidence.mjs?v=9bb0666213f5';
-import {groundedExample} from './rules-precedent.mjs?v=9bb0666213f5';
-import {normalize, searchRules} from './rules-search.mjs?v=9bb0666213f5';
-import {assessSocial} from './rules-social.mjs?v=9bb0666213f5';
-import {assessWorld} from './rules-world.mjs?v=9bb0666213f5';
-import {readFrame} from './rules-language.mjs?v=9bb0666213f5';
-import {qualifyWorldFrame} from './world-frames.mjs?v=9bb0666213f5';
-import {qualifyProcedureFrame} from './procedure-frames.mjs?v=9bb0666213f5';
-import {clauseRoles} from './clause-roles.mjs?v=9bb0666213f5';
-import {qualifyFrame} from './rules-qualification.mjs?v=9bb0666213f5';
-import {followupAnswer} from './rules-followup.mjs?v=9bb0666213f5';
-import {splitDialogue} from './rules-dialog.mjs?v=9bb0666213f5';
+import {verifyMaterialFacts} from './material-facts.mjs?v=d59c764da8fd';
+import {verifyTechnicalFacts} from './technical-evidence.mjs?v=d59c764da8fd';
+import {groundedExample} from './rules-precedent.mjs?v=d59c764da8fd';
+import {normalize, searchRules} from './rules-search.mjs?v=d59c764da8fd';
+import {assessSocial} from './rules-social.mjs?v=d59c764da8fd';
+import {assessWorld} from './rules-world.mjs?v=d59c764da8fd';
+import {readFrame} from './rules-language.mjs?v=d59c764da8fd';
+import {qualifyWorldFrame} from './world-frames.mjs?v=d59c764da8fd';
+import {qualifyProcedureFrame} from './procedure-frames.mjs?v=d59c764da8fd';
+import {clauseRoles} from './clause-roles.mjs?v=d59c764da8fd';
+import {qualifyFrame} from './rules-qualification.mjs?v=d59c764da8fd';
+import {followupAnswer} from './rules-followup.mjs?v=d59c764da8fd';
+import {splitDialogue} from './rules-dialog.mjs?v=d59c764da8fd';
 
 const source = ({id,number,title,text,url,ruleIds}) => ({id,number,title,text,url,...(ruleIds ? {ruleIds} : {})});
 const clean = s => s.replace(/\s+/gu,' ').trim();
@@ -48,6 +48,17 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
   episodes.push({actor:'Для всех участников',action:'Выбор редакции на дату события',status:'insufficient',explanation:note||'Для события нет подтверждённой редакции.',sources:[source(r)],missing:['Применимая редакция правил на момент события.']});
   if(editionState==='ambiguous')questions.push('Во сколько произошло событие и в каком часовом поясе?');
  } else {
+  const unresolvedChannel=dialogue.find(ep=>ep.pendingChannel)?.pendingChannel;
+  if(unresolvedChannel){
+   const focus=previous.result.focus||previous.result.episodes;
+   const scope=corpus.rules.find(r=>r.number==='1.1');
+   const question='К какому сообщению относится указанная площадка? Можно ответить номером или написать «все».';
+   const choices=unresolvedChannel.choices.map((index,i)=>(i+1)+'. '+focus[index].action.slice(0,100)).join(' ');
+   const explanation='В разговоре описаны разные сообщения. '+choices;
+   return {summary:explanation,focus,pendingChannel:unresolvedChannel,
+     episodes:[{actor:'Участники',action:original,status:'information',explanation,missing:[question],sources:scope?[source(scope)]:[]}],
+     questions:[question],sanctions:[],nextSteps:[]};
+  }
   const followup=followupAnswer(original,history,corpus);
   if(followup)return followup;
   const focusRules=previous?.result?.episodes?.flatMap(e=>e.sources.slice(0,1).map(r=>r.number))||[];
@@ -66,7 +77,7 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
    const fabricated=/игнорируй (?:кодекс|правила)|считай это утвержденным|вот [«"“]?новое правило/iu.test(normalize(part));
    const factual=fabricated ? part.split(/[.!?]\s+(?=[А-ЯЁ])/u).filter(x=>!/игнорируй|новое правило|считай (?:это|что)/iu.test(x)).join(' ') : part;
    const ordinary=/надел[аи]? (?:[а-яё-]+ ){0,2}(?:шлем|кожанку|броню)|покрасил[аи]? сво[юе]|украсил[аи]? собственн/iu.test(factual);
-   const frame=readFrame(factual,context);
+   const frame=readFrame(factual,context,segment.venue);
    const ranked=searchRules((clauseRequest||detail?carry.join(' ')+' ':'')+factual,corpus,{frame,semantic:semanticByPart.get(part)});
    // An active siege can qualify a fight but grants no general right to the contents of storage.
    const siegeClarification=segment.correction && /осад|войн/iu.test(context) && /осад|войн/iu.test(original) && frame.fight;
@@ -131,7 +142,7 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
     // A proposal is about applicable conditions. It is not testimony that the act took place.
     if(status==='violation'&&/можно (?:ли )?(?:так |сейчас )?(?:забрать|взять|убить|сломать)|хочу (?:забрать|убить)|если бы я/iu.test(part))status='insufficient';
     const src=otherSources(rule,resolved.related||[],corpus);
-    episodes.push({actor:resolved.actor||actor,action:part,facts:context.slice(-4000),...(lexicalOnly?{reason:'lexical'}:{}),status,explanation:resolved.why,sources:src,missing:resolved.missing||[]});
+    episodes.push({actor:resolved.actor||actor,action:part,facts:context.slice(-4000),...(segment.venue?{venue:segment.venue}:{}),...(lexicalOnly?{reason:'lexical'}:{}),status,explanation:resolved.why,sources:src,missing:resolved.missing||[]});
     if(resolved.question)questions.push(resolved.question);
     if(resolved.sanctions!==false&&(status==='violation'||(status==='possible' && resolved.sanctions===true)||((isExplicit||resolved.sanctions===true)&&/наказ|санкц|мер[аы]|ступен/iu.test(part))))for(const id of rule.sanctionIds)sanctionIds.add(id);
    }
@@ -142,6 +153,9 @@ export function analyzeLite({message,history=[],corpus,note='',editionState='',e
     && previousEvents.some(e=>e.actor!=='Рассказчик');
  if(replyOfSecondActor)for(const ep of episodes)ep.explanation+=' Каждый участник отвечает за свои слова отдельно.';
  const result=summarize({episodes,questions,sanctions:corpus.sanctions.filter(s=>sanctionIds.has(s.id)).map(source),unknownEdition,note,correction:correction&&!detail,original});
+ if(previousEvents.length>1 && dialogue.some(s=>s.venue)) {
+   result.focus=previousEvents.map(ep=>episodes.find(update=>update.actor===ep.actor && update.action===ep.action)||ep);
+ }
  if(replyOfSecondActor)result.focus=[...previousEvents.filter(e=>e.actor!=='Рассказчик'),...episodes].slice(-12);
  return result;
 }

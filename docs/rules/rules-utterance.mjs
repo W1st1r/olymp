@@ -40,7 +40,7 @@ export function speechRoles(frame) {
  const objectOpinion=inanimate.test(s) && (personalBoundary.test(s)||
    /(?:еще|это|она|маршрут|идея|погода|карта|решение)\s+(?:же |просто |слишком )?(?:глуп|туп|плох|идиотск|идиотич|неудач|дурац)/u.test(s) ||
    /(?:назвал|обозвал)[а-я]* [^,.;]{0,12}(?:кирку|лопату|решение|карту) [а-я]*(?:туп|глуп|идиотск|дурац)/u.test(s));
- const inScope=/(?:в|на) (?:общий|общем|игровой|игровом|локальном|глобальном|официальный|официальном|официальную) (?:чат|канал|групп|площадк)|(?:в личк[уе]|в лс|личные сообщения) (?:на |в )?(?:olymp|олимп|игре)/u.test(frame.backdrop);
+ const inScope=/(?:в|на) (?:общий|общем|игровой|игровом|локальном|глобальном|официальный|официальном|официальную) (?:чат|канал|групп|площадк)|(?:в личк[уе]|в лс|личные сообщения) (?:на |в )?(?:olymp|олимп|игре)/u.test(frame.scopeText ?? frame.backdrop);
  // A speaker may describe the target and the hostile manner of a remark
  // without transcribing the epithet. Keep those slots even when its noun is new.
  const describesWords=speak.test(s)||call.test(s)||/реплик|фраз|высказ|отозва|обратил[а-я]* (?:ко мне|к нему)|надпис|нацарапа|коммент|в лицо|[«"][^»"]{2,110}[»"]/u.test(s);

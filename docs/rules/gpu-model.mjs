@@ -1,6 +1,6 @@
 // No model library or weights are requested by a capability check.
-import {GPU_MODEL_INFO} from './gpu-model-files.mjs?v=9bb0666213f5';
-import {prepareJob, applyAnswer} from './local-model-prompt.mjs?v=9bb0666213f5';
+import {GPU_MODEL_INFO} from './gpu-model-files.mjs?v=d59c764da8fd';
+import {prepareJob, applyAnswer} from './local-model-prompt.mjs?v=d59c764da8fd';
 export {GPU_MODEL_INFO};
 
 let worker, request, ready = false;
@@ -37,7 +37,7 @@ function run(type, job, {signal,onProgress} = {}) {
   if (signal?.aborted) return Promise.reject(failure('cancelled'));
   if (request) return Promise.reject(failure('busy'));
   if (!worker) {
-    worker = new Worker(new URL('./gpu-model-worker.mjs?v=9bb0666213f5', import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./gpu-model-worker.mjs?v=d59c764da8fd', import.meta.url), {type:'module'});
     worker.onerror = e => {
       e.preventDefault();
       request?.finish(failure('model_unavailable'));

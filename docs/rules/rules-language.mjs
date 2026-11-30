@@ -1,7 +1,7 @@
-import {speechRoles} from './rules-utterance.mjs?v=9bb0666213f5';
-import {worldTopics} from './world-frames.mjs?v=9bb0666213f5';
-import {clauseRoles} from './clause-roles.mjs?v=9bb0666213f5';
-import {procedureTopics} from './procedure-frames.mjs?v=9bb0666213f5';
+import {speechRoles} from './rules-utterance.mjs?v=d59c764da8fd';
+import {worldTopics} from './world-frames.mjs?v=d59c764da8fd';
+import {clauseRoles} from './clause-roles.mjs?v=d59c764da8fd';
+import {procedureTopics} from './procedure-frames.mjs?v=d59c764da8fd';
 // The surface text remains available for attribution and display. This normal form
 // is used only for analysis: usernames, quotations and evidence are never rewritten.
 const letters = {a:'а',b:'в',c:'с',e:'е',h:'н',k:'к',m:'м',o:'о',p:'р',t:'т',x:'х',y:'у',0:'о',3:'з',4:'ч','@':'а'};
@@ -72,8 +72,11 @@ const outside=/вне проекта|(?:не связ|без связи).{0,20}(
 const staff=/(?<![а-я])(?:админ|модер|сотрудник|куратор|стафф|staff|support)[\p{L}.]*/u;
 const goods=/вещ|шмот|лут|брон|слит|предмет|ресурс|алмаз|кирк|сундук|склад|имуще|постройк|контейнер/u;
 const take=/забра|подобр|отобра|утащ|взя[лт]|обнес|прикарман|стянул|спер|укра|вынес|присвои|унес|увел|уволок|отжал/u;
-export function readFrame(part,context=part) {
+export function readFrame(part,context=part,venueReply) {
   const text=surface(part), backdrop=part===context?text:surface(context);
+  const scopeText=venueReply
+    ? surface(venueReply).replace(/^.*?(?<![а-я])не (?:в|на) [^.!?]{1,120}?[, ]+а (?=(?:в|на|через|вне) )/u,'')
+    : backdrop;
   const tokens=text.match(/[\p{L}\d]+/gu)||[];
   const family=relative.test(text);
   const recipient=addressed.test(text);
@@ -114,14 +117,18 @@ export function readFrame(part,context=part) {
   topic(/скам|обманул в сделке|кинули? (?:с |на )|заплатил.{0,32}(?:пропал|исчез|ничего|не отдал)/u.test(text),'4.5');
   topic(/апелляц|обжалова|куда пожаловаться/u.test(text),'8.1');
   topic(/(?<![а-я])осад|осажден|\/clan breach/u.test(text),'9.14');
-  const frame={original:part,gift,text,backdrop,tokens,codes,isSpeech,word,statement,humiliation,recipient:targetsPerson,person:person.test(text),
+  const frame={original:part,gift,text,backdrop,scopeText,tokens,codes,isSpeech,word,statement,humiliation,recipient:targetsPerson,person:person.test(text),
     family,quoting,denied,rough,selfDirected,aboutObject,teasing,mutual:mutual.test(text),unaddressed,criticism,
-    scoped:venue.test(backdrop),outside:outside.test(backdrop),privateChat:/личк|личны[ехм] сообщени|директ/u.test(backdrop),
+    scoped:venue.test(scopeText),outside:outside.test(scopeText),privateChat:/личк|личн[а-я]* (?:сообщени|переписк)|директ/u.test(scopeText),
     suspicion,threats,theft,fight,staff:staff.test(text)};
   frame.speech=speechRoles(frame);
   frame.family=frame.speech.family;
   frame.isSpeech=(frame.isSpeech||frame.speech.derogatory||frame.speech.hostileKin) && !frame.speech.objectOpinion;
   frame.scoped ||= frame.speech.inScope;
+  if(venueReply){
+    frame.otherVenue=/неофициальн|(?:чуж[а-я]*|друг[а-я]*|сторонн[а-я]*) (?:сервер|площадк|групп|чат)|в школе|на улице/u.test(scopeText);
+    if(frame.otherVenue || /не (?:знаю|помню|уверен)|не (?:в|на) (?:[а-я]+ ){0,2}(?:чате|сервере|площадке)/u.test(scopeText))frame.scoped=false;
+  }
   frame.quoting ||= frame.speech.reportedOnly || frame.speech.quotedAct;
   if(frame.speech.objectOpinion || frame.speech.neutralKin || frame.speech.kinRemark || frame.isSpeech || frame.quoting || frame.speech.mutualBanters || frame.speech.discussingNorm)codes.push('2.1');
   frame.procedure=[...new Set([...procedureTopics(frame),...clauseRoles(frame).keys()])];
