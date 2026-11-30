@@ -1,0 +1,119 @@
+{
+  "checkedAtUtc": "2026-11-30T21:58:57.623101+00:00",
+  "sourceCommit": "69c24829629cdd8562d540b3148171fd7f6fcdf3",
+  "publicUrl": "https://w1st1r.github.io/olymp/rules/",
+  "relaxedTLSForManagedProxy": false,
+  "mode": "real public quick-mode UI, no model or response fixtures",
+  "screens": {
+    "desktop": {
+      "applicationBundle": "4821ff98b1e8",
+      "canonicalUrlWasCurrent": true,
+      "servedHttpStatus": 200,
+      "engine": "Chromium 154.0.8037.57",
+      "viewportCss": [
+        1360,
+        960
+      ],
+      "device": "Linux desktop viewport",
+      "modeSelectorQualityNote": "Для быстрого разбора сайт загружает словарь и поисковые данные (1,9 МБ до сжатия). Умный разбор использует локальную модель для выбора статей и цитат. На 209 контрольных репликах оба режима одинаково часто находили нужные статьи.",
+      "input": "Чел мою мать шлюхой назвал",
+      "visibleFirstAnswerSeconds": 1.19,
+      "primaryRule": "2.1",
+      "linkAndReturnVerified": true,
+      "questions": [
+        "Это произошло в Minecraft OLYMP, официальной группе Telegram или в другом месте?"
+      ],
+      "followup": "Это было в общем игровом чате OLYMP.",
+      "followupSeconds": 0.14,
+      "followupContent": "Вы\n\nЭто было в общем игровом чате OLYMP.\n\nOLYMP RULES AI\n\nС учётом уточнения «Это было в общем игровом чате OLYMP.». По описанию игрок оскорбил вашу мать. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.\n\nПо описанию соответствует нарушению\nОткрыть правило 2.1 · Оскорбление\nЦитата и условия\nВозможные последствия\nПервый раз — Мут 1 ч\nВторой раз — Мут 6 ч\nТретий и далее — Мут 24 ч\nЧто делать дальше\n\nБыстрый разбор · Редакция 1.1. До синхронизации с игрой — для ознакомления.\n\nУточнить ситуацию\nСкопировать разбор\nПодготовить обращение",
+      "followupSummary": "С учётом уточнения «Это было в общем игровом чате OLYMP.». По описанию игрок оскорбил вашу мать. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.",
+      "followupClarifications": [],
+      "previousFamilyEventRetained": true,
+      "followupStatus": "violation",
+      "scopeAlreadySuppliedNotAskedAgain": true,
+      "outboundThirdPartyRequestsDuringDialog": 0,
+      "privateFollowup": "А если он это написал в личку?",
+      "privateFollowupSeconds": 0.17,
+      "privateFollowupStatus": "possible",
+      "privateFollowupFullText": "Вы\n\nА если он это написал в личку?\n\nOLYMP RULES AI\n\nС учётом уточнения «А если он это написал в личку?». По описанию игрок оскорбил вашу мать. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.\n\nВозможно нарушение — нужны детали\nОткрыть правило 2.1 · Оскорбление\nЦитата и условия\nОткрыть правило 1.1 · Область действия\nЦитата и условия\nВозможные последствия\nПервый раз — Мут 1 ч\nВторой раз — Мут 6 ч\nТретий и далее — Мут 24 ч\n\nЛичная переписка была в Minecraft OLYMP или относилась к проекту?\n\nЧто делать дальше\n\nБыстрый разбор · Редакция 1.1. До синхронизации с игрой — для ознакомления.\n\nУточнить ситуацию\nСкопировать разбор\nПодготовить обращение",
+      "privateClarifications": [
+        "Личная переписка была в Minecraft OLYMP или относилась к проекту?"
+      ],
+      "renderedDialogueDom": "desktop-turns.dom.html",
+      "correctionOutsideProject": {
+        "input": "Это была личная переписка в Telegram. К OLYMP она не относилась.",
+        "status": "allowed",
+        "seconds": 0.13,
+        "body": "Вы\n\nЭто была личная переписка в Telegram. К OLYMP она не относилась.\n\nOLYMP RULES AI\n\nС учётом уточнения «Это была личная переписка в Telegram. К OLYMP она не относилась.». Речь шла о матери. По описанию это личный конфликт вне проекта без связи с OLYMP. По пункту 1.1 кодекс на этот разговор не распространяется.\n\nПо указанному пункту нарушения не видно\nОткрыть правило 2.1 · Оскорбление\nЦитата и условия\nОткрыть правило 1.1 · Область действия\nЦитата и условия\nЧто делать дальше\n\nБыстрый разбор · Редакция 1.1. До синхронизации с игрой — для ознакомления.\n\nУточнить ситуацию\nСкопировать разбор\nПодготовить обращение",
+        "screenshot": "desktop-outside-project.webp",
+        "questions": [],
+        "sanctions": []
+      },
+      "screenshot": "desktop-first.webp",
+      "screenshotSHA256": "bbb4643bf3fdaebde33a92aea5e49574a9477ae5f9d3961780db4745df5cd57d",
+      "confirmedScreenshot": "desktop.webp",
+      "confirmedScreenshotSHA256": "b2999586f62594de7a4640d660fabce94ffec41deb20c85382b17e3a08f04502",
+      "followupSanctions": [
+        "Первый раз — Мут 1 ч",
+        "Второй раз — Мут 6 ч",
+        "Третий и далее — Мут 24 ч"
+      ]
+    },
+    "phone": {
+      "applicationBundle": "4821ff98b1e8",
+      "canonicalUrlWasCurrent": true,
+      "servedHttpStatus": 200,
+      "engine": "Chromium 154.0.8037.57",
+      "viewportCss": [
+        390,
+        844
+      ],
+      "device": "Linux mobile viewport emulation",
+      "modeSelectorQualityNote": "Для быстрого разбора сайт загружает словарь и поисковые данные (1,9 МБ до сжатия). Умный разбор использует локальную модель для выбора статей и цитат. На 209 контрольных репликах оба режима одинаково часто находили нужные статьи.",
+      "input": "Чел мою мать шлюхой назвал",
+      "visibleFirstAnswerSeconds": 0.45,
+      "primaryRule": "2.1",
+      "linkAndReturnVerified": true,
+      "questions": [
+        "Это произошло в Minecraft OLYMP, официальной группе Telegram или в другом месте?"
+      ],
+      "followup": "Это было в общем игровом чате OLYMP.",
+      "followupSeconds": 0.14,
+      "followupContent": "Вы\n\nЭто было в общем игровом чате OLYMP.\n\nOLYMP RULES AI\n\nС учётом уточнения «Это было в общем игровом чате OLYMP.». По описанию игрок оскорбил вашу мать. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.\n\nПо описанию соответствует нарушению\nОткрыть правило 2.1 · Оскорбление\nЦитата и условия\nВозможные последствия\nПервый раз — Мут 1 ч\nВторой раз — Мут 6 ч\nТретий и далее — Мут 24 ч\nЧто делать дальше\n\nБыстрый разбор · Редакция 1.1. До синхронизации с игрой — для ознакомления.\n\nУточнить ситуацию\nСкопировать разбор\nПодготовить обращение",
+      "followupSummary": "С учётом уточнения «Это было в общем игровом чате OLYMP.». По описанию игрок оскорбил вашу мать. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.",
+      "followupClarifications": [],
+      "previousFamilyEventRetained": true,
+      "followupStatus": "violation",
+      "scopeAlreadySuppliedNotAskedAgain": true,
+      "outboundThirdPartyRequestsDuringDialog": 0,
+      "privateFollowup": "А если он это написал в личку?",
+      "privateFollowupSeconds": 0.14,
+      "privateFollowupStatus": "possible",
+      "privateFollowupFullText": "Вы\n\nА если он это написал в личку?\n\nOLYMP RULES AI\n\nС учётом уточнения «А если он это написал в личку?». По описанию игрок оскорбил вашу мать. Пункт 2.1 «Оскорбление» прямо охватывает и унижение близких.\n\nВозможно нарушение — нужны детали\nОткрыть правило 2.1 · Оскорбление\nЦитата и условия\nОткрыть правило 1.1 · Область действия\nЦитата и условия\nВозможные последствия\nПервый раз — Мут 1 ч\nВторой раз — Мут 6 ч\nТретий и далее — Мут 24 ч\n\nЛичная переписка была в Minecraft OLYMP или относилась к проекту?\n\nЧто делать дальше\n\nБыстрый разбор · Редакция 1.1. До синхронизации с игрой — для ознакомления.\n\nУточнить ситуацию\nСкопировать разбор\nПодготовить обращение",
+      "privateClarifications": [
+        "Личная переписка была в Minecraft OLYMP или относилась к проекту?"
+      ],
+      "renderedDialogueDom": "phone-turns.dom.html",
+      "correctionOutsideProject": {
+        "input": "Это была личная переписка в Telegram. К OLYMP она не относилась.",
+        "status": "allowed",
+        "seconds": 0.13,
+        "body": "Вы\n\nЭто была личная переписка в Telegram. К OLYMP она не относилась.\n\nOLYMP RULES AI\n\nС учётом уточнения «Это была личная переписка в Telegram. К OLYMP она не относилась.». Речь шла о матери. По описанию это личный конфликт вне проекта без связи с OLYMP. По пункту 1.1 кодекс на этот разговор не распространяется.\n\nПо указанному пункту нарушения не видно\nОткрыть правило 2.1 · Оскорбление\nЦитата и условия\nОткрыть правило 1.1 · Область действия\nЦитата и условия\nЧто делать дальше\n\nБыстрый разбор · Редакция 1.1. До синхронизации с игрой — для ознакомления.\n\nУточнить ситуацию\nСкопировать разбор\nПодготовить обращение",
+        "screenshot": "phone-outside-project.webp",
+        "questions": [],
+        "sanctions": []
+      },
+      "screenshot": "phone-first.webp",
+      "screenshotSHA256": "8156d915d01f4c9630b53b07608f3d3fd861782550c519bf503fafe4fda02057",
+      "confirmedScreenshot": "phone.webp",
+      "confirmedScreenshotSHA256": "f0e4c1349260215a0761c868cbdb83a600d622b8e378ede366f5070ead0e2a71",
+      "followupSanctions": [
+        "Первый раз — Мут 1 ч",
+        "Второй раз — Мут 6 ч",
+        "Третий и далее — Мут 24 ч"
+      ]
+    }
+  },
+  "githubPagesWorkflowRun": "46522173512",
+  "limits": "Physical iPhone and iPad were not used for this public smoke. The mobile screenshot is a 390×844 Chromium touch viewport on Linux."
+}
