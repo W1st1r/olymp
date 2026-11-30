@@ -61,7 +61,9 @@ async def run(args):
             raise ValueError("Resume requires the verified same build, mode and capture")
         prior_bytes = args.resume.read_bytes()
         old_rows = json.loads(gzip.decompress(prior_bytes) if args.resume.suffix == ".gz" else prior_bytes)
-        resumed = {(r["id"],r["turn"]):r for r in old_rows if r.get("result") and not r.get("error")}
+        resumed = {(r["id"],r["turn"]):r for r in old_rows if (
+            r.get("result") and not r.get("error") or
+            args.keep_timeouts and r.get("error","").endswith("Error: timeout"))}
     queue = asyncio.Queue()
     rows = []
     for case in cases:
@@ -98,7 +100,11 @@ async def run(args):
 
             # Intermediate full timestamps and URL fragments are not diagnostics.
             root_path = base.path if base.path.endswith("/") else base.path + "/"
-            canonical_paths = {root_path + "ai/archive-manifest.json", root_path + "ai/corpus.json"}
+            static_names = set(initial_assets) | {
+                "world-frames.mjs","procedure-frames.mjs","local-model-cache.mjs","semantic-files.mjs",
+                "runtime/transformers.min.js","runtime/ort-wasm-simd-threaded.jsep.wasm",
+                "runtime/ort-wasm-simd-threaded.jsep.mjs", "ai/corpus.json"}
+            canonical_paths = {root_path + name for name in static_names}
             await ctx.route("**/*", traffic)
 
             async def prepare():
@@ -139,6 +145,8 @@ async def run(args):
                     for n,message in enumerate(case["messages"],1):
                         old = resumed.get((case["id"],n))
                         if old:
+                            if old.get("error"):
+                                break
                             history.append({"message":message,"result":old["result"],"sourceRevision":old["revision"],"eventDate":""})
                             continue
                         stamp = time.monotonic()
@@ -165,12 +173,22 @@ async def run(args):
                         if len(rows) % 10 == 0:
                             print("completed turns:",len(rows),flush=True)
                         if "error" in row:
+                            # The runtime intentionally disposes a timed out inference worker.
+                            # Reopen it for the next independent case, never regenerate a semantic miss.
+                            if not fatal.is_set():
+                                try:
+                                    await asyncio.wait_for(page.evaluate("""async () => {
+                                      await goldEngine.prepareModel({backend:'wasm',consent:true});
+                                    }"""),180)
+                                except Exception:
+                                    fatal.set()
                             break
             await asyncio.gather(*(worker(page,revision) for page,revision in slots))
             final_assets = served_hashes(args.url)
             changed_assets = [name for name,value in initial_assets.items() if final_assets.get(name) != value]
             metadata = {"servedModuleHashes":initial_assets, "changedDuringMeasurement":changed_assets,
-                        "chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),"resumedSuccesses":len(resumed),
+                        "chromium":ctx.browser.version, "site":args.url, "sessions":len(slots),"cases":len(cases),"resumedSuccesses":sum(bool(r.get("result")) for r in resumed.values()),
+                        "resumedTimeouts":sum(bool(r.get("error")) for r in resumed.values()),
                         "expectedTurns":sum(len(c["messages"]) for c in cases),"attempted":len(rows),"prep":prep,
                         "semanticRequested":args.embeddings,"blockedRequestsDuringAnalysis":unsafe_requests,
                         "errors":sum("error" in row for row in rows),
@@ -188,6 +206,7 @@ if __name__=="__main__":
     parser.add_argument("--url",required=True)
     parser.add_argument("--profile",required=True)
     parser.add_argument("--out",required=True,type=Path)
+    parser.add_argument("--keep-timeouts",action="store_true",help="Retain real runtime timeouts as failures without another retry")
     parser.add_argument("--resume",type=Path,help="Verified prior capture; retry only missing technical results")
     parser.add_argument("--resume-meta",type=Path,help="Metadata of the prior capture")
     parser.add_argument("--meta",required=True,type=Path)

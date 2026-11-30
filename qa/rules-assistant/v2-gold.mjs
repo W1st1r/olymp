@@ -221,7 +221,8 @@ export function summarize(rows) {
     const tp=sum(r=>r[key].tp),fp=sum(r=>r[key].fp),fn=sum(r=>r[key].fn);
     return {tp,fp,fn,precision:score(tp,tp+fp).pct,recall:score(tp,tp+fn).pct};
   };
-  const times=rows.map(r=>r.ms).filter(Number.isFinite).sort((a,b)=>a-b);
+  const observed=rows.map(r=>r.ms).filter(Number.isFinite).sort((a,b)=>a-b);
+  const times=rows.filter(r=>!r.error).map(r=>r.ms).filter(Number.isFinite).sort((a,b)=>a-b);
   const pct=p=>times.length?times[Math.ceil(times.length*p)-1]:null;
   return {
     allTurns:score(sum(r=>r.pass),rows.length),
@@ -234,7 +235,8 @@ export function summarize(rows) {
     turnsWithFabricatedProsePenalty:sum(r=>r.inventedProse),unfoundedFirmFindings:sum(r=>r.badFirm),
     insufficientForAKnownViolation:sum(r=>r.unjustifiedInsufficient),turnsAskingForKnownFacts:sum(r=>r.repeated),
     casesWithAllTurnsPassing:score(new Set(rows.filter(r=>r.pass&&!rows.some(x=>x.id===r.id&&!x.pass)).map(r=>r.id)).size,new Set(rows.map(r=>r.id)).size),
-    medianMs:pct(.5),p95Ms:pct(.95)
+    medianMs:pct(.5),p95Ms:pct(.95),timedAnswers:times.length,timedAttempts:observed.length,
+    p95AttemptMs:observed.length?observed[Math.ceil(observed.length*.95)-1]:null
   };
 }
 
@@ -254,10 +256,10 @@ export async function measure(cases, analyst, corpus=loadCorpus()) {
      let result,elapsed,engine='lite',error;
      try{
        const value=await analyst({message:turn.message,history,corpus,id:c.id,turn:idx+1});
-       if(value?.result){result=value.result;engine=value.engine;elapsed=value.elapsedMs;}
+       if(value&&Object.hasOwn(value,'result')){result=value.result;engine=value.engine;elapsed=value.elapsedMs;error=value.error;}
        else result=value;
      }catch(cause){error=String(cause?.code||cause?.message||'error').slice(0,130);}
-     const ms=elapsed??Math.round((performance.now()-started)*100)/100;
+     const ms=engine==='missing'?null:elapsed??Math.round((performance.now()-started)*100)/100;
      const scored=scoreTurn(turn,result,corpus);
      rows.push({id:c.id,turn:idx+1,category:c.category,ms,engine,...scored,...(error?{error}:{}),
        assessments:result?.episodes?.map(e=>({number:e.sources?.[0]?.number||null,status:e.status,actor:e.actor}))||[]});
@@ -290,7 +292,10 @@ async function main(){
    if(keys.size!==rows.length)throw Error('Duplicate measurements; evaluate repetitions separately.');
    analyst=({id,turn})=>{
      const row=rows.find(r=>r.id===id&&r.turn===turn);
-     if(!row||!row.result||row.revision!==corpus.revision||!['model','local','wasm','webgpu'].includes(row.engine))throw Error('missing-real-model-capture');
+     if(!row)return {engine:'missing',result:null,error:'missing-real-model-capture'};
+     if(!row.result||row.revision!==corpus.revision||!['model','local','wasm','webgpu'].includes(row.engine)){
+       return {engine:row.engine,result:null,error:row.error||'no-verified-model-result',elapsedMs:row.elapsedMs};
+     }
      return row;
    };
  }else{
