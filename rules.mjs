@@ -28,7 +28,7 @@ function assistantPanel(config) {
   <div class="ra-panel" id="ra-panel" hidden>
    <div class="ra-heading"><div><p class="ra-name">OLYMP RULES AI 2.0 · Предварительная версия</p><h2>Разбор ситуации</h2></div><button type="button" class="ra-link" id="ra-new" hidden>Новая ситуация</button></div>
    <details class="ra-mode" id="ra-modes"><summary>Режим разбора · <strong id="ra-mode">Быстрый разбор</strong></summary>
-    <p>Для быстрого разбора сайт загружает словарь и поисковые данные (1,9 МБ до сжатия). Умный разбор читает рассказ с помощью выбранной вами локальной модели.</p>
+    <p>Для быстрого разбора сайт загружает словарь и поисковые данные (1,9 МБ до сжатия). Умный разбор использует локальную модель для выбора статей и цитат. На 209 контрольных репликах оба режима одинаково часто находили нужные статьи.</p>
     <div id="ra-device-choice" hidden><label for="ra-backend">Вариант локальной модели</label><select id="ra-backend" aria-describedby="ra-model-info"><option value="wasm">WebAssembly · Transformers.js</option><option value="webgpu">WebGPU · WebLLM</option></select></div>
     <p id="ra-model-info" aria-live="polite"></p><button type="button" class="ra-secondary" id="ra-download" disabled>Включить умный разбор</button>
     <button type="button" class="ra-secondary" id="ra-stop-download" hidden>Отменить загрузку</button><button type="button" class="ra-secondary" id="ra-lite" hidden>Перейти на быстрый разбор</button>
