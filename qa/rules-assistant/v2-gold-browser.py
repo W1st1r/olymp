@@ -39,9 +39,18 @@ def served_hashes(url):
               "local-model-worker.mjs", "local-model-prompt.mjs", "semantic-search.mjs",
               "semantic-worker.mjs", "semantic-index.mjs", "ai/archive-manifest.json")
     hashes = {}
-    for name in assets:
+    pending=list(assets)
+    while pending:
+        name=pending.pop()
+        if name in hashes:
+            continue
         with urlopen(urljoin(url,name),timeout=10) as response:
-            hashes[name] = hashlib.sha256(response.read()).hexdigest()
+            data=response.read()
+        hashes[name]=hashlib.sha256(data).hexdigest()
+        if name.endswith((".mjs",".js")):
+            # Build tools append a content version to imports and URL-based worker entry points.
+            dependencies=re.findall(r"""['"]\./([a-z][a-z0-9.-]*\.(?:js|mjs))(?:\?v=[a-f0-9]+)?['"]""",data.decode("utf8"))
+            pending.extend(n for n in dependencies if n not in hashes)
     return hashes
 
 
@@ -63,7 +72,9 @@ async def run(args):
     resumed = {}
     if args.resume:
         prior_meta = json.loads(args.resume_meta.read_text())
-        if (prior_meta.get("servedModuleHashes") != initial_assets or prior_meta.get("changedDuringMeasurement") or
+        prior_hashes=prior_meta.get("servedModuleHashes") or {}
+        if (not prior_hashes or any(initial_assets.get(name)!=value for name,value in prior_hashes.items()) or
+                prior_meta.get("changedDuringMeasurement") or
                 prior_meta.get("semanticRequested") != args.embeddings or
                 any(item != ["GET", base.netloc] for item in prior_meta.get("blockedRequestsDuringAnalysis", [])) or
                 hashlib.sha256(args.resume.read_bytes()).hexdigest() != prior_meta.get("captureSHA256")):
