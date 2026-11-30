@@ -1,0 +1,192 @@
+{
+  "candidate": "dbd1902",
+  "assetVersion": "240e9b074551",
+  "mode": "fast / Node, same analyzer as Pages",
+  "firstBlindHoldout": "66bc95d",
+  "sets": {
+    "dev": {
+      "cases": 137,
+      "turns": 144,
+      "summary": {
+        "allTurns": {
+          "correct": 144,
+          "total": 144,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 127,
+          "total": 127,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 102,
+          "total": 102,
+          "pct": 100
+        },
+        "primaryClauses": {
+          "tp": 151,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "detection": {
+          "tp": 71,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 223,
+          "total": 223,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 72,
+          "total": 72,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 0,
+        "insufficientForAKnownViolation": 0,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 137,
+          "total": 137,
+          "pct": 100
+        },
+        "medianMs": 3.45,
+        "p95Ms": 11.07
+      }
+    },
+    "required": {
+      "cases": 9,
+      "turns": 10,
+      "summary": {
+        "allTurns": {
+          "correct": 10,
+          "total": 10,
+          "pct": 100
+        },
+        "typicalAssessments": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "unambiguousClauses": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "primaryClauses": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "detection": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 100,
+          "recall": 100
+        },
+        "citations": {
+          "correct": 25,
+          "total": 25,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 4,
+          "total": 4,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 0,
+        "insufficientForAKnownViolation": 0,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 9,
+          "total": 9,
+          "pct": 100
+        },
+        "medianMs": 8.11,
+        "p95Ms": 113.15
+      }
+    },
+    "holdout": {
+      "cases": 79,
+      "turns": 82,
+      "summary": {
+        "allTurns": {
+          "correct": 33,
+          "total": 82,
+          "pct": 40.24
+        },
+        "typicalAssessments": {
+          "correct": 29,
+          "total": 75,
+          "pct": 38.67
+        },
+        "unambiguousClauses": {
+          "correct": 44,
+          "total": 61,
+          "pct": 72.13
+        },
+        "primaryClauses": {
+          "tp": 61,
+          "fp": 23,
+          "fn": 24,
+          "precision": 72.62,
+          "recall": 71.76
+        },
+        "detection": {
+          "tp": 31,
+          "fp": 19,
+          "fn": 12,
+          "precision": 62,
+          "recall": 72.09
+        },
+        "citations": {
+          "correct": 117,
+          "total": 117,
+          "pct": 100
+        },
+        "sanctions": {
+          "correct": 19,
+          "total": 19,
+          "pct": 100
+        },
+        "quotations": {
+          "correct": 0,
+          "total": 0,
+          "pct": null
+        },
+        "turnsWithFabricatedProsePenalty": 0,
+        "unfoundedFirmFindings": 1,
+        "insufficientForAKnownViolation": 1,
+        "turnsAskingForKnownFacts": 0,
+        "casesWithAllTurnsPassing": {
+          "correct": 30,
+          "total": 79,
+          "pct": 37.97
+        },
+        "medianMs": 4.63,
+        "p95Ms": 13.55
+      }
+    }
+  },
+  "revision": "8e502ae0d0077d1446f2b39f8f5f8ba7acf7eab7e472af9ffa9e9d75ae1ca5ff"
+}
